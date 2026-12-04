@@ -61,15 +61,8 @@ def test_fake_provider_custom_model():
     assert result.model == "custom-fake"
 
 
-def test_openai_provider_success_restores_order():
+def test_openai_provider_success():
     def handler(request):
-        import json
-
-        payload = json.loads(request.content)
-        [
-            {"index": i, "embedding": [float(i), 1.0]}
-            for i in reversed(range(len(payload["messages"]) - 1))
-        ]
         # Return a valid chat completion response
         return httpx.Response(
             200,
@@ -93,6 +86,46 @@ def test_openai_provider_success_restores_order():
     assert result.prompt_tokens == 10
     assert result.completion_tokens == 5
     assert result.model == "gpt-4o-mini"
+
+
+def test_openai_provider_malformed_body_is_permanent():
+    """A 200 that lacks the expected fields must not surface as a KeyError/500."""
+    provider = OpenAICompatibleLLMProvider(
+        base_url="https://api.openai.com/v1",
+        api_key="test-key",
+        model="gpt-4o-mini",
+        timeout=5,
+        max_tokens=100,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"choices": []})),
+    )
+    with pytest.raises(LLMPermanentError, match="unexpected response shape"):
+        provider.generate("sys", [{"role": "user", "content": "hello"}])
+
+
+def test_openai_provider_non_json_body_is_permanent():
+    provider = OpenAICompatibleLLMProvider(
+        base_url="https://api.openai.com/v1",
+        api_key="test-key",
+        model="gpt-4o-mini",
+        timeout=5,
+        max_tokens=100,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, text="<html>502</html>")),
+    )
+    with pytest.raises(LLMPermanentError, match="non-JSON"):
+        provider.generate("sys", [{"role": "user", "content": "hello"}])
+
+
+def test_anthropic_provider_malformed_body_is_permanent():
+    provider = AnthropicLLMProvider(
+        base_url="https://api.anthropic.com",
+        api_key="test-key",
+        model="claude-3-5-haiku-latest",
+        timeout=5,
+        max_tokens=100,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json={"id": "msg_1"})),
+    )
+    with pytest.raises(LLMPermanentError, match="unexpected response shape"):
+        provider.generate("sys", [{"role": "user", "content": "hello"}])
 
 
 def test_openai_provider_rate_limit_is_transient():

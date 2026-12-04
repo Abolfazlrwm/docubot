@@ -210,7 +210,7 @@ class TestStreamEndpoint:
 class TestProviderStreaming:
     """generate_stream() contracts per provider."""
 
-    def test_fake_provider_streams_words_and_meta(self):
+    def test_fake_provider_streams_chunks_and_meta(self):
         provider = FakeLLMProvider()
         meta = {"model": "", "prompt_tokens": None, "completion_tokens": None}
 

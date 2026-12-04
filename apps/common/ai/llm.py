@@ -51,8 +51,13 @@ class LLMResult:
 Meta = dict  # {"model": str, "prompt_tokens": int | None, "completion_tokens": int | None}
 
 
-def _chunk_text(text: str, size: int = 24) -> Iterator[str]:
-    """Split text into small deterministic pieces for pseudo-streaming."""
+def _chunk_text(text: str, size: int | None = None) -> Iterator[str]:
+    """Split text into small deterministic pieces for pseudo-streaming.
+
+    Chunk size follows STREAM_CHUNK_SIZE so ops can tune flush granularity
+    without touching code.
+    """
+    size = size if size is not None else settings.STREAM_CHUNK_SIZE
     return (text[i : i + size] for i in range(0, len(text), size))
 
 
@@ -114,12 +119,12 @@ class FakeLLMProvider(LLMProvider):
         )
 
     def generate_stream(self, system: str, messages: list[dict], meta: Meta) -> Iterator[str]:
-        """Stream the deterministic answer word by word (tests, offline demo)."""
+        """Stream the deterministic answer in small chunks (tests, offline demo)."""
         result = self.generate(system, messages)
         meta["model"] = result.model
         meta["prompt_tokens"] = result.prompt_tokens
         meta["completion_tokens"] = result.completion_tokens
-        yield from re.findall(r"\S+\s*", result.text) or [result.text]
+        yield from _chunk_text(result.text) if result.text else [result.text]
 
 
 def _first_context_snippet(user_prompt: str) -> str:
@@ -128,6 +133,13 @@ def _first_context_snippet(user_prompt: str) -> str:
     if not match:
         return ""
     return match.group(0)[3:].strip()[:120]
+
+
+# One httpx.Client per (provider class, endpoint, credentials, timeout): providers
+# are rebuilt per request/task, but the connection pool behind them is shared so
+# RAG calls do not churn sockets. Per-call transports (MockTransport in tests)
+# bypass the cache entirely.
+_HTTP_CLIENTS: dict[tuple, httpx.Client] = {}
 
 
 class _HttpLLMProvider(LLMProvider):
@@ -139,7 +151,15 @@ class _HttpLLMProvider(LLMProvider):
     def __init__(self, *, base_url, api_key, model, timeout, max_tokens, transport=None):
         self._model = model
         self._max_tokens = max_tokens
-        self._client = self._build_client(base_url, api_key, timeout, transport)
+        if transport is None:
+            cache_key = (type(self).__name__, base_url, api_key, timeout)
+            client = _HTTP_CLIENTS.get(cache_key)
+            if client is None or client.is_closed:
+                client = self._build_client(base_url, api_key, timeout, None)
+                _HTTP_CLIENTS[cache_key] = client
+            self._client = client
+        else:
+            self._client = self._build_client(base_url, api_key, timeout, transport)
 
     def _build_client(self, base_url, api_key, timeout, transport):
         raise NotImplementedError
@@ -224,10 +244,21 @@ class OpenAICompatibleLLMProvider(_HttpLLMProvider):
         }
 
     def _parse_response(self, response):
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise LLMPermanentError(
+                f"{self.provider_name} returned a non-JSON response body."
+            ) from exc
+        try:
+            text = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            raise LLMPermanentError(
+                f"{self.provider_name} returned an unexpected response shape."
+            ) from None
         usage = data.get("usage") or {}
         return LLMResult(
-            text=data["choices"][0]["message"]["content"],
+            text=text,
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
             model=data.get("model") or self._model,
@@ -278,9 +309,21 @@ class AnthropicLLMProvider(_HttpLLMProvider):
         }
 
     def _parse_response(self, response):
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise LLMPermanentError(
+                f"{self.provider_name} returned a non-JSON response body."
+            ) from exc
+        blocks = data.get("content")
+        if not isinstance(blocks, list):
+            raise LLMPermanentError(f"{self.provider_name} returned an unexpected response shape.")
         usage = data.get("usage") or {}
-        text = "".join(block["text"] for block in data["content"] if block.get("type") == "text")
+        text = "".join(
+            block["text"]
+            for block in blocks
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
         return LLMResult(
             text=text,
             prompt_tokens=usage.get("input_tokens"),

@@ -89,7 +89,7 @@ def _token_hash_vector(token: str, dimensions: int) -> list[float]:
 _MODEL_CACHE: dict[tuple[str, str], object] = {}
 
 
-def _load_fastembed_model(model_name: str, cache_dir: str):
+def _load_fastembed_model(model_name: str, cache_dir: str | None):
     try:
         from fastembed import TextEmbedding
     except ImportError as exc:  # dependency missing: a configuration problem
@@ -110,7 +110,7 @@ def _load_fastembed_model(model_name: str, cache_dir: str):
 class LocalEmbeddingProvider(EmbeddingProvider):
     """Local ONNX embeddings via fastembed; the default provider."""
 
-    def __init__(self, *, model_name: str, cache_dir: str, dimensions: int) -> None:
+    def __init__(self, *, model_name: str, cache_dir: str | None, dimensions: int) -> None:
         self.model_name = model_name
         self.cache_dir = cache_dir
         self.dimensions = dimensions
@@ -130,13 +130,6 @@ class LocalEmbeddingProvider(EmbeddingProvider):
         model = _load_fastembed_model(self.model_name, self.cache_dir)
         method = getattr(model, "query_embed", None) or model.embed
         return _run_model(method, [text], self.dimensions)[0]
-
-    def _check_dimensions(self, vectors: list[list[float]]) -> None:
-        if vectors and len(vectors[0]) != self.dimensions:
-            raise PermanentProcessingError(
-                f"Embedding model returned {len(vectors[0])} dimensions, "
-                f"expected {self.dimensions}."
-            )
 
 
 def _run_model(method, texts: list[str], dimensions: int) -> list[list[float]]:
@@ -216,7 +209,8 @@ def get_embedding_provider() -> EmbeddingProvider:
     if provider == "local":
         return LocalEmbeddingProvider(
             model_name=settings.EMBEDDING_MODEL,
-            cache_dir=settings.EMBEDDING_CACHE_DIR,
+            # empty setting = fastembed's own default cache location
+            cache_dir=settings.EMBEDDING_CACHE_DIR or None,
             dimensions=settings.EMBEDDING_DIMENSIONS,
         )
     if provider == "openai":
