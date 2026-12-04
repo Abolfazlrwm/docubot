@@ -15,7 +15,6 @@ uses, so headers and enforcement never disagree.
 
 import time
 
-from django.conf import settings
 from django.core.cache import cache
 
 from apps.apikeys.models import APIKey
@@ -26,16 +25,12 @@ REMAINING_HEADER = "X-RateLimit-Remaining"
 RESET_HEADER = "X-RateLimit-Reset"
 
 
-def _effective_limit(key: APIKey) -> int:
-    return key.rate_limit or getattr(settings, "APIKEY_RATE_LIMIT", 120)
-
-
 def budget_state(key: APIKey) -> tuple[int, int, int]:
     """Return ``(limit, remaining, reset_epoch)`` for a key right now."""
     now = time.time()
     history = cache.get(CACHE_KEY_TEMPLATE % key.pk, [])
     active = [stamp for stamp in history if stamp > now - WINDOW_SECONDS]
-    limit = _effective_limit(key)
+    limit = key.effective_rate_limit
     remaining = max(0, limit - len(active))
     # oldest stamp leaves the window; an empty bucket resets after a full window
     reset = int(active[-1] + WINDOW_SECONDS) if active else int(now + WINDOW_SECONDS)

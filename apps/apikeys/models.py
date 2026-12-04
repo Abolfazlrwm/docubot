@@ -105,3 +105,9 @@ class APIKey(models.Model):
     @property
     def masked(self) -> str:
         return f"{self.prefix}..."
+
+    @property
+    def effective_rate_limit(self) -> int:
+        """The per-minute budget that actually applies: the key's own
+        override when set, otherwise the instance-wide default."""
+        return self.rate_limit or settings.APIKEY_RATE_LIMIT

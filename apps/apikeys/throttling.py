@@ -5,12 +5,18 @@ JWT and session traffic are never counted: the throttle engages only when
 either its own ``rate_limit`` override or the instance-wide default
 (``settings.APIKEY_RATE_LIMIT``, env-tunable). Rejected requests answer 429
 with a ``Retry-After`` header.
+
+The bucket is a rolling window of timestamps, the same design DRF's built-in
+``SimpleRateThrottle`` uses: read the bucket, prune expired entries, append,
+write back. Like DRF's throttle it is not a transaction across processes, so
+under heavy parallelism a couple of requests may slip past the exact budget;
+the ``X-RateLimit-*`` headers read the same bucket and stay consistent with
+what was enforced.
 """
 
 import math
 import time
 
-from django.conf import settings
 from django.core.cache import cache
 from rest_framework.throttling import BaseThrottle
 
@@ -34,7 +40,7 @@ class APIKeyRateThrottle(BaseThrottle):
         while self.history and self.history[-1] <= self.now - WINDOW_SECONDS:
             self.history.pop()
 
-        self.num_requests = auth.rate_limit or getattr(settings, "APIKEY_RATE_LIMIT", 120)
+        self.num_requests = auth.effective_rate_limit
         if len(self.history) >= self.num_requests:
             return False  # budget exhausted; wait() feeds the Retry-After header
 
@@ -44,6 +50,4 @@ class APIKeyRateThrottle(BaseThrottle):
 
     def wait(self):
         """Seconds until the oldest counted request leaves the window."""
-        if not getattr(self, "history", None):
-            return None
         return max(0, math.ceil(WINDOW_SECONDS - (self.now - self.history[-1])))
