@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
@@ -35,3 +36,9 @@ class RegisterSerializer(serializers.ModelSerializer):
             return register_user(**validated_data)
         except DjangoValidationError as exc:
             raise serializers.ValidationError({"password": exc.messages}) from exc
+        except IntegrityError as exc:
+            # UniqueValidator ran fine, but a concurrent signup claimed the
+            # username or email first and the database constraint fired.
+            raise serializers.ValidationError(
+                {"username": "A user with this username or email already exists."}
+            ) from exc
