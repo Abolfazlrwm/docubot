@@ -1,6 +1,7 @@
 .git
 .gitignore
 .env
+.env.*
 .venv
 venv
 __pycache__
@@ -13,3 +14,12 @@ staticfiles/
 coverage.xml
 htmlcov/
 README.md
+tests/
+docs/
+site/
+.github/
+CHANGELOG.md
+CONTRIBUTING.md
+SECURITY.md
+CODE_OF_CONDUCT.md
+Makefile

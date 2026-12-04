@@ -12,9 +12,12 @@ services:
              gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
+      # TLS termination is the reverse proxy's job (it also sets the scheme
+      # header); with SECURE_SSL_REDIRECT=1 the in-container HEALTHCHECK, which
+      # speaks plain HTTP, would only ever see a 301 and the container would
+      # report unhealthy.
+      SECURE_SSL_REDIRECT: "0"
     env_file: .env
-    expose:
-      - "8000"
     ports:
       - "8000:8000"
     depends_on:
