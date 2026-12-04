@@ -151,7 +151,7 @@ exclude with a minus (`vacation -unpaid`).
 | GET | `/api/v1/conversations/{id}/messages/` | Chronological history |
 | POST | `/api/v1/conversations/{id}/messages/` | Ask a question, get the full answer as JSON |
 | POST | `/api/v1/conversations/{id}/messages/stream/` | Same turn, streamed as **SSE** |
-| POST/DELETE | `/api/v1/conversations/{id}/messages/{mid}/feedback/` | Rate an answer 👍/👎 (or clear) |
+| POST/DELETE | `/api/v1/conversations/{id}/messages/{mid}/feedback/` | Rate an answer thumbs up/down (or clear) |
 
 JSON turn request: `{ "content": "...", "mode": "hybrid", "document_ids": [1, 2] }`
 (content ≤ `QUERY_MAX_LENGTH`, 2000 chars by default). Response `201`:
@@ -245,5 +245,5 @@ Reads (GET/HEAD/OPTIONS) are never metered.
 | GET | `/api/v1/stats/` | Aggregate usage stats (staff only) |
 
 Returns users, documents by status, chunks, conversations, messages by role,
-token totals, the 👍/👎 feedback ratio, API-key adoption and `activity_14d` —
+token totals, the feedback ratio (up/down), API-key adoption and `activity_14d` —
 a continuous per-day series of assistant messages over the last two weeks.
