@@ -14,6 +14,7 @@ from apps.documents.models import Chunk, Document
 from apps.documents.validators import strip_unsafe_basename, validate_document_file
 
 ERROR_MESSAGE_MAX_LENGTH = 1000
+TITLE_MAX_LENGTH = 255  # must match Document.title / original_filename columns
 
 
 def create_document(*, owner, uploaded_file: File, title: str | None = None) -> Document:
@@ -26,9 +27,11 @@ def create_document(*, owner, uploaded_file: File, title: str | None = None) -> 
     original_filename = strip_unsafe_basename(uploaded_file.name)
     document = Document.objects.create(
         owner=owner,
-        title=title or original_filename,
+        # the title column is 255 chars; clip whatever the client sent so a
+        # long filename or title cannot crash the insert
+        title=(title or original_filename)[:TITLE_MAX_LENGTH],
         file=uploaded_file,
-        original_filename=original_filename,
+        original_filename=original_filename[:TITLE_MAX_LENGTH],
         content_type=getattr(uploaded_file, "content_type", "") or "",
         size_bytes=uploaded_file.size,
     )
@@ -48,10 +51,16 @@ def delete_document(document: Document) -> None:
     transaction.on_commit(lambda: default_storage.delete(file_name))
 
 
-def _enqueue_processing(document_id: int) -> None:
+def enqueue_processing(document_id: int) -> None:
+    """Queue background processing for one document (public on purpose:
+    management commands such as reembed_documents use it too)."""
     from apps.documents.tasks import process_document_task  # local import: avoids a cycle
 
     process_document_task.delay(document_id)
+
+
+def _enqueue_processing(document_id: int) -> None:
+    enqueue_processing(document_id)
 
 
 def process_document(document_id: int) -> None:

@@ -109,6 +109,26 @@ def test_human_size_formatting(num_bytes, expected):
     assert _human_size(num_bytes) == expected
 
 
+def test_upload_survives_a_pathologically_long_filename(auth_api):
+    upload_file = SimpleUploadedFile("x" * 400 + ".txt", b"plain", content_type="text/plain")
+
+    response = auth_api.post(LIST_URL, {"file": upload_file}, format="multipart")
+
+    assert response.status_code == status.HTTP_201_CREATED
+    document = Document.objects.get(pk=response.data["id"])
+    # clipped to the column length instead of crashing the insert
+    assert len(document.title) == 255
+    assert len(document.original_filename) == 255
+
+
+def test_upload_rejects_an_over_long_title(auth_api):
+    # explicit titles are length-checked by the serializer; the service-level
+    # clip is only there for callers that bypass the API layer
+    response = upload(auth_api, title="T" * 400)
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
 def test_upload_requires_authentication(api):
     response = upload(api)
 

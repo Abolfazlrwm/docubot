@@ -71,4 +71,7 @@ def validate_document_file(uploaded_file: File, max_size: int | None = None) -> 
 
 
 def strip_unsafe_basename(filename: str) -> str:
-    return os.path.basename(filename.replace("\\", "/"))
+    """Clean client-supplied filename: drop path components, edge dots and
+    whitespace; keep it within the model's 255-char column either way."""
+    basename = os.path.basename(filename.replace("\\", "/")).strip(" .")
+    return basename[:255]
