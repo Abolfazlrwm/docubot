@@ -183,17 +183,16 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
-CELERY_TASK_TIME_LIMIT = 300
-CELERY_TASK_SOFT_TIME_LIMIT = 270
+# Hard wall-clock limit for one processing task run. The soft limit and the
+# stale-claim threshold below derive from it, so tune all three together.
+CELERY_TASK_TIME_LIMIT = int(os.environ.get("CELERY_TASK_TIME_LIMIT", "300"))
+CELERY_TASK_SOFT_TIME_LIMIT = CELERY_TASK_TIME_LIMIT - 30
 CELERY_TASK_ALWAYS_EAGER = _env_bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 
 # A document claimed for longer than this is considered abandoned by a dead
 # worker and may be re-claimed (defaults to the Celery time limit plus slack).
 PROCESSING_STALE_AFTER_SECONDS = int(
-    os.environ.get(
-        "PROCESSING_STALE_AFTER_SECONDS",
-        int(os.environ.get("CELERY_TASK_TIME_LIMIT", "300")) + 60,
-    )
+    os.environ.get("PROCESSING_STALE_AFTER_SECONDS", str(CELERY_TASK_TIME_LIMIT + 60))
 )
 
 # Vector dimensions of the configured embedding model.
