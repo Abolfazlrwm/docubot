@@ -4,6 +4,51 @@ All notable changes to DocuBot are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] — 2026-12-04
+
+### Fixed
+
+- A very long upload filename or title crashed the upload with a database
+  error. Both are now clipped to the column length.
+- Read-scope API keys can call `POST /api/v1/search/`. Search is a read over
+  the caller's own documents, but its POST verb made it count as a write, so
+  read keys were rejected with 403. Other write endpoints are still off
+  limits for read keys.
+- `DELETE` on the feedback endpoint accepted user messages (which can never
+  carry a rating); it now answers 400 the same way POST does.
+- The ask endpoint enforced a hardcoded 2000-character limit instead of the
+  documented `QUERY_MAX_LENGTH` setting; both chat and search now read the
+  same live setting.
+- A malformed 200 response from an OpenAI-compatible or Anthropic endpoint
+  surfaced as an unhandled `KeyError` (HTTP 500); it is now classified as a
+  permanent LLM error and reported through the normal error paths.
+- Registration under concurrency: a simultaneous signup with the same
+  username or email no longer returns 500; it returns a validation error.
+- Feedback `DELETE` on the demo UI and the token-refresh retry in `ask()`
+  no longer duplicate the user message or leave a stuck typing indicator;
+  logout stops the document and health polling.
+- The Docker image's `HEALTHCHECK` failed out of the box under prod settings
+  (`SECURE_SSL_REDIRECT=1` redirected the in-container probe to HTTPS).
+  The prod compose file now sets `SECURE_SSL_REDIRECT=0`; TLS termination is
+  the reverse proxy's job.
+- `?page_size=` was documented but silently ignored; list endpoints now
+  accept it (capped at 100).
+
+### Changed
+
+- HTTP providers share an `httpx.Client` per endpoint instead of opening a
+  new connection pool per request.
+- `STREAM_CHUNK_SIZE` is actually read now: it controls the fake/fallback
+  streaming granularity it was documented for.
+- `EMBEDDING_CACHE_DIR` defaults to fastembed's own cache location instead
+  of a path that only exists inside the container.
+- Docs: upload status code corrected (201, not 202), health example fixed,
+  the streaming example replaced with a real `fetch` reader, architecture
+  overview mentions `apps.apikeys`. GitHub Pages workflow bumped to the same
+  action versions CI uses.
+- Dead code removed (unused PDF extraction path, unused dimension check,
+  defensive branches that could never trigger).
+
 ## [1.4.0] — 2026-11-09
 
 ### Added
