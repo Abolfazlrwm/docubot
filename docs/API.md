@@ -10,8 +10,9 @@ key (`X-API-Key` — see [API keys](#api-keys)):
 Authorization: Bearer <access token>
 ```
 
-Every list endpoint is paginated (`?page=` / `?page_size=`) and every queryset is
-scoped to the authenticated user — other users' objects 404 like nonexistent ones.
+Every list endpoint is paginated (`?page=` / `?page_size=`, max 100 per page)
+and every queryset is scoped to the authenticated user; other users' objects
+404 like nonexistent ones.
 
 ## Authentication
 
