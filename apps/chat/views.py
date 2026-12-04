@@ -29,6 +29,10 @@ class SearchView(APIView):
 
     throttle_classes = [ScopedRateThrottle, APIKeyRateThrottle]
     throttle_scope = "search"
+    # Search is a read despite its POST verb; read-scope API keys may use it.
+    read_scope_allows_post = True
+    # Search is a read despite its POST verb; read-scope API keys may use it.
+    read_scope_allows_post = True
 
     @extend_schema(
         tags=["search"],
@@ -142,8 +146,12 @@ class MessageListCreateView(generics.ListCreateAPIView):
         return Response(output.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
+class _NotRateableError(Exception):
+    """Raised when feedback targets a message that cannot carry a rating."""
+
+
 @extend_schema(
-    summary="Rate an assistant message (thumbs up/down)",
+    summary="Rate an answer",
     description=(
         "Attach user feedback to one assistant message: `rating` is `up` or "
         "`down`, with an optional `comment`. POST again to change the rating, "
@@ -170,9 +178,16 @@ class MessageFeedbackView(APIView):
             conversation__owner=request.user,
         )
 
-    def post(self, request, conversation_pk: int, message_pk: int):
+    def _get_rated_message(self, request, conversation_pk: int, message_pk: int) -> Message:
         message = self._get_message(request, conversation_pk, message_pk)
         if message.role != Message.Role.ASSISTANT:
+            raise _NotRateableError
+        return message
+
+    def post(self, request, conversation_pk: int, message_pk: int):
+        try:
+            message = self._get_rated_message(request, conversation_pk, message_pk)
+        except _NotRateableError:
             return Response(
                 {"detail": "Only assistant messages can be rated."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -186,7 +201,13 @@ class MessageFeedbackView(APIView):
         return Response(MessageSerializer(message).data, status=status.HTTP_200_OK)
 
     def delete(self, request, conversation_pk: int, message_pk: int):
-        message = self._get_message(request, conversation_pk, message_pk)
+        try:
+            message = self._get_rated_message(request, conversation_pk, message_pk)
+        except _NotRateableError:
+            return Response(
+                {"detail": "Only assistant messages can be rated."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         message.rating = ""
         message.rating_comment = ""
         message.rated_at = None

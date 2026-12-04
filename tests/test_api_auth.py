@@ -6,6 +6,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from apps.apikeys.models import APIKey
+from apps.chat.models import Conversation
 from apps.documents.models import Document
 
 pytestmark = pytest.mark.django_db
@@ -60,6 +61,27 @@ class TestApiKeyAccess:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.data == []
+
+    def test_read_key_can_search(self, api, user):
+        """Search is a read despite its POST verb, so read keys may use it."""
+        _key, raw = APIKey.generate(user=user, name="ro")
+
+        response = with_key(api, raw).post(reverse("chat:search"), {"query": "x"})
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    def test_read_key_cannot_ask(self, api, user):
+        _key, raw = APIKey.generate(user=user, name="ro")
+        conversation = Conversation.objects.create(owner=user)
+        client = with_key(api, raw)
+
+        response = client.post(
+            reverse("chat:conversation-messages", args=[conversation.pk]),
+            {"content": "hello"},
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
 
     def test_invalid_key_is_rejected(self, api, user):
         client = with_key(api, "dbk_not_a_real_key")
