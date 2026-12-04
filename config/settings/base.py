@@ -130,8 +130,7 @@ REST_FRAMEWORK = {
     # Per-key rate limiting: engages only for X-API-Key traffic. Views with
     # explicit throttle_classes list it alongside their scoped throttle.
     "DEFAULT_THROTTLE_CLASSES": ("apps.apikeys.throttling.APIKeyRateThrottle",),
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 20,
+    "DEFAULT_PAGINATION_CLASS": "apps.common.pagination.DefaultPagination",
     "DEFAULT_FILTER_BACKENDS": (
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",
