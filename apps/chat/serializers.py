@@ -40,12 +40,6 @@ class SearchResultSerializer(serializers.Serializer):
     score = serializers.FloatField()
     match = serializers.ChoiceField(choices=("vector", "keyword", "both"))
 
-    def create(self, validated_data):  # pragma: no cover - read-only view
-        raise NotImplementedError
-
-    def update(self, instance, validated_data):  # pragma: no cover - read-only view
-        raise NotImplementedError
-
     @classmethod
     def from_retrieved(cls, retrieved: RetrievedChunk) -> dict:
         return {
@@ -104,16 +98,20 @@ class MessageFeedbackSerializer(serializers.Serializer):
     rating = serializers.ChoiceField(choices=Message.Rating.choices)
     comment = serializers.CharField(required=False, allow_blank=True, max_length=1000)
 
-    def create(self, validated_data):  # pragma: no cover - handled by the view
-        raise NotImplementedError
-
-    def update(self, instance, validated_data):  # pragma: no cover - handled by the view
-        raise NotImplementedError
-
 
 class AskSerializer(serializers.Serializer):
-    content = serializers.CharField(max_length=2000)
+    content = serializers.CharField()
     mode = serializers.ChoiceField(choices=MODES, required=False, allow_null=True)
     document_ids = serializers.ListField(
         child=serializers.IntegerField(), required=False, allow_empty=True
     )
+
+    def validate_content(self, value: str) -> str:
+        # Same live setting as the search endpoint, so ops tune both limits
+        # in one place (a class-level max_length would freeze it at import).
+        max_length = settings.QUERY_MAX_LENGTH
+        if len(value) > max_length:
+            raise serializers.ValidationError(
+                f"Question is too long ({len(value)} characters). Maximum is {max_length}."
+            )
+        return value

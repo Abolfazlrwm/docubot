@@ -148,6 +148,14 @@ class TestClearFeedback:
         assert message.rating_comment == ""
         assert message.rated_at is None
 
+    def test_delete_rejects_user_messages_like_post(self, auth_api, user):
+        conversation = Conversation.objects.create(owner=user)
+        message = conversation.messages.create(role=Message.Role.USER, content="question")
+
+        response = auth_api.delete(feedback_url(conversation.pk, message.pk))
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
     def test_delete_without_existing_rating_is_still_204(self, auth_api, user):
         conversation = Conversation.objects.create(owner=user)
         message = make_assistant_message(conversation)

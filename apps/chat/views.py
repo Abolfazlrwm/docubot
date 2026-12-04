@@ -31,8 +31,6 @@ class SearchView(APIView):
     throttle_scope = "search"
     # Search is a read despite its POST verb; read-scope API keys may use it.
     read_scope_allows_post = True
-    # Search is a read despite its POST verb; read-scope API keys may use it.
-    read_scope_allows_post = True
 
     @extend_schema(
         tags=["search"],

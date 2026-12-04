@@ -127,7 +127,7 @@ def stream_answer(
       event: delta    data: {"text": "..."}           # repeated, in order
       event: done     data: {"message_id": ..., ...}  # turn persisted
       event: error    data: {"detail": "..."}         # LLM failure; nothing persisted
-    A client disconnect still persists the tokens received so far (GeneratorExit).
+    A client disconnect persists any deltas already streamed (GeneratorExit).
     """
     results = retrieve(
         user,
@@ -165,7 +165,6 @@ def stream_answer(
     history = _conversation_history(conversation)
     meta: dict = {"model": "", "prompt_tokens": None, "completion_tokens": None}
     collected: list[str] = []
-    persisted = False
 
     def _persist() -> Message:
         text = "".join(collected)
@@ -197,14 +196,13 @@ def stream_answer(
         return
     except GeneratorExit:
         # Client went away mid-answer: keep what was already shown.
-        if collected and not persisted:
+        if collected:
             _persist()
             _touch_conversation(conversation, question)
         raise
 
     assistant = _persist()
     _touch_conversation(conversation, question)
-    persisted = True
     text = "".join(collected)
     yield _sse(
         "done",

@@ -260,6 +260,14 @@ class TestMessageCreate:
         response = auth_api.post(conversation_messages_url(conv.pk), {"content": "Hello"})
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
+    def test_question_over_query_max_length_rejected(self, auth_api, settings, user):
+        settings.QUERY_MAX_LENGTH = 10
+        conv = Conversation.objects.create(owner=user)
+
+        response = auth_api.post(conversation_messages_url(conv.pk), {"content": "x" * 11})
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
     def test_creates_user_and_assistant_messages(self, auth_api, user):
         conv = Conversation.objects.create(owner=user)
         make_ready_document(user, "Doc", ["content about apples"])
