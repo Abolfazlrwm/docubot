@@ -77,11 +77,6 @@ def _read_file(document) -> bytes:
             document.file.close()
 
 
-def _extract_pdf(data: bytes) -> str:
-    """Whole-document PDF text (kept for callers that ignore page boundaries)."""
-    return "\n".join(_extract_pdf_pages(data))
-
-
 def _decode_utf8(data: bytes) -> str:
     try:
         return data.decode("utf-8")

@@ -8,7 +8,7 @@ new ones until every document is reprocessed.
 from django.core.management.base import BaseCommand
 
 from apps.documents.models import Document
-from apps.documents.services import _enqueue_processing
+from apps.documents.services import enqueue_processing
 
 
 class Command(BaseCommand):
@@ -29,7 +29,7 @@ class Command(BaseCommand):
                 update_fields=["status", "error_message", "processing_started_at", "updated_at"]
             )
         for document_id in document_ids:
-            _enqueue_processing(document_id)
+            enqueue_processing(document_id)
         self.stdout.write(
             self.style.SUCCESS(f"Re-queued {len(document_ids)} document(s) for re-embedding.")
         )

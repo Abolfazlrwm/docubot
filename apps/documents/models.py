@@ -15,10 +15,11 @@ def document_upload_to(instance: "Document", filename: str) -> str:
 
 
 class Document(models.Model):
-    """A user-uploaded file awaiting processing into the knowledge base.
+    """A user-uploaded file being turned into a searchable knowledge base.
 
-    Phase 1 only stores the upload; background processing (extraction,
-    embeddings) arrives in a later phase and flips ``status``.
+    ``status`` follows the async pipeline: ``pending`` until a worker claims
+    the row, ``processing`` while extraction/chunking/embedding run, then
+    ``ready`` or ``failed`` (with ``error_message`` and a reprocess path).
     """
 
     class Status(models.TextChoices):

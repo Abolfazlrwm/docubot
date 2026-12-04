@@ -25,7 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Third-party
-    "django.contrib.postgres",  # FTS search vectors; required by Django 6's postgres checks
+    "django.contrib.postgres",  # tsvector column + GIN index on chunks need it
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
@@ -262,7 +262,9 @@ EMBEDDING_MODEL = os.environ.get(
     "EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
 EMBEDDING_BATCH_SIZE = int(os.environ.get("EMBEDDING_BATCH_SIZE", "32"))
-EMBEDDING_CACHE_DIR = os.environ.get("EMBEDDING_CACHE_DIR", "/home/appuser/.cache/fastembed")
+# Where fastembed stores downloaded models. Empty = fastembed's own default
+# (under the current user's cache dir, i.e. /home/appuser/.cache in the image).
+EMBEDDING_CACHE_DIR = os.environ.get("EMBEDDING_CACHE_DIR", "")
 EMBEDDING_TIMEOUT_SECONDS = float(os.environ.get("EMBEDDING_TIMEOUT_SECONDS", "30"))
 # Only used when EMBEDDING_PROVIDER=openai.
 EMBEDDING_API_BASE = os.environ.get("EMBEDDING_API_BASE", "")
