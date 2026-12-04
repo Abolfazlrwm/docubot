@@ -41,7 +41,7 @@ function escapeHtml(text) {
 /* Minimal markdown: **bold**, `code`, line breaks — safe (escaped) by design. */
 function renderAnswer(text) {
   const escaped = escapeHtml(text);
-  const withCitations = escaped.replace(/\[(\d)\]/g, '<span class="citation">[$1]</span>');
+  const withCitations = escaped.replace(/\[(\d{1,3})\]/g, '<span class="citation">[$1]</span>');
   return withCitations
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -113,6 +113,7 @@ const state = {
   activeConversation: null,
   documents: [],
   pollTimer: null,
+  healthTimer: null,
   streamAbort: null,
   busy: false,
 };
@@ -131,7 +132,8 @@ function showApp(username) {
   loadConversations();
   loadDocuments().catch(() => {});
   checkHealth();
-  setInterval(checkHealth, 30000);
+  // one health poll for the whole session, not one per login
+  if (!state.healthTimer) state.healthTimer = setInterval(checkHealth, 30000);
 }
 
 /* ============ health dot ============ */
@@ -314,23 +316,21 @@ async function ask(question) {
   let streamed = "";
   let sourcesShown = false;
 
-  try {
-    const response = await fetch(
-      `${API}/conversations/${state.activeConversation}/messages/stream/`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken()}`,
-        },
-        body: JSON.stringify({ content: question }),
-        signal: controller.signal,
+  const streamRequest = () =>
+    fetch(`${API}/conversations/${state.activeConversation}/messages/stream/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken()}`,
       },
-    );
+      body: JSON.stringify({ content: question }),
+      signal: controller.signal,
+    });
 
+  try {
+    let response = await streamRequest();
     if (response.status === 401 && (await refreshTokens())) {
-      state.busy = false;
-      return ask(question);
+      response = await streamRequest(); // retry once with the rotated token
     }
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
@@ -535,6 +535,10 @@ async function handleAuth(endpoint, payload, form) {
 
 function logout() {
   if (state.streamAbort) state.streamAbort.abort();
+  if (state.pollTimer) clearInterval(state.pollTimer);
+  if (state.healthTimer) clearInterval(state.healthTimer);
+  state.pollTimer = null;
+  state.healthTimer = null;
   saveTokens(null);
   showAuth();
 }
