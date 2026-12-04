@@ -4,7 +4,7 @@
 
 | Version | Supported |
 | ------- | --------- |
-| latest `main` | ✅ |
+| latest `main` | yes |
 
 ## Reporting a vulnerability
 
@@ -43,6 +43,6 @@ DocuBot is a multi-tenant API, and isolation is designed in rather than bolted o
 
 - The demo UI stores JWTs in `localStorage` for simplicity; production UIs
   should prefer in-memory tokens with silent refresh.
-- File storage is local disk (`media/`); switch `DEFAULT_FILE_STORAGE` to an
-  object store (S3) for multi-node deployments.
+- File storage is local disk (`media/`); swap the `default` entry of `STORAGES`
+  to an object store (S3) for multi-node deployments.
 - No per-request content scanning beyond the validators listed above.

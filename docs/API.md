@@ -58,8 +58,9 @@ KEY=$(curl -s -X POST http://localhost:8000/api/v1/keys/ \
 curl http://localhost:8000/api/v1/documents/ -H "X-API-Key: $KEY"
 ```
 
-Keys are stored **hashed** (SHA-256). `scope: read` may only issue safe
-methods (GET/HEAD/OPTIONS); `scope: write` can upload, ask and delete.
+Keys are stored **hashed** (SHA-256). `scope: read` may issue safe methods
+(GET/HEAD/OPTIONS) plus `POST /api/v1/search/`, which reads only the caller's
+own documents; `scope: write` can additionally upload, ask and delete.
 Revocation takes effect immediately; listing never reveals the secret.
 
 ### Rate limiting and usage metering
@@ -89,7 +90,7 @@ see which integration is eating the traffic.
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/v1/documents/` | List my documents (`?status=`, `?search=`, `?ordering=`) |
-| POST | `/api/v1/documents/` | Upload PDF/TXT (`multipart/form-data`), returns **202** |
+| POST | `/api/v1/documents/` | Upload PDF/TXT (`multipart/form-data`), returns **201** |
 | GET | `/api/v1/documents/{id}/` | Inspect one document |
 | DELETE | `/api/v1/documents/{id}/` | Delete document, chunks and stored file |
 | POST | `/api/v1/documents/{id}/reprocess/` | Re-queue a **failed** document (409 otherwise) |
@@ -101,7 +102,7 @@ curl -X POST http://localhost:8000/api/v1/documents/ \
   -F "file=@handbook.pdf"
 ```
 
-Upload returns `202 Accepted` immediately; processing (extract → chunk → embed)
+Upload returns `201 Created` immediately; processing (extract → chunk → embed)
 runs on Celery. Poll `status` until it leaves `pending`/`processing`:
 
 | status | meaning |
@@ -153,7 +154,7 @@ exclude with a minus (`vacation -unpaid`).
 | POST/DELETE | `/api/v1/conversations/{id}/messages/{mid}/feedback/` | Rate an answer 👍/👎 (or clear) |
 
 JSON turn request: `{ "content": "...", "mode": "hybrid", "document_ids": [1, 2] }`
-(content ≤ 2000 chars). Response `201`:
+(content ≤ `QUERY_MAX_LENGTH`, 2000 chars by default). Response `201`:
 
 ```json
 {
@@ -193,15 +194,18 @@ event: done           data: {"message_id": 42, "content": "…", "sources": [...
 * On LLM failure: `event: error data: {"detail": "…"}` — nothing is persisted.
 * Client disconnect: the partial answer is still persisted (`GeneratorExit` path).
 
-```js
-const es = new EventSource(`/api/v1/conversations/${id}/messages/stream/`, {
-  method: "POST", headers: {Authorization: `Bearer ${token}`}, body: formData,
-});
-es.addEventListener("delta", (e) => append(JSON.parse(e.data).text));
-```
+`EventSource` cannot issue a POST, so browsers read the stream manually with
+`fetch` (the demo UI does exactly this — see `static/demo/app.js`):
 
-(For browsers that can't set headers on `EventSource`, the demo UI posts with
-`fetch` and reads the stream manually — see `static/demo/app.js`.)
+```js
+const response = await fetch(`/api/v1/conversations/${id}/messages/stream/`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+  body: JSON.stringify({ content: question }),
+});
+const reader = response.body.getReader();
+// parse SSE blocks ("event: name\ndata: {...}\n\n") from the chunks the reader yields
+```
 
 ## Health
 
@@ -212,7 +216,7 @@ es.addEventListener("delta", (e) => append(JSON.parse(e.data).text));
 `200` when all vital components are healthy:
 
 ```json
-{"status": "ok", "django": "ok", "components": {"database": "ok", "cache": "ok", "celery": "ok"}}
+{"status": "ok", "django": "5.2.19", "components": {"database": "ok", "cache": "ok", "celery": "ok"}}
 ```
 
 * Database or cache failing → **503** with `status: "error"` (the service cannot work).

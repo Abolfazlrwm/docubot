@@ -17,18 +17,19 @@ are shaped the way they are.
                     └────────────────────────────────────────┘
 ```
 
-Three Django apps carry the domain:
+Four Django apps carry the domain:
 
 | App | Responsibility |
 | --- | --- |
 | `apps.users` | Custom `User` (unique lowercase email), registration, JWT |
 | `apps.documents` | `Document` + `Chunk`, upload validation, extraction, chunking, the Celery pipeline |
 | `apps.chat` | `Conversation` + `Message`, pgvector retrieval, RAG orchestration, JSON + SSE APIs |
-| `apps.common` | Error taxonomy, provider abstractions (embeddings/LLM), throttling, health |
+| `apps.apikeys` | Personal `dbk_` keys: hashing, scopes, per-key rate budgets, `X-RateLimit-*` headers |
+| `apps.common` | Error taxonomy, provider abstractions (embeddings/LLM), throttling, pagination, health |
 
 Business logic lives in `services.py` modules; views, serializers and Celery
 tasks are deliberately thin. That keeps every rule testable without HTTP or a
-broker, and it is why the test suite is 243 tests with an 85% coverage floor.
+broker, and it is why the test suite runs 330+ tests against an 85% coverage floor.
 
 ## Documents: from upload to vectors
 
