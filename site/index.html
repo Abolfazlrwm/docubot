@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>docubot — Production-grade RAG knowledge-base backend</title>
-<meta name="description" content="Django 5.2 + pgvector + Celery — streaming (SSE) answers with citations, rate limiting, health checks. 330 tests · 95% coverage.">
+<title>docubot — RAG knowledge-base backend</title>
+<meta name="description" content="Django 5.2 + pgvector + Celery: streaming (SSE) answers with page-level citations, hybrid retrieval, rate limiting and health checks.">
 <style>
   :root{
     --bg:#0b0f14; --panel:#111823; --line:#1f2a3a; --text:#e6edf3; --muted:#8b98a9;
@@ -69,16 +69,16 @@
 <main>
   <div class="wrap hero">
     <h1>Ask your documents.<br>Get <em>streamed answers with citations</em>.</h1>
-    <p class="sub">docubot is a production-grade RAG knowledge-base backend: Django 5.2 + pgvector + Celery — JWT auth, streaming (SSE) answers that always cite their sources, ingestion pipeline, rate limiting and health checks. Not a notebook demo — a service you can deploy.</p>
+    <p class="sub">docubot is a RAG knowledge-base backend: Django 5.2 + pgvector + Celery — JWT auth, streaming (SSE) answers that cite their sources, an async ingestion pipeline, rate limiting and health checks. Built to be deployed, not just demoed.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/Abolfazlrwm/docubot">View the code →</a>
       <a class="btn ghost" href="#run">Quickstart</a>
     </div>
     <div class="stats">
-      <div><b>330</b><span>tests</span></div>
-      <div><b>95%</b><span>coverage</span></div>
       <div><b>SSE</b><span>token streaming</span></div>
+      <div><b>[n]</b><span>page-level citations</span></div>
       <div><b>pgvector</b><span>hybrid retrieval</span></div>
+      <div><b>JWT</b><span>+ personal API keys</span></div>
       <div><b>MIT</b><span>license</span></div>
     </div>
   </div>
@@ -86,13 +86,13 @@
   <section id="features">
     <div class="wrap">
       <h2>What's inside</h2>
-      <p class="lead">Every piece exists because a real deployment needs it — and each one is covered by tests.</p>
+      <p class="lead">The pieces a real deployment needs — ingestion, retrieval, rate limits, health — each covered by the test suite.</p>
       <div class="grid">
         <div class="card"><span class="tag">answers</span><h3>Streaming answers with citations</h3><p>Answers stream over Server-Sent Events token by token, and every claim carries a citation back to the document and chunk it came from.</p></div>
         <div class="card"><span class="tag">retrieval</span><h3>pgvector semantic search</h3><p>Documents are chunked and embedded into Postgres via pgvector — retrieval stays inside the database you already operate.</p></div>
         <div class="card"><span class="tag">ingestion</span><h3>Celery ingestion pipeline</h3><p>Uploads are parsed, chunked and embedded asynchronously by Celery workers, so large libraries never block a request.</p></div>
         <div class="card"><span class="tag">hardening</span><h3>JWT auth, rate limiting, health checks</h3><p>JWT authentication on every route, per-client rate limits with a clean 429 story, and health endpoints ready for your load balancer.</p></div>
-        <div class="card"><span class="tag">quality</span><h3>330 tests · 95% coverage</h3><p>A pytest suite that covers the API, retrieval quality, rate limiting and failure paths — wired into CI on every push.</p></div>
+        <div class="card"><span class="tag">quality</span><h3>Tested end to end</h3><p>A pytest suite that covers the API, retrieval quality, rate limiting and failure paths — wired into CI on every push.</p></div>
         <div class="card"><span class="tag">ops</span><h3>Docker from day one</h3><p>Web, worker, Postgres and Redis ship as a compose stack, with a production compose file for real deployments.</p></div>
       </div>
     </div>
@@ -112,11 +112,13 @@
 
   <section id="run">
     <div class="wrap">
-      <h2>Run it locally in a minute</h2>
+      <h2>Run it locally</h2>
       <p class="lead">The compose stack brings up web, Celery worker, Postgres and Redis together.</p>
 <pre><code><span class="c"># clone and start the whole stack (web, worker, Postgres, Redis)</span>
 git clone https://github.com/Abolfazlrwm/docubot && cd docubot
+cp .env.example .env
 docker compose up -d --build
+docker compose exec web python manage.py migrate
 
 <span class="c"># demo UI      → http://localhost:8000/demo/</span>
 <span class="c"># Swagger UI   → http://localhost:8000/api/docs/</span>
