@@ -60,7 +60,7 @@ demo UI ships with the project so you can see all of it working.
 - **Provider-agnostic AI layer.** Embeddings and LLMs sit behind small
   abstractions (fastembed locally, any OpenAI-compatible endpoint, Anthropic)
   with deterministic offline fakes, so the whole system runs without API keys.
-- **Tested.** 330+ tests at over 90% coverage, ruff-clean, and CI that runs
+- **Tested.** 339 tests at 95.5% coverage in the latest CI run, ruff-clean, and CI that runs
   the suite against live pgvector and Redis services and then boots the Docker
   image and probes its health endpoint.
 
