@@ -115,6 +115,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Validate production Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.prod.yml config --quiet
+
       # The pip install inside the image runs under the base image's own
       # Python (python:X.Y-slim). A Docker base-image bump (Dependabot
       # docker PRs) can pass the matrix job above - which uses the
