@@ -1,5 +1,9 @@
 # Changelog
 
+All notable changes to DocuBot are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project adheres to [Semantic Versioning](https://semver.org/).
+
 ## [Unreleased]
 
 ### Security
@@ -10,10 +14,6 @@
 ### CI
 
 - Validate the production Compose file in CI to catch deployment-config drift.
-
-All notable changes to DocuBot are documented here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [1.4.1] — 2026-12-04
 
