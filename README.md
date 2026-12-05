@@ -270,7 +270,11 @@ Gunicorn + `collectstatic` (WhiteNoise for static files), a hardened worker
 with healthchecks, and a Docker `HEALTHCHECK` on the web image against
 `/api/v1/health/`. The prod compose file sets `SECURE_SSL_REDIRECT=0` because
 TLS termination (and the scheme header) belongs to the reverse proxy you put
-in front of port 8000. The image runs Python 3.14; CI tests the suite on 3.12.
+in front of port 8000. The production Compose port binds to **127.0.0.1**
+by default, so a host-level proxy can reach it without exposing plain HTTP
+on every network interface. Keep it private; if your proxy is containerized,
+attach it to a private Compose network rather than publishing the web port
+publicly. The image runs Python 3.14; CI tests the suite on 3.12.
 
 ## Project layout
 
