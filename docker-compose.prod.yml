@@ -19,7 +19,8 @@ services:
       SECURE_SSL_REDIRECT: "0"
     env_file: .env
     ports:
-      - "8000:8000"
+      # Host-level TLS proxies can reach localhost; avoid exposing plain HTTP publicly.
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
