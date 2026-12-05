@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+
+- Bind the production Compose HTTP port to loopback by default so the app
+  is not exposed as public plain HTTP before a TLS reverse proxy is configured.
+
+### CI
+
+- Validate the production Compose file in CI to catch deployment-config drift.
+
 All notable changes to DocuBot are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
