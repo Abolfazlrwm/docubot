@@ -38,6 +38,10 @@ DocuBot is a multi-tenant API, and isolation is designed in rather than bolted o
   against abuse (see `THROTTLE_*` env vars).
 - The LLM/embedding provider abstractions never log API keys, prompts or
   document contents; error messages carry lengths and ids only.
+- The production Compose stack binds its plain-HTTP web port to `127.0.0.1`
+  by default. Keep a TLS-terminating reverse proxy in front; do not publish
+  the application port on a public interface without equivalent network
+  controls.
 
 ## Known limitations
 
