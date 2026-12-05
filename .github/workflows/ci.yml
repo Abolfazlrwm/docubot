@@ -45,7 +45,7 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
       REDIS_URL: redis://localhost:6379/0
-      DJANGO_SECRET_KEY: ci-only-secret-key-for-tests
+      DJANGO_SECRET_KEY: ci-only-secret-key-for-tests-0123456789abcdef
 
     steps:
       - uses: actions/checkout@v7
@@ -69,6 +69,9 @@ jobs:
 
       - name: Check for missing migrations
         run: python manage.py makemigrations --check --noinput
+
+      - name: Collect static assets for WhiteNoise
+        run: python manage.py collectstatic --noinput
 
       - name: Run tests with coverage
         run: pytest --cov-report=term-missing --cov-report=xml
