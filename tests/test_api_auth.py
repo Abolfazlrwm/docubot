@@ -153,3 +153,66 @@ class TestApiKeysCannotManageCredentials:
 
         assert response.status_code == status.HTTP_201_CREATED
         assert response.data["key"].startswith("dbk_")
+
+
+class TestKeyExpiryAndOwnerStatus:
+    def test_expired_key_is_rejected(self, api, user):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        _key, raw = APIKey.generate(
+            user=user, name="old", expires_at=timezone.now() - timedelta(seconds=1)
+        )
+
+        response = with_key(api, raw).get(reverse("documents:document-list"))
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_key_works_until_it_expires(self, api, user):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        _key, raw = APIKey.generate(
+            user=user, name="fresh", expires_at=timezone.now() + timedelta(days=1)
+        )
+
+        assert with_key(api, raw).get(reverse("documents:document-list")).status_code == 200
+
+    def test_deactivated_users_keys_stop_working(self, api, user):
+        """Regression: API-key auth ignored User.is_active (JWT already did not)."""
+        _key, raw = APIKey.generate(user=user, name="ci")
+        user.is_active = False
+        user.save(update_fields=["is_active"])
+
+        response = with_key(api, raw).get(reverse("documents:document-list"))
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_create_with_expiry(self, auth_api):
+        response = auth_api.post(
+            reverse("apikeys:api-keys"), {"name": "temp", "expires_in_days": 30}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.data["expires_at"] is not None
+        assert response.data["is_expired"] is False
+        key = APIKey.objects.get(pk=response.data["id"])
+        remaining = key.expires_at - key.created_at
+        assert 29 < remaining.total_seconds() / 86400 <= 30
+
+    @pytest.mark.parametrize("days", [0, 366, -1])
+    def test_expiry_bounds_are_validated(self, auth_api, days):
+        response = auth_api.post(
+            reverse("apikeys:api-keys"), {"name": "bad", "expires_in_days": days}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "expires_in_days" in response.data
+
+    def test_keys_without_expiry_never_expire(self, auth_api):
+        response = auth_api.post(reverse("apikeys:api-keys"), {"name": "forever"}, format="json")
+
+        assert response.data["expires_at"] is None
+        assert response.data["is_expired"] is False

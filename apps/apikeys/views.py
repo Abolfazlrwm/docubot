@@ -1,5 +1,8 @@
 """Personal API key management endpoints."""
 
+from datetime import timedelta
+
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.response import Response
@@ -17,7 +20,8 @@ from apps.apikeys.serializers import APIKeyCreateSerializer, APIKeySerializer
         description=(
             "Returns the raw key exactly once; only its SHA-256 hash is stored. "
             "scope=read may only issue safe methods, scope=write can do everything. "
-            "rate_limit optionally caps this key's requests per minute."
+            "rate_limit optionally caps this key's requests per minute; "
+            "expires_in_days optionally bounds its lifetime."
         ),
         request=APIKeyCreateSerializer,
         tags=["keys"],
@@ -46,6 +50,7 @@ class APIKeyListCreateView(generics.ListCreateAPIView):
             name=serializer.validated_data["name"],
             scope=serializer.validated_data["scope"],
             rate_limit=serializer.validated_data.get("rate_limit"),
+            expires_at=_expiry(serializer.validated_data.get("expires_in_days")),
         )
         output = APIKeySerializer(key)
         return Response({**output.data, "key": raw}, status=status.HTTP_201_CREATED)
@@ -66,3 +71,7 @@ class APIKeyRevokeView(APIView):
         if key.revoked_at is None:
             key.revoke()
         return Response(APIKeySerializer(key).data)
+
+
+def _expiry(days: int | None):
+    return timezone.now() + timedelta(days=days) if days else None

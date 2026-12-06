@@ -22,6 +22,14 @@ from django.db.models import F
 from django.utils import timezone
 
 
+class APIKeyQuerySet(models.QuerySet):
+    def usable(self):
+        """Keys that may authenticate right now."""
+        return self.filter(is_active=True, revoked_at__isnull=True).filter(
+            models.Q(expires_at__isnull=True) | models.Q(expires_at__gt=timezone.now())
+        )
+
+
 class APIKey(models.Model):
     """A personal access key owned by exactly one user."""
 
@@ -52,6 +60,10 @@ class APIKey(models.Model):
         help_text="Optional per-minute request cap; overrides the instance default.",
     )
     request_count = models.PositiveBigIntegerField(default=0)
+    # Optional hard expiry; an expired key authenticates like a revoked one.
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    objects = APIKeyQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]
@@ -60,7 +72,14 @@ class APIKey(models.Model):
         return f"{self.name} ({self.masked})"
 
     @classmethod
-    def generate(cls, user, name: str, scope: str = Scope.READ, rate_limit: int | None = None):
+    def generate(
+        cls,
+        user,
+        name: str,
+        scope: str = Scope.READ,
+        rate_limit: int | None = None,
+        expires_at=None,
+    ):
         """Create a key. Returns ``(instance, raw_key)``; raw is shown once."""
         raw = f"{cls.KEY_PREFIX}_{secrets.token_urlsafe(32)}"
         key = cls.objects.create(
@@ -68,6 +87,7 @@ class APIKey(models.Model):
             name=name,
             scope=scope,
             rate_limit=rate_limit,
+            expires_at=expires_at,
             prefix=raw[: cls.PREFIX_DISPLAY_LENGTH],
             hashed_key=cls.hash(raw),
         )
@@ -79,12 +99,14 @@ class APIKey(models.Model):
 
     @classmethod
     def authenticate(cls, raw_key: str):
-        """Return the active, non-revoked key for ``raw_key``, else None."""
+        """Return the usable key for ``raw_key`` (active, not revoked, not expired,
+        owner still active), else None."""
         if not raw_key:
             return None
         return (
-            cls.objects.select_related("user")
-            .filter(hashed_key=cls.hash(raw_key), is_active=True, revoked_at__isnull=True)
+            cls.objects.usable()
+            .select_related("user")
+            .filter(hashed_key=cls.hash(raw_key), user__is_active=True)
             .first()
         )
 
@@ -101,6 +123,10 @@ class APIKey(models.Model):
             request_count=F("request_count") + 1,
         )
         self.last_used_at = now
+
+    @property
+    def is_expired(self) -> bool:
+        return self.expires_at is not None and self.expires_at <= timezone.now()
 
     @property
     def masked(self) -> str:

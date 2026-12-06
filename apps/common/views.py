@@ -224,7 +224,7 @@ def stats_view(request):
             },
             "api_keys": {
                 "total": APIKey.objects.count(),
-                "active": APIKey.objects.filter(is_active=True, revoked_at__isnull=True).count(),
+                "active": APIKey.objects.usable().count(),
                 "requests_total": APIKey.objects.aggregate(n=Sum("request_count"))["n"] or 0,
                 "top_keys": [
                     {
