@@ -137,6 +137,8 @@ REST_FRAMEWORK = {
         "rest_framework.filters.OrderingFilter",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Maps embedding/LLM provider failures to 503/502 instead of a bare 500.
+    "EXCEPTION_HANDLER": "apps.common.exception_handler.api_exception_handler",
     # Scoped rate limits (see apps/common/throttling.py). Views opt in with a
     # throttle_scope; rates are env-tunable for load tests and big instances.
     "DEFAULT_THROTTLE_RATES": {

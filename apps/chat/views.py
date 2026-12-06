@@ -20,7 +20,6 @@ from apps.chat.serializers import (
     SearchRequestSerializer,
     SearchResultSerializer,
 )
-from apps.common.ai.llm import LLMPermanentError, LLMTransientError
 from apps.common.throttling import WriteMethodsRateThrottle
 
 
@@ -120,24 +119,15 @@ class MessageListCreateView(generics.ListCreateAPIView):
         input_serializer = AskSerializer(data=request.data)
         input_serializer.is_valid(raise_exception=True)
 
-        try:
-            assistant_message = services.ask_question(
-                request.user,
-                conversation,
-                input_serializer.validated_data["content"],
-                document_ids=input_serializer.validated_data.get("document_ids"),
-                mode=input_serializer.validated_data.get("mode"),
-            )
-        except LLMTransientError as exc:
-            return Response(
-                {"detail": f"The AI service is temporarily unavailable; please retry. ({exc})"},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-        except LLMPermanentError as exc:
-            return Response(
-                {"detail": f"The AI service rejected the request. ({exc})"},
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
+        # LLM and embedding failures propagate to the project exception handler
+        # (apps.common.exception_handler), which answers 503 or 502.
+        assistant_message = services.ask_question(
+            request.user,
+            conversation,
+            input_serializer.validated_data["content"],
+            document_ids=input_serializer.validated_data.get("document_ids"),
+            mode=input_serializer.validated_data.get("mode"),
+        )
 
         output = MessageSerializer(assistant_message)
         headers = self.get_success_headers(output.data)
