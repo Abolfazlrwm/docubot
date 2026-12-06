@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.apikeys.models import APIKey
+from apps.apikeys.permissions import INTERACTIVE_USER_ONLY
 from apps.apikeys.serializers import APIKeyCreateSerializer, APIKeySerializer
 
 
@@ -24,6 +25,8 @@ from apps.apikeys.serializers import APIKeyCreateSerializer, APIKeySerializer
 )
 class APIKeyListCreateView(generics.ListCreateAPIView):
     serializer_class = APIKeySerializer
+    # A key must never mint or enumerate keys (see RejectAPIKeyAuthentication).
+    permission_classes = INTERACTIVE_USER_ONLY
 
     def get_queryset(self):
         return APIKey.objects.filter(user=self.request.user)
@@ -48,6 +51,8 @@ class APIKeyListCreateView(generics.ListCreateAPIView):
 
 @extend_schema(summary="Revoke an API key (idempotent, owner-scoped)", tags=["keys"])
 class APIKeyRevokeView(APIView):
+    permission_classes = INTERACTIVE_USER_ONLY
+
     def post(self, request, pk):
         # Owner-scoped: another user's key 404s like a nonexistent one.
         key = generics.get_object_or_404(APIKey, pk=pk, user=request.user)

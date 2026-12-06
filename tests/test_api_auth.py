@@ -112,3 +112,44 @@ class TestApiKeyAccess:
         response = auth_api.get(reverse("documents:document-list"))
 
         assert response.status_code == status.HTTP_200_OK
+
+
+class TestApiKeysCannotManageCredentials:
+    """Regression: a write key could mint new keys for itself, so a leaked key
+    could outlive its own revocation. Key management requires a JWT login."""
+
+    def test_write_key_cannot_create_a_key(self, api, user):
+        _key, raw = APIKey.generate(user=user, name="ci", scope=APIKey.Scope.WRITE)
+
+        response = with_key(api, raw).post(
+            reverse("apikeys:api-keys"), {"name": "persist", "scope": "write"}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert "cannot manage API keys" in response.data["detail"]
+        assert APIKey.objects.filter(user=user).count() == 1
+
+    def test_read_key_cannot_list_keys(self, api, user):
+        _key, raw = APIKey.generate(user=user, name="ro")
+
+        response = with_key(api, raw).get(reverse("apikeys:api-keys"))
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_write_key_cannot_revoke_keys(self, api, user):
+        target, _ = APIKey.generate(user=user, name="other")
+        _key, raw = APIKey.generate(user=user, name="ci", scope=APIKey.Scope.WRITE)
+
+        response = with_key(api, raw).post(
+            reverse("apikeys:api-key-revoke", kwargs={"pk": target.pk})
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        target.refresh_from_db()
+        assert target.revoked_at is None
+
+    def test_jwt_can_still_manage_keys(self, auth_api):
+        response = auth_api.post(reverse("apikeys:api-keys"), {"name": "laptop"}, format="json")
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.data["key"].startswith("dbk_")
