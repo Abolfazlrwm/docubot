@@ -27,6 +27,24 @@ def clean_cache():
 
 
 @pytest.fixture(autouse=True)
+def restore_throttle_rates():
+    """Undo in-place edits of REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"].
+
+    Tests lower a scope's rate by mutating that dict, which DRF's throttle
+    classes share by reference. pytest-django's settings fixture only restores
+    top-level attributes, so without this a "2/min" set by one test leaked into
+    every later test and results depended on test order.
+    """
+    from django.conf import settings as django_settings
+
+    rates = django_settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
+    snapshot = dict(rates)
+    yield
+    rates.clear()
+    rates.update(snapshot)
+
+
+@pytest.fixture(autouse=True)
 def fast_processing(settings):
     """Hermetic processing for every test: eager Celery + fake embeddings.
 
