@@ -1,15 +1,18 @@
 from django.conf import settings
 from django.db.models import Count
-from django.http import StreamingHttpResponse
+from django.http import HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics, mixins, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.apikeys.throttling import APIKeyRateThrottle
+from apps.chat import export as conversation_export
 from apps.chat import retrieval, services
 from apps.chat.models import Conversation, Message
 from apps.chat.serializers import (
@@ -59,12 +62,15 @@ class SearchView(APIView):
     list=extend_schema(summary="List my conversations", tags=["chat"]),
     create=extend_schema(summary="Create a conversation", tags=["chat"]),
     retrieve=extend_schema(summary="Get one of my conversations", tags=["chat"]),
+    partial_update=extend_schema(summary="Rename one of my conversations", tags=["chat"]),
+    update=extend_schema(summary="Replace a conversation's editable fields", tags=["chat"]),
     destroy=extend_schema(summary="Delete one of my conversations", tags=["chat"]),
 )
 class ConversationViewSet(
     mixins.CreateModelMixin,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
@@ -82,6 +88,54 @@ class ConversationViewSet(
     def perform_create(self, serializer):
         # The owner always comes from the authenticated request, never the payload.
         serializer.save(owner=self.request.user)
+
+    @extend_schema(
+        summary="Export a conversation (Markdown or JSON)",
+        description=(
+            "Downloads the full transcript. Every assistant answer keeps the sources it "
+            "actually cited (document, page). `as=markdown` (default) returns a "
+            "`text/markdown` attachment, `as=json` the conversation plus serialized messages."
+        ),
+        parameters=[
+            OpenApiParameter(
+                "as",
+                OpenApiTypes.STR,
+                enum=list(conversation_export.FORMATS),
+                default=conversation_export.MARKDOWN,
+            )
+        ],
+        responses={
+            (200, "text/markdown"): OpenApiTypes.STR,
+            (200, "application/json"): OpenApiTypes.OBJECT,
+        },
+        tags=["chat"],
+    )
+    @action(detail=True, methods=["get"])
+    def export(self, request, *args, **kwargs):
+        conversation = self.get_object()
+        export_format = request.query_params.get("as", conversation_export.MARKDOWN)
+        if export_format not in conversation_export.FORMATS:
+            choices = ", ".join(conversation_export.FORMATS)
+            return Response(
+                {"as": f"Unsupported export format. Choose one of: {choices}."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        messages = list(conversation.messages.order_by("created_at", "id"))
+        if export_format == conversation_export.JSON:
+            return Response(
+                {
+                    "conversation": ConversationSerializer(conversation).data,
+                    "messages": MessageSerializer(messages, many=True).data,
+                }
+            )
+        response = HttpResponse(
+            conversation_export.render_markdown(conversation, messages),
+            content_type="text/markdown; charset=utf-8",
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="docubot-conversation-{conversation.pk}.md"'
+        )
+        return response
 
 
 @extend_schema_view(

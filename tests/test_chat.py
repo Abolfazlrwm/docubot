@@ -1,8 +1,11 @@
 """Tests for Conversation and Message APIs."""
 
+from datetime import timedelta
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 
 from apps.chat.models import Conversation, Message
@@ -78,9 +81,13 @@ class TestConversationList:
 
     def test_ordered_by_updated_at_desc(self, auth_api, user):
         c1 = Conversation.objects.create(owner=user, title="Older")
-        Conversation.objects.create(owner=user, title="Newer")
-        # Touch c1 to update its updated_at
-        c1.save()
+        c2 = Conversation.objects.create(owner=user, title="Newer")
+        # Make c1 the most recently active one with explicit timestamps: a plain
+        # save() right after create() can land on the same clock tick on
+        # low-resolution clocks (Windows), and the id tie-breaker then wins.
+        now = timezone.now()
+        Conversation.objects.filter(pk=c2.pk).update(updated_at=now - timedelta(minutes=5))
+        Conversation.objects.filter(pk=c1.pk).update(updated_at=now)
 
         response = auth_api.get(CONVERSATIONS_URL)
 
