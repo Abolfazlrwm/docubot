@@ -160,7 +160,7 @@ HEALTH_CELERY_CACHE_SECONDS = int(os.environ.get("HEALTH_CELERY_CACHE_SECONDS", 
 SPECTACULAR_SETTINGS = {
     "TITLE": "DocuBot API",
     "DESCRIPTION": "RAG knowledge-base API: upload documents, then search and chat over them.",
-    "VERSION": "1.4.1",
+    "VERSION": "1.5.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "TAGS": [
         {"name": "auth", "description": "Registration, login and the current user."},
