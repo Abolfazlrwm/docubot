@@ -106,6 +106,20 @@ async function apiJson(path, options) {
   return body;
 }
 
+/* Follow DRF pagination until the last page (bounded, so a bug can't loop). */
+async function apiAllPages(path, maxPages = 50) {
+  const items = [];
+  let next = path;
+  for (let page = 0; next && page < maxPages; page += 1) {
+    const body = await apiJson(next);
+    if (!Array.isArray(body.results)) return Array.isArray(body) ? body : items;
+    items.push(...body.results);
+    // `next` is an absolute URL; keep only what follows the API prefix.
+    next = body.next ? body.next.slice(body.next.indexOf(API) + API.length) : null;
+  }
+  return items;
+}
+
 /* ============ app state ============ */
 
 const state = {
@@ -187,11 +201,15 @@ async function createConversation() {
 async function openConversation(conversation) {
   state.activeConversation = conversation.id;
   $("chat-title").textContent = conversation.title || "Untitled conversation";
+  $("conversation-actions").hidden = false;
   renderConversations();
   const messages = $("messages");
   messages.replaceChildren();
-  const history = await apiJson(`/conversations/${conversation.id}/messages/`);
-  for (const message of (history.results || history).slice().reverse()) {
+  // The API returns history oldest-first and paginated: render it in that
+  // order and fetch every page (it used to show only the first 20, reversed).
+  const history = await apiAllPages(`/conversations/${conversation.id}/messages/?page_size=100`);
+  if (state.activeConversation !== conversation.id) return; // user switched meanwhile
+  for (const message of history) {
     appendMessage(message.role, message.content, {
       sources: message.sources,
       model: message.model,
@@ -358,7 +376,13 @@ async function ask(question) {
       let payload = {};
       for (const line of block.split("\n")) {
         if (line.startsWith("event: ")) name = line.slice(7).trim();
-        else if (line.startsWith("data: ")) payload = JSON.parse(line.slice(6));
+        else if (line.startsWith("data: ")) {
+          try {
+            payload = JSON.parse(line.slice(6));
+          } catch {
+            return; // ignore a malformed event instead of killing the stream
+          }
+        }
       }
 
       if (name === "sources" && !sourcesShown) {
@@ -395,7 +419,7 @@ async function ask(question) {
         }
       } else if (name === "error") {
         bubble.classList.remove("streaming");
-        bubble.innerHTML = `<span style="color:var(--red)">⚠ ${escapeHtml(payload.detail)}</span>`;
+        bubble.innerHTML = `<span class="error-text">⚠ ${escapeHtml(payload.detail || "The answer failed.")}</span>`;
       }
     }
   } catch (error) {
@@ -403,7 +427,7 @@ async function ask(question) {
       bubble.classList.remove("streaming");
     } else {
       bubble.classList.remove("streaming");
-      bubble.innerHTML = `<span style="color:var(--red)">⚠ ${escapeHtml(error.message)}</span>`;
+      bubble.innerHTML = `<span class="error-text">⚠ ${escapeHtml(error.message)}</span>`;
     }
   } finally {
     state.busy = false;
@@ -533,14 +557,88 @@ async function handleAuth(endpoint, payload, form) {
   }
 }
 
-function logout() {
+async function logout() {
+  // Revoke the refresh token server-side so a copied token is useless; best effort.
+  if (tokens && tokens.refresh) {
+    fetch(`${API}/auth/logout/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh: tokens.refresh }),
+    }).catch(() => {});
+  }
   if (state.streamAbort) state.streamAbort.abort();
   if (state.pollTimer) clearInterval(state.pollTimer);
   if (state.healthTimer) clearInterval(state.healthTimer);
   state.pollTimer = null;
   state.healthTimer = null;
   saveTokens(null);
+  state.activeConversation = null;
+  state.conversations = [];
+  $("conversation-actions").hidden = true;
+  $("chat-title").textContent = "Pick or create a conversation";
   showAuth();
+}
+
+/* ============ conversation actions: rename / export / delete ============ */
+
+function activeConversationObject() {
+  return state.conversations.find((c) => c.id === state.activeConversation) || null;
+}
+
+async function renameConversation() {
+  const conversation = activeConversationObject();
+  if (!conversation) return;
+  const title = prompt("Conversation title", conversation.title || "");
+  if (title === null || !title.trim()) return;
+  try {
+    const updated = await apiJson(`/conversations/${conversation.id}/`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: title.trim().slice(0, 255) }),
+    });
+    $("chat-title").textContent = updated.title;
+    await loadConversations();
+    toast("Conversation renamed", "success");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function exportConversation() {
+  const conversation = activeConversationObject();
+  if (!conversation) return;
+  try {
+    const response = await api(`/conversations/${conversation.id}/export/?as=markdown`);
+    if (!response.ok) throw new Error(`Export failed (HTTP ${response.status})`);
+    const url = URL.createObjectURL(await response.blob());
+    const link = el("a");
+    link.href = url;
+    link.download = `docubot-conversation-${conversation.id}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function deleteConversation() {
+  const conversation = activeConversationObject();
+  if (!conversation) return;
+  if (!confirm(`Delete "${conversation.title || "Untitled conversation"}"? This cannot be undone.`)) return;
+  try {
+    await apiJson(`/conversations/${conversation.id}/`, { method: "DELETE" }); // 204, empty body
+  } catch (error) {
+    toast(error.message, "error");
+    return;
+  }
+  state.activeConversation = null;
+  $("conversation-actions").hidden = true;
+  $("chat-title").textContent = "Pick or create a conversation";
+  $("messages").replaceChildren();
+  await loadConversations();
+  toast("Conversation deleted", "success");
 }
 
 /* ============ wiring ============ */
@@ -549,8 +647,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // tabs
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
       tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
       $("login-form").hidden = tab.dataset.tab !== "login";
       $("register-form").hidden = tab.dataset.tab !== "register";
     });
@@ -567,6 +669,12 @@ document.addEventListener("DOMContentLoaded", () => {
     handleAuth("register", Object.fromEntries(form), event.target);
   });
   $("logout-btn").addEventListener("click", logout);
+  $("rename-conversation").addEventListener("click", renameConversation);
+  $("export-conversation").addEventListener("click", exportConversation);
+  $("delete-conversation").addEventListener("click", deleteConversation);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !$("library-overlay").hidden) $("library-overlay").hidden = true;
+  });
 
   // chat
   $("new-conversation").addEventListener("click", createConversation);

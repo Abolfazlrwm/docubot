@@ -137,6 +137,8 @@ REST_FRAMEWORK = {
         "rest_framework.filters.OrderingFilter",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Maps embedding/LLM provider failures to 503/502 instead of a bare 500.
+    "EXCEPTION_HANDLER": "apps.common.exception_handler.api_exception_handler",
     # Scoped rate limits (see apps/common/throttling.py). Views opt in with a
     # throttle_scope; rates are env-tunable for load tests and big instances.
     "DEFAULT_THROTTLE_RATES": {
@@ -151,10 +153,14 @@ REST_FRAMEWORK = {
 # with its own rate_limit; JWT traffic is never metered by it).
 APIKEY_RATE_LIMIT = int(os.environ.get("APIKEY_RATE_LIMIT", "120"))
 
+# The public health endpoint caches its Celery broadcast ping this long, so
+# probe floods cannot turn into broker traffic (0 disables the cache).
+HEALTH_CELERY_CACHE_SECONDS = int(os.environ.get("HEALTH_CELERY_CACHE_SECONDS", "15"))
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "DocuBot API",
     "DESCRIPTION": "RAG knowledge-base API: upload documents, then search and chat over them.",
-    "VERSION": "1.4.1",
+    "VERSION": "1.5.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "TAGS": [
         {"name": "auth", "description": "Registration, login and the current user."},

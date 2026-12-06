@@ -12,6 +12,7 @@ from apps.chat.services import NO_CONTEXT_ANSWER
 from apps.common.ai.llm import (
     AnthropicLLMProvider,
     FakeLLMProvider,
+    LLMPermanentError,
     LLMTransientError,
     OpenAICompatibleLLMProvider,
 )
@@ -306,6 +307,106 @@ class TestProviderStreaming:
 
         assert deltas == ["Hi"]
         assert meta == {"model": "claude-test", "prompt_tokens": 11, "completion_tokens": 1}
+
+
+class TestInBandStreamErrors:
+    """Regression: error events inside a 200 stream used to be ignored, so a
+    truncated answer was persisted and reported as a successful `done`."""
+
+    @staticmethod
+    def _anthropic(sse_body: str) -> AnthropicLLMProvider:
+        return AnthropicLLMProvider(
+            base_url="https://api.anthropic.example",
+            api_key="k",
+            model="claude-test",
+            timeout=5,
+            max_tokens=16,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, content=sse_body)),
+        )
+
+    @staticmethod
+    def _openai(sse_body: str) -> OpenAICompatibleLLMProvider:
+        return OpenAICompatibleLLMProvider(
+            base_url="https://llm.example/v1",
+            api_key="k",
+            model="g-test",
+            timeout=5,
+            max_tokens=16,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, content=sse_body)),
+        )
+
+    def test_anthropic_overloaded_error_mid_stream_is_transient(self):
+        provider = self._anthropic(
+            'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Par"}}\n\n'
+            'event: error\ndata: {"type":"error","error":{"type":"overloaded_error",'
+            '"message":"Overloaded; secret prompt text"}}\n\n'
+        )
+        received = []
+
+        with pytest.raises(LLMTransientError, match="overloaded_error") as excinfo:
+            for delta in provider.generate_stream("sys", [{"role": "user", "content": "q"}], {}):
+                received.append(delta)
+
+        assert received == ["Par"]
+        assert "secret prompt text" not in str(excinfo.value)
+
+    def test_anthropic_invalid_request_error_is_permanent(self):
+        provider = self._anthropic(
+            'data: {"type":"error","error":{"type":"invalid_request_error","message":"x"}}\n\n'
+        )
+
+        with pytest.raises(LLMPermanentError, match="invalid_request_error"):
+            list(provider.generate_stream("sys", [{"role": "user", "content": "q"}], {}))
+
+    def test_openai_in_band_error_chunk_raises(self):
+        provider = self._openai(
+            'data: {"choices":[{"delta":{"content":"Hel"}}]}\n\n'
+            'data: {"error":{"message":"CUDA out of memory","code":"server_error"}}\n\n'
+        )
+
+        with pytest.raises(LLMTransientError, match="server_error"):
+            list(provider.generate_stream("sys", [{"role": "user", "content": "q"}], {}))
+
+    def test_error_type_is_sanitised(self):
+        provider = self._openai('data: {"error":{"code":"<script>alert(1)</script>"}}\n\n')
+
+        with pytest.raises(LLMTransientError) as excinfo:
+            list(provider.generate_stream("sys", [{"role": "user", "content": "q"}], {}))
+
+        assert "<" not in str(excinfo.value)
+
+    def test_non_object_json_lines_are_ignored(self):
+        provider = self._openai(
+            'data: [1, 2]\n\ndata: "text"\n\ndata: {"choices":[{"delta":{"content":"ok"}}]}\n\n'
+        )
+
+        assert list(provider.generate_stream("sys", [{"role": "user", "content": "q"}], {})) == [
+            "ok"
+        ]
+
+    def test_mid_stream_error_reaches_client_and_persists_nothing(
+        self, auth_api, user, monkeypatch
+    ):
+        from apps.chat.models import Conversation
+
+        make_ready_document(user, "Doc", ["The capital of France is Paris."])
+        conversation = Conversation.objects.create(owner=user)
+        patch_provider(
+            monkeypatch,
+            self._anthropic(
+                'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Pa"}}'
+                '\n\ndata: {"type":"error","error":{"type":"overloaded_error"}}\n\n'
+            ),
+        )
+
+        response = auth_api.post(
+            stream_url(conversation.pk), {"content": "What is the capital of France?"}
+        )
+
+        names = [name for name, _ in read_sse(response)]
+        assert names[-1] == "error"
+        assert "done" not in names
+        assert conversation.messages.count() == 0
 
 
 class TestDocumentFactorySanity:

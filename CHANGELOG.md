@@ -6,14 +6,82 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-06
+
+An engineering-hardening release: a full audit of the codebase, with every
+behaviour change covered by regression tests.
+
+### Fixed
+
+- **Citations named the wrong page** for PDFs containing a blank page: blank
+  pages were dropped before numbering, so every later page was cited one page
+  too early. Extraction now keeps the real page number of every page.
+- An embedding-provider outage during search or chat escaped as an **HTTP 500**,
+  and inside the SSE endpoint it broke an already-open `200` stream without an
+  `error` event. These now answer `503` with `Retry-After` (transient) or `502`
+  (permanent), and the stream endpoint retrieves before opening the stream.
+- In-band provider errors inside a streamed answer (Anthropic `event: error`,
+  OpenAI-compatible `{"error": ...}` chunks) were ignored, so a **truncated
+  answer was persisted and reported as complete**. They now end the stream
+  with an `error` event and nothing is persisted.
+- The OpenAI-compatible embedding provider created a new HTTP client per
+  request and never closed it (**connection-pool leak**); malformed provider
+  bodies escaped as unclassified exceptions.
+- The demo UI rendered conversation history **newest-first and only the first
+  20 messages**.
+- OpenAPI: the health and stats views lost their documented schemas
+  (`@extend_schema` below `@api_view`); schema generation went from 12 errors /
+  34 warnings to none.
+- Tests mutated shared throttle rates without restoring them, making results
+  depend on test order; a conversation-ordering test was clock-resolution
+  dependent.
+
 ### Security
 
-- Bind the production Compose HTTP port to loopback by default so the app
-  is not exposed as public plain HTTP before a TLS reverse proxy is configured.
+- API keys can no longer list, create or revoke API keys: a leaked write key
+  could previously mint fresh keys and outlive its own revocation.
+- API keys of **deactivated users** no longer authenticate.
+- The public health endpoint no longer discloses the Django version to
+  anonymous callers, and caches its Celery broker ping
+  (`HEALTH_CELERY_CACHE_SECONDS`).
+- `document_ids` filters are capped at 100 positive ids (previously an
+  unbounded `IN (...)` list).
+- The demo page is served with a strict Content-Security-Policy and a
+  Permissions-Policy.
+- The production Compose HTTP port binds to loopback by default.
+
+### Added
+
+- `POST /api/v1/auth/logout/`: revoke a refresh token.
+- `POST /api/v1/auth/password/`: change the password and revoke every session.
+- Optional API key expiry (`expires_in_days`, `expires_at`, `is_expired`).
+- `PATCH /api/v1/conversations/{id}/` to rename, and
+  `GET /api/v1/conversations/{id}/export/?as=markdown|json` to download a
+  transcript with the cited sources and pages.
+- Demo UI: rename / export / delete conversation actions, server-side logout,
+  accessibility improvements (labels, live region, focus rings, reduced motion).
+- `X-API-Key` security scheme in the OpenAPI document (Swagger "Authorize").
+
+### Changed
+
+- The health payload includes `django` only for staff users.
+- Embedding and LLM error responses are produced by one project exception
+  handler (`apps/common/exception_handler.py`); the LLM messages are unchanged.
 
 ### CI
 
+- Test matrix covers Python 3.12 and 3.14 (the Docker image's interpreter).
+- New `pip-audit` dependency vulnerability job.
+- OpenAPI schema validated with `--fail-on-warn`.
 - Validate the production Compose file in CI to catch deployment-config drift.
+
+### Upgrade notes
+
+- Run `python manage.py migrate` (adds the nullable `apikeys.expires_at`
+  column; metadata-only on Postgres, reversible).
+- Integrations that used an API key to manage keys must switch to a JWT login.
+- Monitoring that read `django` from the public health payload must
+  authenticate as staff.
 
 ## [1.4.1] — 2026-12-04
 

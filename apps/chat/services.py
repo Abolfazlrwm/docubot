@@ -120,7 +120,7 @@ def stream_answer(
     document_ids: list[int] | None = None,
     mode: str | None = None,
 ) -> Iterator[str]:
-    """Yield Server-Sent Events for one RAG turn; persist the turn at the end.
+    """Return the Server-Sent Events for one RAG turn; the turn persists at the end.
 
     Event protocol (JSON payloads, one event per blank-line-separated block):
       event: sources  data: {"sources": [...]}        # numbered, matches [1]..[n]
@@ -128,6 +128,10 @@ def stream_answer(
       event: done     data: {"message_id": ..., ...}  # turn persisted
       event: error    data: {"detail": "..."}         # LLM failure; nothing persisted
     A client disconnect persists any deltas already streamed (GeneratorExit).
+
+    The follow-up rewrite and retrieval run eagerly, before the first event is
+    produced: a failing embedding service then raises here, while the view can
+    still answer with a real HTTP error status instead of a broken 200 stream.
     """
     results = retrieve(
         user,
@@ -135,7 +139,13 @@ def stream_answer(
         document_ids=document_ids,
         mode=mode,
     )
+    return _stream_turn(conversation, question, results)
 
+
+def _stream_turn(
+    conversation: Conversation, question: str, results: list[RetrievedChunk]
+) -> Iterator[str]:
+    """Generate the SSE events for a turn whose context is already retrieved."""
     if not results:
         with transaction.atomic():
             _save_user_message(conversation, question)
@@ -154,7 +164,10 @@ def stream_answer(
                 "message_id": assistant.pk,
                 "conversation_id": conversation.pk,
                 "model": "",
+                "prompt_tokens": None,
+                "completion_tokens": None,
                 "sources": [],
+                "citations": [],
             },
         )
         return

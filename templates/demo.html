@@ -19,8 +19,8 @@
         <p class="brand-tag">Chat with your documents — RAG answers with citations.</p>
       </div>
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="login" role="tab">Sign in</button>
-        <button class="tab" data-tab="register" role="tab">Create account</button>
+        <button class="tab active" data-tab="login" role="tab" aria-selected="true">Sign in</button>
+        <button class="tab" data-tab="register" role="tab" aria-selected="false">Create account</button>
       </div>
       <form id="login-form" class="auth-form">
         <label>Username
@@ -43,7 +43,7 @@
         </label>
         <button type="submit" class="btn primary">Create account</button>
       </form>
-      <p id="auth-error" class="form-error" hidden></p>
+      <p id="auth-error" class="form-error" role="alert" hidden></p>
       <p class="auth-hint">Demo tip: with <code>EMBEDDING_PROVIDER=fake</code> and <code>LLM_PROVIDER=fake</code> everything runs offline, no API keys needed.</p>
     </div>
   </section>
@@ -54,7 +54,7 @@
       <header class="sidebar-head">
         <span class="brand-logo small">🤖</span>
         <span class="sidebar-title">DocuBot</span>
-        <button id="logout-btn" class="icon-btn" title="Sign out">⎋</button>
+        <button id="logout-btn" class="icon-btn" title="Sign out" aria-label="Sign out">⎋</button>
       </header>
 
       <div class="sidebar-actions">
@@ -73,27 +73,33 @@
     <main class="chat-pane">
       <header class="chat-head">
         <h2 id="chat-title">Pick or create a conversation</h2>
-        <span id="health-dot" class="health-dot" title="API health"></span>
+        <div id="conversation-actions" class="conversation-actions" hidden>
+          <button id="rename-conversation" class="icon-btn" type="button" title="Rename conversation" aria-label="Rename conversation">✎</button>
+          <button id="export-conversation" class="icon-btn" type="button" title="Export as Markdown" aria-label="Export conversation as Markdown">⤓</button>
+          <button id="delete-conversation" class="icon-btn danger" type="button" title="Delete conversation" aria-label="Delete conversation">🗑</button>
+        </div>
+        <span id="health-dot" class="health-dot" title="API health" role="status" aria-label="API health"></span>
       </header>
-      <div id="messages" class="messages">
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation">
         <div class="empty-state">
           <p class="empty-emoji">💬</p>
           <p>Ask anything about your uploaded documents.<br>Answers arrive token-by-token with numbered sources.</p>
         </div>
       </div>
       <form id="ask-form" class="ask-form">
+        <label for="ask-input" class="sr-only">Your question</label>
         <input id="ask-input" type="text" placeholder="Ask about your documents…" autocomplete="off" maxlength="2000">
-        <button type="submit" class="btn primary send" title="Send">➤</button>
+        <button type="submit" class="btn primary send" title="Send" aria-label="Send question">➤</button>
       </form>
     </main>
   </div>
 
   <!-- ============ Document library drawer ============ -->
   <div id="library-overlay" class="overlay" hidden>
-    <aside class="drawer" role="dialog" aria-label="Document library">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Document library">
       <header class="drawer-head">
         <h3>📚 Document library</h3>
-        <button id="close-library" class="icon-btn" title="Close">✕</button>
+        <button id="close-library" class="icon-btn" title="Close" aria-label="Close document library">✕</button>
       </header>
 
       <form id="upload-form" class="upload-form">

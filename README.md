@@ -51,8 +51,13 @@ demo UI ships with the project so you can see all of it working.
   queries before retrieval, best effort with a graceful fallback.
 - **Feedback.** Thumbs up/down with an optional comment on every answer, from
   the API or one click in the demo UI.
+- **Portable transcripts.** Rename conversations and export any of them as
+  Markdown or JSON; every answer keeps the sources it cited, with pages.
+- **Account security.** Server-side logout and password change that revoke
+  refresh tokens; provider outages answer 503/502 instead of crashing.
 - **API keys.** Personal `dbk_…` keys for scripts, CI and integrations:
-  hashed, shown once, read/write scoped, revocable, with usage counters. Each
+  hashed, shown once, read/write scoped, revocable, optionally expiring, with
+  usage counters. Keys can never mint other keys. Each
   key owns a per-minute request budget enforced with 429 + `Retry-After` and
   made visible through standard `X-RateLimit-*` headers. A staff-only
   `/api/v1/stats/` endpoint reports usage analytics, including the most-used
@@ -60,7 +65,8 @@ demo UI ships with the project so you can see all of it working.
 - **Provider-agnostic AI layer.** Embeddings and LLMs sit behind small
   abstractions (fastembed locally, any OpenAI-compatible endpoint, Anthropic)
   with deterministic offline fakes, so the whole system runs without API keys.
-- **Tested.** 339 tests at 95.5% coverage in the latest CI run, ruff-clean, and CI that runs
+- **Tested.** 410 tests at 96% coverage in the latest CI run (Python 3.12 and 3.14),
+  ruff-clean, a warning-free OpenAPI schema, a `pip-audit` dependency scan, and CI that runs
   the suite against live pgvector and Redis services and then boots the Docker
   image and probes its health endpoint.
 
@@ -72,6 +78,10 @@ policy and design notes live in [SECURITY.md](SECURITY.md).
 | Claim | Implementation | Test evidence |
 |---|---|---|
 | JWT refresh rotation + blacklist | `apps/users/` (SimpleJWT config) | `tests/test_auth.py::test_refresh_returns_new_tokens_and_rotates` |
+| Logout and password change revoke sessions | `apps/users/views.py`, `apps/users/services.py` | `tests/test_account_security.py` |
+| API keys cannot mint keys; expiry; disabled owners | `apps/apikeys/permissions.py`, `APIKey.objects.usable()` | `tests/test_api_auth.py` — `TestApiKeysCannotManageCredentials`, `TestKeyExpiryAndOwnerStatus` |
+| Provider outages fail closed (503/502, no leaked provider text) | `apps/common/exception_handler.py` | `tests/test_dependency_errors.py`, `tests/test_stream.py::TestInBandStreamErrors` |
+| Strict CSP on the demo page | `apps/common/demo.py` | `tests/test_demo_page.py` |
 | API keys stored hashed, shown once | `apps/apikeys/models.py` — SHA-256 of the raw `dbk_…` key | `tests/test_apikeys.py` — hash matches the raw key, the secret never appears again, lists show masked keys only |
 | Key revocation: immediate, idempotent, owner-scoped | `apps/apikeys/views.py` | `tests/test_apikeys.py` — revoke sets `revoked_at`, a second revoke is idempotent, revoking another user's key fails |
 | Per-key request budget (429 + `Retry-After`, `X-RateLimit-*` headers) | `apps/apikeys/throttling.py`, `apps/apikeys/middleware.py` | `tests/test_apikeys.py` and `tests/test_throttling.py` |
@@ -198,6 +208,8 @@ and persist nothing.
 | POST | `/api/v1/auth/register/` | public | Register (rate-limited) |
 | POST | `/api/v1/auth/login/` | public | JWT access + refresh pair |
 | POST | `/api/v1/auth/refresh/` | public | Rotate refresh token |
+| POST | `/api/v1/auth/logout/` | public (refresh token) | Revoke a refresh token |
+| POST | `/api/v1/auth/password/` | JWT only | Change password, revoke every session |
 | GET | `/api/v1/auth/me/` | JWT | Current user |
 | POST | `/api/v1/documents/` | JWT | Upload PDF/TXT (max 10 MB, content-validated) |
 | GET | `/api/v1/documents/` | JWT | List mine (`?status=`, `?search=`, `?ordering=`, `?page_size=`) |
@@ -206,14 +218,15 @@ and persist nothing.
 | POST | `/api/v1/documents/{id}/reprocess/` | JWT | Re-queue a **failed** document (409 otherwise) |
 | POST | `/api/v1/search/` | JWT | Hybrid search: `mode` = `vector` \| `keyword` \| `hybrid`; read-scope API keys may call it |
 | GET/POST | `/api/v1/conversations/` | JWT | List / create conversations |
-| GET/DELETE | `/api/v1/conversations/{id}/` | JWT | Retrieve / delete a conversation |
+| GET/PATCH/DELETE | `/api/v1/conversations/{id}/` | JWT | Retrieve / rename / delete a conversation |
+| GET | `/api/v1/conversations/{id}/export/` | JWT | Transcript as Markdown or JSON (`?as=`), with cited pages |
 | GET | `/api/v1/conversations/{id}/messages/` | JWT | Chronological history (paginated) |
 | POST | `/api/v1/conversations/{id}/messages/` | JWT | Ask a question → JSON answer + sources + citations |
 | POST | `/api/v1/conversations/{id}/messages/stream/` | JWT | Ask → **SSE stream** |
 | POST/DELETE | `/api/v1/conversations/{id}/messages/{mid}/feedback/` | JWT | Thumbs up/down (+ comment) on an answer |
-| GET | `/api/v1/keys/` | JWT | List my keys (masked, usage counters) |
-| POST | `/api/v1/keys/` | JWT | Mint a key (shown once); optional `rate_limit` |
-| POST | `/api/v1/keys/{id}/revoke/` | JWT | Revoke immediately (idempotent) |
+| GET | `/api/v1/keys/` | JWT only | List my keys (masked, usage counters, expiry) |
+| POST | `/api/v1/keys/` | JWT only | Mint a key (shown once); optional `rate_limit`, `expires_in_days` |
+| POST | `/api/v1/keys/{id}/revoke/` | JWT only | Revoke immediately (idempotent) |
 | GET | `/api/v1/stats/` | staff | Usage analytics incl. top API keys |
 | GET | `/api/v1/health/` | public | DB / cache / Celery status for probes |
 
@@ -237,6 +250,7 @@ Everything is environment-driven (see [`.env.example`](.env.example)):
 | `CHAT_HISTORY_MESSAGES` | `6` | Conversation memory in the RAG prompt |
 | `THROTTLE_AUTH` / `THROTTLE_CHAT` / `THROTTLE_SEARCH` / `THROTTLE_UPLOAD` | `30/min`, `60/min`, `60/min`, `60/hour` | Scoped rate limits |
 | `APIKEY_RATE_LIMIT` | `120` | Per-minute request budget for API keys (each key may override) |
+| `HEALTH_CELERY_CACHE_SECONDS` | `15` | Cache the health endpoint's Celery ping (0 disables) |
 | `MAX_UPLOAD_SIZE` | `10485760` | Upload cap in bytes |
 | `CELERY_TASK_ALWAYS_EAGER` | `False` | Run tasks inline (tests) |
 
@@ -247,7 +261,7 @@ are all documented in [`.env.example`](.env.example).
 ## Testing & quality
 
 ```bash
-docker compose exec web pytest                                  # 330+ tests, >90% coverage
+docker compose exec web pytest                                  # 410 tests, ~96% coverage
 docker compose exec web ruff check .                            # lint
 docker compose exec web ruff format --check .                   # format
 docker compose exec web python manage.py makemigrations --check # migrations in sync
@@ -289,7 +303,7 @@ apps/apikeys/        personal keys: hashing, scopes, per-key budgets, headers
 apps/common/         error taxonomy, embedding/LLM provider abstractions,
                      throttling, pagination, health view
 templates/ + static/demo/   the zero-build demo UI
-tests/               330+ tests: factories, fixtures, unit + API + N+1 + SSE + fusion
+tests/               410 tests: factories, fixtures, unit + API + N+1 + SSE + fusion
 docs/                architecture deep dive, screenshots
 ```
 

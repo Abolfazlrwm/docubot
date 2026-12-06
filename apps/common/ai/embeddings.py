@@ -14,6 +14,7 @@ import hashlib
 import math
 import re
 import struct
+import threading
 from abc import ABC, abstractmethod
 
 import httpx
@@ -87,6 +88,9 @@ def _token_hash_vector(token: str, dimensions: int) -> list[float]:
 
 # One model instance per (model, cache dir) per process: workers load once.
 _MODEL_CACHE: dict[tuple[str, str], object] = {}
+# Serialises first loads: two threads asking for a cold model must not both
+# download and initialise ~220 MB of weights.
+_MODEL_CACHE_LOCK = threading.Lock()
 
 
 def _load_fastembed_model(model_name: str, cache_dir: str | None):
@@ -96,15 +100,19 @@ def _load_fastembed_model(model_name: str, cache_dir: str | None):
         raise PermanentProcessingError("The fastembed package is not installed.") from exc
 
     key = (model_name, cache_dir)
-    if key not in _MODEL_CACHE:
-        try:
-            # First use downloads model weights from the network.
-            _MODEL_CACHE[key] = TextEmbedding(model_name=model_name, cache_dir=cache_dir)
-        except Exception as exc:
-            raise TransientProcessingError(
-                f"Embedding model '{model_name}' failed to load: {exc}"
-            ) from exc
-    return _MODEL_CACHE[key]
+    model = _MODEL_CACHE.get(key)
+    if model is not None:
+        return model
+    with _MODEL_CACHE_LOCK:
+        if key not in _MODEL_CACHE:
+            try:
+                # First use downloads model weights from the network.
+                _MODEL_CACHE[key] = TextEmbedding(model_name=model_name, cache_dir=cache_dir)
+            except Exception as exc:
+                raise TransientProcessingError(
+                    f"Embedding model '{model_name}' failed to load: {exc}"
+                ) from exc
+        return _MODEL_CACHE[key]
 
 
 class LocalEmbeddingProvider(EmbeddingProvider):
@@ -150,6 +158,35 @@ def _as_list(vector) -> list[float]:
     return vector.tolist() if hasattr(vector, "tolist") else list(vector)
 
 
+# One httpx.Client per (endpoint, credentials, timeout) per process. Providers
+# are rebuilt for every query and every processing task; building a client each
+# time leaked a connection pool per request because nothing ever closed it.
+# Per-call transports (MockTransport in tests) bypass the cache.
+_HTTP_CLIENTS: dict[tuple[str, str, float], httpx.Client] = {}
+_HTTP_CLIENTS_LOCK = threading.Lock()
+
+
+def _shared_http_client(base_url: str, api_key: str, timeout: float) -> httpx.Client:
+    key = (base_url, api_key, timeout)
+    with _HTTP_CLIENTS_LOCK:
+        client = _HTTP_CLIENTS.get(key)
+        if client is None or client.is_closed:
+            client = _build_http_client(base_url, api_key, timeout, None)
+            _HTTP_CLIENTS[key] = client
+        return client
+
+
+def _build_http_client(
+    base_url: str, api_key: str, timeout: float, transport: httpx.BaseTransport | None
+) -> httpx.Client:
+    return httpx.Client(
+        base_url=base_url,
+        headers={"Authorization": f"Bearer {api_key}"},
+        timeout=timeout,
+        transport=transport,
+    )
+
+
 class OpenAICompatibleEmbeddingProvider(EmbeddingProvider):
     """Minimal client for an OpenAI-compatible POST /embeddings endpoint."""
 
@@ -165,12 +202,10 @@ class OpenAICompatibleEmbeddingProvider(EmbeddingProvider):
     ) -> None:
         self.dimensions = dimensions
         self._model = model
-        self._client = httpx.Client(
-            base_url=base_url,
-            headers={"Authorization": f"Bearer {api_key}"},
-            timeout=timeout,
-            transport=transport,
-        )
+        if transport is None:
+            self._client = _shared_http_client(base_url, api_key, timeout)
+        else:
+            self._client = _build_http_client(base_url, api_key, timeout, transport)
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         try:
@@ -185,10 +220,7 @@ class OpenAICompatibleEmbeddingProvider(EmbeddingProvider):
             raise PermanentProcessingError(
                 f"Embedding request rejected (HTTP {response.status_code}): {response.text[:200]}"
             )
-        vectors = [
-            item["embedding"]
-            for item in sorted(response.json()["data"], key=lambda item: item["index"])
-        ]
+        vectors = self._parse_vectors(response)
         if len(vectors) != len(texts):
             raise PermanentProcessingError(
                 f"Embedding service returned {len(vectors)} vectors for {len(texts)} texts."
@@ -199,6 +231,23 @@ class OpenAICompatibleEmbeddingProvider(EmbeddingProvider):
                 f"expected {self.dimensions}."
             )
         return vectors
+
+    @staticmethod
+    def _parse_vectors(response: httpx.Response) -> list[list[float]]:
+        """Pull the vectors out of a 2xx body; a malformed body is permanent."""
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise PermanentProcessingError(
+                "Embedding service returned a non-JSON response body."
+            ) from exc
+        try:
+            items = sorted(data["data"], key=lambda item: item["index"])
+            return [item["embedding"] for item in items]
+        except (KeyError, TypeError, IndexError):
+            raise PermanentProcessingError(
+                "Embedding service returned an unexpected response shape."
+            ) from None
 
 
 def get_embedding_provider() -> EmbeddingProvider:

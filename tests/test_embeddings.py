@@ -241,3 +241,57 @@ def test_model_download_failure_is_transient(monkeypatch, clean_model_cache):
 
     with pytest.raises(TransientProcessingError, match="failed to load"):
         embeddings._load_fastembed_model("m", "/cache")
+
+
+class TestOpenAIProviderClientAndParsing:
+    """Regression: a new httpx.Client per provider leaked a pool per request,
+    and malformed 2xx bodies escaped as unclassified KeyError/ValueError."""
+
+    def test_providers_share_one_http_client_per_endpoint(self, monkeypatch):
+        monkeypatch.setattr(embeddings, "_HTTP_CLIENTS", {})
+        kwargs = {
+            "base_url": "https://embed.example.com/v1",
+            "api_key": "secret",
+            "model": "embed-v1",
+            "dimensions": 2,
+            "timeout": 5,
+        }
+
+        first = OpenAICompatibleEmbeddingProvider(**kwargs)
+        second = OpenAICompatibleEmbeddingProvider(**kwargs)
+        other = OpenAICompatibleEmbeddingProvider(**{**kwargs, "api_key": "another"})
+
+        assert first._client is second._client
+        assert other._client is not first._client
+        assert len(embeddings._HTTP_CLIENTS) == 2
+
+    def test_closed_shared_client_is_replaced(self, monkeypatch):
+        monkeypatch.setattr(embeddings, "_HTTP_CLIENTS", {})
+        kwargs = {
+            "base_url": "https://embed.example.com/v1",
+            "api_key": "secret",
+            "model": "embed-v1",
+            "dimensions": 2,
+        }
+        first = OpenAICompatibleEmbeddingProvider(**kwargs)
+        first._client.close()
+
+        second = OpenAICompatibleEmbeddingProvider(**kwargs)
+
+        assert not second._client.is_closed
+
+    def test_non_json_body_is_permanent(self):
+        provider = make_openai_provider(lambda request: httpx.Response(200, text="<html>ok</html>"))
+
+        with pytest.raises(PermanentProcessingError, match="non-JSON"):
+            provider.embed(["a"])
+
+    @pytest.mark.parametrize(
+        "body",
+        [{}, {"data": None}, {"data": [{"embedding": [0.1, 0.2]}]}, {"data": [{"index": 0}]}],
+    )
+    def test_unexpected_shape_is_permanent(self, body):
+        provider = make_openai_provider(lambda request: httpx.Response(200, json=body))
+
+        with pytest.raises(PermanentProcessingError, match="unexpected response shape"):
+            provider.embed(["a"])
