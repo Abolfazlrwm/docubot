@@ -29,6 +29,8 @@ class APIKeyListCreateView(generics.ListCreateAPIView):
     permission_classes = INTERACTIVE_USER_ONLY
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation, no user
+            return APIKey.objects.none()
         return APIKey.objects.filter(user=self.request.user)
 
     def get_serializer_class(self):
@@ -49,7 +51,12 @@ class APIKeyListCreateView(generics.ListCreateAPIView):
         return Response({**output.data, "key": raw}, status=status.HTTP_201_CREATED)
 
 
-@extend_schema(summary="Revoke an API key (idempotent, owner-scoped)", tags=["keys"])
+@extend_schema(
+    summary="Revoke an API key (idempotent, owner-scoped)",
+    request=None,
+    responses=APIKeySerializer,
+    tags=["keys"],
+)
 class APIKeyRevokeView(APIView):
     permission_classes = INTERACTIVE_USER_ONLY
 

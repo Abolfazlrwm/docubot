@@ -70,6 +70,9 @@ jobs:
       - name: Check for missing migrations
         run: python manage.py makemigrations --check --noinput
 
+      - name: Validate the OpenAPI schema (no warnings allowed)
+        run: python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+
       - name: Collect static assets for WhiteNoise
         run: python manage.py collectstatic --noinput
 

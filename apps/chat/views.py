@@ -77,6 +77,8 @@ class ConversationViewSet(
     serializer_class = ConversationSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation, no user
+            return Conversation.objects.none()
         # The Count annotation disables Meta.ordering, so order explicitly:
         # stable pagination and least-recently-active conversations sink.
         return (
@@ -164,6 +166,8 @@ class MessageListCreateView(generics.ListCreateAPIView):
         )
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation, no user
+            return Message.objects.none()
         return Message.objects.filter(conversation=self.get_conversation()).order_by(
             "created_at", "id"
         )

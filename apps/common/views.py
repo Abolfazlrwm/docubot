@@ -88,8 +88,6 @@ def _ping_celery() -> str:
     return "ok" if pings else "degraded"
 
 
-@api_view(["GET"])
-@permission_classes([])
 @extend_schema(
     tags=["health"],
     summary="Service health",
@@ -104,6 +102,8 @@ def _ping_celery() -> str:
         503: {"type": "object", "properties": {"status": {"type": "string"}}},
     },
 )
+@api_view(["GET"])
+@permission_classes([])
 def health_view(request):
     """Report the health of the API and its backing services."""
     components = {
@@ -180,8 +180,6 @@ def _activity_series(days: int = 14) -> list:
     ]
 
 
-@api_view(["GET"])
-@permission_classes([IsAdminUser])
 @extend_schema(
     tags=["stats"],
     summary="Usage analytics (admin only)",
@@ -193,6 +191,8 @@ def _activity_series(days: int = 14) -> list:
     ),
     responses=StatsSerializer,
 )
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
 def stats_view(request):
     """Aggregate product analytics for the admin dashboard."""
     rated = Message.objects.exclude(rating="")
