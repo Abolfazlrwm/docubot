@@ -153,6 +153,10 @@ REST_FRAMEWORK = {
 # with its own rate_limit; JWT traffic is never metered by it).
 APIKEY_RATE_LIMIT = int(os.environ.get("APIKEY_RATE_LIMIT", "120"))
 
+# The public health endpoint caches its Celery broadcast ping this long, so
+# probe floods cannot turn into broker traffic (0 disables the cache).
+HEALTH_CELERY_CACHE_SECONDS = int(os.environ.get("HEALTH_CELERY_CACHE_SECONDS", "15"))
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "DocuBot API",
     "DESCRIPTION": "RAG knowledge-base API: upload documents, then search and chat over them.",
