@@ -171,6 +171,10 @@ keys, prompts or document contents.
   failures surface as real status codes; LLM failures during generation
   (including in-band provider `error` events) become an `error` event and
   nothing is persisted.
+- **Request tracing** (`apps/common/request_id.py`): the outermost middleware
+  assigns `X-Request-ID` (keeping a valid incoming one), a logging filter adds
+  it to every record, the SSE body keeps it while streaming, and Celery
+  `before_task_publish`/`task_prerun` signals carry it into the worker.
 - **Credentials** (`apps/apikeys/permissions.py`): `INTERACTIVE_USER_ONLY`
   guards key management and password change, so an API key can never mint
   credentials. `APIKey.objects.usable()` is the single definition of "may

@@ -1,0 +1,17 @@
+# Normalise text files to LF in the repository and in every checkout, so a
+# Windows clone never produces CRLF diffs or breaks shell scripts in Docker.
+* text=auto eol=lf
+
+# Binary assets: never diff or normalise.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+
+# Generated/vendored content GitHub should not count as source.
+docs/assets/** linguist-documentation
+site/** linguist-documentation

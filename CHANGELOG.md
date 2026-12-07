@@ -61,6 +61,9 @@ behaviour change covered by regression tests.
 - Demo UI: rename / export / delete conversation actions, server-side logout,
   accessibility improvements (labels, live region, focus rings, reduced motion).
 - `X-API-Key` security scheme in the OpenAPI document (Swagger "Authorize").
+- Request correlation: every response carries `X-Request-ID` (a well-formed
+  incoming id is kept), every log line shows it, and Celery tasks inherit the
+  id of the request that queued them. New `LOG_LEVEL` setting.
 
 ### Changed
 
@@ -73,6 +76,17 @@ behaviour change covered by regression tests.
 - Test matrix covers Python 3.12 and 3.14 (the Docker image's interpreter).
 - New `pip-audit` dependency vulnerability job.
 - OpenAPI schema validated with `--fail-on-warn`.
+- CodeQL code scanning (Python + JavaScript, `security-extended`, weekly).
+- Release workflow: pushing a `v*` tag publishes the matching CHANGELOG
+  section as the GitHub Release.
+
+### Developer experience
+
+- `.gitattributes` enforces LF everywhere (Windows checkouts no longer produce
+  CRLF diffs), `.editorconfig`, and a pre-commit config (ruff + file hygiene).
+- `make check`, `make schema`, `make audit`, `make precommit`.
+- CONTRIBUTING documents commit conventions, the release process and request
+  tracing.
 - Validate the production Compose file in CI to catch deployment-config drift.
 
 ### Upgrade notes

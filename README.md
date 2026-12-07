@@ -55,6 +55,8 @@ demo UI ships with the project so you can see all of it working.
   Markdown or JSON; every answer keeps the sources it cited, with pages.
 - **Account security.** Server-side logout and password change that revoke
   refresh tokens; provider outages answer 503/502 instead of crashing.
+- **Traceable.** Every response carries `X-Request-ID` and every log line, in
+  the web process and the Celery worker, is stamped with it.
 - **API keys.** Personal `dbk_…` keys for scripts, CI and integrations:
   hashed, shown once, read/write scoped, revocable, optionally expiring, with
   usage counters. Keys can never mint other keys. Each
@@ -251,6 +253,7 @@ Everything is environment-driven (see [`.env.example`](.env.example)):
 | `THROTTLE_AUTH` / `THROTTLE_CHAT` / `THROTTLE_SEARCH` / `THROTTLE_UPLOAD` | `30/min`, `60/min`, `60/min`, `60/hour` | Scoped rate limits |
 | `APIKEY_RATE_LIMIT` | `120` | Per-minute request budget for API keys (each key may override) |
 | `HEALTH_CELERY_CACHE_SECONDS` | `15` | Cache the health endpoint's Celery ping (0 disables) |
+| `LOG_LEVEL` | `INFO` | Log verbosity; every line carries the request id |
 | `MAX_UPLOAD_SIZE` | `10485760` | Upload cap in bytes |
 | `CELERY_TASK_ALWAYS_EAGER` | `False` | Run tasks inline (tests) |
 
