@@ -23,8 +23,38 @@ Every pull request runs this exact sequence in CI — please run it before pushi
 docker compose exec web ruff check .
 docker compose exec web ruff format --check .
 docker compose exec web python manage.py makemigrations --check
+docker compose exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
 docker compose exec web pytest          # coverage must stay >= 85%
 ```
+
+`make check` runs the same sequence, `make audit` scans dependencies with
+`pip-audit`. CI additionally runs the suite on Python 3.12 and 3.14, builds and
+boots the Docker image, and runs CodeQL.
+
+### Git hooks
+
+`make precommit` (or `pip install pre-commit && pre-commit install`) installs
+hooks that run ruff and basic file hygiene on every commit. The repository is
+LF-only (`.gitattributes`), so Windows checkouts behave like Linux ones.
+
+### Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+`feat:`, `fix:`, `security:`, `perf:`, `refactor:`, `test:`, `docs:`, `ci:`,
+`chore:`. The subject says what changed; the body says why.
+
+### Releases
+
+1. Move the `[Unreleased]` notes into a `## [X.Y.Z] — YYYY-MM-DD` section of
+   `CHANGELOG.md` and bump `SPECTACULAR_SETTINGS["VERSION"]` (a test checks the
+   two agree).
+2. Merge to `main`, then push an annotated tag `vX.Y.Z`.
+3. The release workflow publishes that CHANGELOG section as the GitHub Release.
+
+### Tracing a request
+
+Every response carries `X-Request-ID`, and every log line (web and worker)
+shows it in brackets. Send your own id from a proxy or client to correlate.
 
 ## How the codebase is organised
 

@@ -23,7 +23,21 @@ def test_health_reports_ok_on_live_database_and_cache(api):
     assert body["components"]["database"] == "ok"
     assert body["components"]["cache"] == "ok"
     assert "celery" in body["components"]  # ok / degraded / eager, never fatal
-    assert "django" in body
+
+
+def test_health_hides_the_django_version_from_anonymous_callers(api):
+    """The endpoint is public: an exact framework version only helps attackers."""
+    assert "django" not in api.get(HEALTH_URL).json()
+
+
+def test_health_reports_the_django_version_to_staff(api, user):
+    import django
+
+    user.is_staff = True
+    user.save(update_fields=["is_staff"])
+    api.force_authenticate(user)
+
+    assert api.get(HEALTH_URL).json()["django"] == django.get_version()
 
 
 def test_health_returns_503_when_database_reports_error(api, monkeypatch):
@@ -74,3 +88,51 @@ def test_health_reports_degraded_celery_as_ok(api, monkeypatch):
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["components"]["celery"] == "degraded"
+
+
+class TestCeleryProbeCache:
+    """The broadcast ping is cached so a flood of public probes stays cheap."""
+
+    @pytest.fixture
+    def ping_counter(self, monkeypatch):
+        from types import SimpleNamespace
+
+        from apps.common import views as health_views
+
+        # A non-eager stand-in app: the real one runs eagerly under the tests.
+        stub_app = SimpleNamespace(conf=SimpleNamespace(task_always_eager=False))
+        monkeypatch.setattr(health_views, "celery_app", stub_app)
+        calls = []
+
+        def fake_ping():
+            calls.append(1)
+            return "ok"
+
+        monkeypatch.setattr(health_views, "_ping_celery", fake_ping)
+        return calls
+
+    def test_repeated_probes_ping_the_broker_once_per_window(self, api, ping_counter, settings):
+        settings.HEALTH_CELERY_CACHE_SECONDS = 30
+
+        for _ in range(5):
+            assert api.get(HEALTH_URL).json()["components"]["celery"] == "ok"
+
+        assert len(ping_counter) == 1
+
+    def test_zero_ttl_disables_the_cache(self, api, ping_counter, settings):
+        settings.HEALTH_CELERY_CACHE_SECONDS = 0
+
+        api.get(HEALTH_URL)
+        api.get(HEALTH_URL)
+
+        assert len(ping_counter) == 2
+
+    def test_ping_failure_reports_degraded(self, monkeypatch):
+        from apps.common import views as health_views
+
+        def broken_inspect(**kwargs):
+            raise OSError("broker unreachable")
+
+        monkeypatch.setattr(health_views.celery_app.control, "inspect", broken_inspect)
+
+        assert health_views._ping_celery() == "degraded"

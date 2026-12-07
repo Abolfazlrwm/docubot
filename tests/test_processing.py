@@ -10,7 +10,7 @@ from apps.documents.models import Chunk, Document
 from apps.documents.services import process_document
 from apps.documents.tasks import process_document_task
 from tests.factories import DocumentFactory
-from tests.pdf import build_pdf
+from tests.pdf import build_multipage_pdf, build_pdf
 
 pytestmark = pytest.mark.django_db
 
@@ -52,6 +52,22 @@ class TestProcessDocumentService:
         assert [chunk.chunk_index for chunk in chunks] == list(range(len(chunks)))
         assert all(len(chunk.embedding) == 384 for chunk in chunks)
         assert all(chunk.content.strip() for chunk in chunks)
+
+    def test_chunks_cite_real_pdf_page_numbers_after_blank_pages(self, user):
+        """Regression: a blank first page used to shift every chunk's page by one."""
+        pdf = build_multipage_pdf([None, "Cover letter text", None, "Pricing appendix text"])
+        document = DocumentFactory(
+            owner=user,
+            original_filename="report.pdf",
+            file=SimpleUploadedFile("report.pdf", pdf, content_type="application/pdf"),
+        )
+
+        process_document(document.pk)
+
+        document.refresh_from_db()
+        assert document.status == Document.Status.READY
+        pages = {chunk.content: chunk.page for chunk in document.chunks.all()}
+        assert pages == {"Cover letter text": 2, "Pricing appendix text": 4}
 
     def test_running_twice_never_duplicates_chunks(self, user):
         document = make_document(user)

@@ -21,6 +21,8 @@ and every queryset is scoped to the authenticated user; other users' objects
 | POST | `/api/v1/auth/register/` | Create an account |
 | POST | `/api/v1/auth/login/` | Obtain access + refresh tokens |
 | POST | `/api/v1/auth/refresh/` | Rotate the refresh token, get a new access token |
+| POST | `/api/v1/auth/logout/` | Revoke a refresh token: `{"refresh": "..."}` |
+| POST | `/api/v1/auth/password/` | Change password (JWT only); signs out every session |
 | GET  | `/api/v1/auth/me/` | Current user profile |
 
 ```bash
@@ -37,7 +39,21 @@ curl -X POST http://localhost:8000/api/v1/auth/login/ \
 # Refresh (old refresh token is blacklisted — rotation is enforced)
 curl -X POST http://localhost:8000/api/v1/auth/refresh/ \
   -H 'Content-Type: application/json' -d '{"refresh": "<refresh token>"}'
+
+# Log out: the refresh token can no longer mint access tokens (401 if reused)
+curl -X POST http://localhost:8000/api/v1/auth/logout/ \
+  -H 'Content-Type: application/json' -d '{"refresh": "<refresh token>"}'
+
+# Change password -> 204; every outstanding refresh token of the account is revoked
+curl -X POST http://localhost:8000/api/v1/auth/password/ \
+  -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' \
+  -d '{"current_password": "a-strong-passw0rd", "new_password": "an0ther-strong-one"}'
 ```
+
+Logout and password change revoke **refresh** tokens. An access token already
+issued stays valid until it expires (30 minutes), so clients should discard it.
+Password change is rate-limited with the `auth` scope, requires the current
+password, runs Django's password validators and refuses API-key callers.
 
 ## API keys
 
@@ -48,7 +64,7 @@ header:
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/v1/keys/` | List my keys (masked, with usage counters) |
-| POST | `/api/v1/keys/` | Create a key: `{"name": "ci", "scope": "write", "rate_limit": 60}` |
+| POST | `/api/v1/keys/` | Create a key: `{"name": "ci", "scope": "write", "rate_limit": 60, "expires_in_days": 90}` |
 | POST | `/api/v1/keys/{id}/revoke/` | Revoke immediately (idempotent) |
 
 ```bash
@@ -63,6 +79,13 @@ Keys are stored **hashed** (SHA-256). `scope: read` may issue safe methods
 (GET/HEAD/OPTIONS) plus `POST /api/v1/search/`, which reads only the caller's
 own documents; `scope: write` can additionally upload, ask and delete.
 Revocation takes effect immediately; listing never reveals the secret.
+
+* `expires_in_days` (1–365, optional) bounds a key's lifetime; the listing shows
+  `expires_at` and `is_expired`. An expired key answers 401 like a revoked one.
+* Keys of a deactivated account stop authenticating immediately.
+* Key management (`/keys/` list, create, revoke) and password change **require a
+  JWT login** and answer 403 to API keys, so a leaked key can never mint fresh
+  credentials for itself.
 
 ### Rate limiting and usage metering
 
@@ -126,7 +149,7 @@ curl -X POST http://localhost:8000/api/v1/search/ \
 | `query` | string | required, ≤ `QUERY_MAX_LENGTH` (validated live) |
 | `mode` | string | optional: `vector` (default) \| `keyword` \| `hybrid` |
 | `top_k` | int | optional, 1…`RETRIEVAL_MAX_TOP_K` |
-| `document_ids` | int[] | optional filter |
+| `document_ids` | int[] | optional filter, at most 100 positive ids |
 
 Response: ranked hits with `document_id`, `document_title`, `chunk_index`,
 `page`, `content`, `score`, `match` (`vector`, `keyword` or `both`). Only the
@@ -149,6 +172,9 @@ exclude with a minus (`vacation -unpaid`).
 | --- | --- | --- |
 | GET | `/api/v1/conversations/` | My conversations (newest activity first) |
 | POST | `/api/v1/conversations/` | Create `{ "title": "..." }` |
+| PATCH | `/api/v1/conversations/{id}/` | Rename `{ "title": "..." }` |
+| DELETE | `/api/v1/conversations/{id}/` | Delete the conversation and its messages |
+| GET | `/api/v1/conversations/{id}/export/?as=markdown\|json` | Download the transcript with cited sources |
 | GET | `/api/v1/conversations/{id}/messages/` | Chronological history |
 | POST | `/api/v1/conversations/{id}/messages/` | Ask a question, get the full answer as JSON |
 | POST | `/api/v1/conversations/{id}/messages/stream/` | Same turn, streamed as **SSE** |
@@ -179,6 +205,17 @@ markers, in first-mention order, each carrying the source `page` when known.
 Follow-up questions are rewritten into standalone search queries before
 retrieval (raw question is stored; `QUERY_REWRITE_ENABLED=0` disables).
 
+**Export.** `GET /conversations/{id}/export/` returns a `text/markdown`
+attachment (`docubot-conversation-{id}.md`) in which every answer is followed
+by the sources it actually cited, with page numbers. `?as=json` returns
+`{"conversation": {...}, "messages": [...]}` in the same shape as the
+messages endpoint.
+
+**Errors from AI providers.** If the embedding service or the LLM is
+temporarily unavailable the API answers **503** with `Retry-After`; if the
+provider rejects the request it answers **502**. Nothing is persisted in
+either case. Embedding-provider details are never echoed to the client.
+
 ### Streaming (Server-Sent Events)
 
 `POST /conversations/{id}/messages/stream/` responds with
@@ -192,7 +229,10 @@ event: done           data: {"message_id": 42, "content": "…", "sources": [...
 ```
 
 * `done` means the turn is persisted (user + assistant messages).
-* On LLM failure: `event: error data: {"detail": "…"}` — nothing is persisted.
+* Retrieval runs before the stream opens: an embedding outage answers a plain
+  **503/502 JSON** response, never a broken `200` stream.
+* On LLM failure, including an in-band provider error event in the middle of
+  the stream: `event: error data: {"detail": "…"}`, nothing is persisted.
 * Client disconnect: the partial answer is still persisted (`GeneratorExit` path).
 
 `EventSource` cannot issue a POST, so browsers read the stream manually with
@@ -217,8 +257,14 @@ const reader = response.body.getReader();
 `200` when all vital components are healthy:
 
 ```json
-{"status": "ok", "django": "5.2.19", "components": {"database": "ok", "cache": "ok", "celery": "ok"}}
+{"status": "ok", "components": {"database": "ok", "cache": "ok", "celery": "ok"}}
 ```
+
+Staff users additionally get `"django": "<version>"`; anonymous callers do not,
+so the public endpoint cannot be used to fingerprint the stack. The Celery
+probe is a broker broadcast, so its result is cached for
+`HEALTH_CELERY_CACHE_SECONDS` (default 15) and probe floods cost one ping per
+window.
 
 * Database or cache failing → **503** with `status: "error"` (the service cannot work).
 * Celery unreachable → still **200** with `components.celery: "degraded"` (uploads
@@ -231,7 +277,7 @@ Writes are throttled per user (scoped buckets, only unsafe methods count):
 
 | Scope | Endpoints | Default | Env override |
 | --- | --- | --- | --- |
-| `auth` | register / login / refresh | 30/min | `THROTTLE_AUTH` |
+| `auth` | register / login / refresh / logout / password change | 30/min | `THROTTLE_AUTH` |
 | `chat` | ask + stream | 60/min | `THROTTLE_CHAT` |
 | `search` | semantic search | 60/min | `THROTTLE_SEARCH` |
 | `upload` | document upload / reprocess | 60/hour | `THROTTLE_UPLOAD` |

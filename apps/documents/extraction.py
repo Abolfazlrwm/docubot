@@ -31,22 +31,30 @@ def normalize_whitespace(text: str) -> str:
 
 def extract_text(document) -> str:
     """Return normalized whole-document text (pages joined with newlines)."""
-    return "\n".join(extract_pages(document))
+    return "\n".join(text for _, text in extract_pages(document))
 
 
-def extract_pages(document) -> list[str]:
-    """Return normalized text per page: one entry per PDF page, one for TXT.
+def extract_pages(document) -> list[tuple[int, str]]:
+    """Return ``(page_number, text)`` pairs: one per non-blank PDF page, one for TXT.
 
     Page boundaries are what citations and deep links need — chunking runs per
     page so every chunk can name the page it came from. Blank pages are
-    dropped; a document with no extractable text raises.
+    dropped, but every remaining page keeps its real 1-based number, so a blank
+    cover or separator page never shifts the citations of the pages after it.
+    A document with no extractable text raises.
     """
     data = _read_file(document)
     if document.original_filename.lower().endswith(".pdf"):
-        pages = _extract_pdf_pages(data)
+        raw_pages = _extract_pdf_pages(data)
     else:
-        pages = [_decode_utf8(data)]
-    pages = [page for page in (normalize_whitespace(page) for page in pages) if page]
+        raw_pages = [_decode_utf8(data)]
+    pages = [
+        (page_number, text)
+        for page_number, text in (
+            (number, normalize_whitespace(raw)) for number, raw in enumerate(raw_pages, start=1)
+        )
+        if text
+    ]
     if not pages:
         raise PermanentProcessingError("No extractable text found, scanned PDFs are not supported.")
     return pages

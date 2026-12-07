@@ -29,7 +29,7 @@ Four Django apps carry the domain:
 
 Business logic lives in `services.py` modules; views, serializers and Celery
 tasks are deliberately thin. That keeps every rule testable without HTTP or a
-broker, and it is why the test suite runs 330+ tests against an 85% coverage floor.
+broker, and it is why the test suite runs 440 tests against an 85% coverage floor.
 
 ## Documents: from upload to vectors
 
@@ -164,6 +164,22 @@ keys, prompts or document contents.
 
 ## Cross-cutting concerns
 
+- **Dependency failures** (`apps/common/exception_handler.py`): the project DRF
+  exception handler maps the provider error taxonomy onto HTTP: transient
+  embedding/LLM failures → 503 + `Retry-After`, permanent ones → 502. The SSE
+  endpoint runs rewrite + retrieval *before* opening the stream so these
+  failures surface as real status codes; LLM failures during generation
+  (including in-band provider `error` events) become an `error` event and
+  nothing is persisted.
+- **Request tracing** (`apps/common/request_id.py`): the outermost middleware
+  assigns `X-Request-ID` (keeping a valid incoming one), a logging filter adds
+  it to every record, the SSE body keeps it while streaming, and Celery
+  `before_task_publish`/`task_prerun` signals carry it into the worker.
+- **Credentials** (`apps/apikeys/permissions.py`): `INTERACTIVE_USER_ONLY`
+  guards key management and password change, so an API key can never mint
+  credentials. `APIKey.objects.usable()` is the single definition of "may
+  authenticate" (active, not revoked, not expired, owner active).
+
 - **Rate limiting** (`apps/common/throttling.py`): DRF `ScopedRateThrottle`
   scopes (`auth`, `chat`, `search`, `upload`) with env-tunable rates. The
   `WriteMethodsRateThrottle` subclass meters only unsafe methods, so reading
@@ -174,7 +190,11 @@ keys, prompts or document contents.
 - **Settings**: `base.py` holds everything env-driven; `dev.py`/`prod.py` differ
   only in DEBUG/SECURE settings, so prod drift is visible in one file.
 - **Static files**: WhiteNoise serves the demo UI's assets in production;
-  `STATICFILES_DIRS` picks up the root `static/` folder.
+  `STATICFILES_DIRS` picks up the root `static/` folder. The demo page itself
+  is served by `apps/common/demo.py` with a strict CSP; a test keeps the
+  template and script free of inline code so the policy cannot silently break.
+- **Conversation export** (`apps/chat/export.py`): a pure renderer that keeps
+  each answer's *cited* sources (via `extract_citations`) with page numbers.
 
 ## Testing strategy
 

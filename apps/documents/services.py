@@ -145,11 +145,10 @@ def _run_processing_pipeline(document: Document) -> None:
     pages = extract_pages(document)
     # Chunk page by page so every chunk can cite the page it came from. A
     # chunk never spans pages: slightly smaller chunks are the price of exact
-    # page attribution in answers and UI deep links.
+    # page attribution in answers and UI deep links. Page numbers come from the
+    # extractor (blank pages are skipped without renumbering the rest).
     located = [
-        (page_number, chunk)
-        for page_number, page_text in enumerate(pages, start=1)
-        for chunk in chunk_text(page_text)
+        (page_number, chunk) for page_number, page_text in pages for chunk in chunk_text(page_text)
     ]
     if not located:
         raise PermanentProcessingError("No extractable text found, scanned PDFs are not supported.")

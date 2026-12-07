@@ -2,9 +2,9 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from apps.common.exceptions import PermanentProcessingError
-from apps.documents.extraction import extract_text, normalize_whitespace
+from apps.documents.extraction import extract_pages, extract_text, normalize_whitespace
 from tests.factories import DocumentFactory
-from tests.pdf import build_pdf
+from tests.pdf import build_multipage_pdf, build_pdf
 
 pytestmark = pytest.mark.django_db
 
@@ -65,3 +65,25 @@ def test_extract_missing_file_is_permanent():
 
     with pytest.raises(PermanentProcessingError, match="could not be read"):
         extract_text(document)
+
+
+def test_extract_pages_numbers_txt_as_page_one():
+    document = make_document(b"plain text body", "a.txt")
+
+    assert extract_pages(document) == [(1, "plain text body")]
+
+
+def test_extract_pages_keeps_real_page_numbers_after_blank_pages():
+    """Regression: blank pages used to be dropped *before* numbering, so every
+    page after a blank cover/separator page was cited one page too early."""
+    pdf = build_multipage_pdf([None, "Introduction text", None, "Chapter three text"])
+    document = make_document(pdf, "report.pdf")
+
+    assert extract_pages(document) == [(2, "Introduction text"), (4, "Chapter three text")]
+
+
+def test_extract_text_joins_only_non_blank_pages():
+    pdf = build_multipage_pdf(["first", None, "third"])
+    document = make_document(pdf, "a.pdf")
+
+    assert extract_text(document) == "first\nthird"

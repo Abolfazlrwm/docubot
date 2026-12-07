@@ -34,6 +34,21 @@ lint: ## Ruff lint + format check + migration check
 	$(COMPOSE) exec web ruff format --check .
 	$(COMPOSE) exec web python manage.py makemigrations --check
 
+.PHONY: schema
+schema: ## Validate the OpenAPI schema (fails on any warning, like CI)
+	$(COMPOSE) exec web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+
+.PHONY: audit
+audit: ## Scan dependencies for known vulnerabilities (pip-audit)
+	$(COMPOSE) exec web sh -c "pip install -q pip-audit && pip-audit -r requirements.txt"
+
+.PHONY: check
+check: lint schema test ## Everything CI runs on the code (lint, schema, tests)
+
+.PHONY: precommit
+precommit: ## Install the git pre-commit hooks (ruff + file hygiene)
+	pip install pre-commit && pre-commit install
+
 .PHONY: format
 format: ## Auto-format the codebase with ruff
 	$(COMPOSE) exec web ruff format .

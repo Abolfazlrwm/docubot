@@ -68,6 +68,32 @@ def _classify_http_error(provider: str, response: httpx.Response) -> LLMError:
     return LLMPermanentError(f"{provider} rejected the request (HTTP {response.status_code}).")
 
 
+# In-band stream error types that mean "try again later" rather than "your
+# request is invalid". Anthropic names them explicitly; OpenAI-compatible
+# servers use free-form codes, where a mid-stream failure is treated as transient.
+_TRANSIENT_STREAM_ERRORS = frozenset(
+    {"overloaded_error", "api_error", "rate_limit_error", "timeout_error", "server_error"}
+)
+_SAFE_ERROR_TYPE = re.compile(r"[^A-Za-z0-9_.-]")
+
+
+def _stream_error(provider: str, error: object, *, default_transient: bool) -> LLMError:
+    """Build the exception for an error event received in the middle of a stream.
+
+    Only the provider's short error *type* is echoed (sanitised and clipped);
+    the free-text message may quote the prompt and is never surfaced.
+    """
+    raw_type = ""
+    if isinstance(error, dict):
+        raw_type = str(error.get("type") or error.get("code") or "")
+    error_type = _SAFE_ERROR_TYPE.sub("", raw_type)[:40] or "unknown"
+    transient = error_type in _TRANSIENT_STREAM_ERRORS or (
+        default_transient and error_type not in {"invalid_request_error", "authentication_error"}
+    )
+    message = f"{provider} reported an error mid-stream ({error_type})."
+    return LLMTransientError(message) if transient else LLMPermanentError(message)
+
+
 class LLMProvider(ABC):
     """Common interface for chat-completion style backends."""
 
@@ -272,6 +298,12 @@ class OpenAICompatibleLLMProvider(_HttpLLMProvider):
                     chunk = json.loads(data)
                 except json.JSONDecodeError:
                     continue
+                if not isinstance(chunk, dict):
+                    continue
+                if chunk.get("error"):
+                    # vLLM, OpenRouter and others report failures in-band; the
+                    # answer so far is incomplete and must not be persisted as done.
+                    raise _stream_error(self.provider_name, chunk["error"], default_transient=True)
                 if chunk.get("usage"):
                     meta["prompt_tokens"] = chunk["usage"].get("prompt_tokens")
                     meta["completion_tokens"] = chunk["usage"].get("completion_tokens")
@@ -339,8 +371,14 @@ class AnthropicLLMProvider(_HttpLLMProvider):
                     event = json.loads(data)
                 except json.JSONDecodeError:
                     continue
+                if not isinstance(event, dict):
+                    continue
                 event_type = event.get("type")
-                if event_type == "message_start":
+                if event_type == "error":
+                    raise _stream_error(
+                        self.provider_name, event.get("error"), default_transient=False
+                    )
+                elif event_type == "message_start":
                     usage = (event.get("message") or {}).get("usage") or {}
                     meta["prompt_tokens"] = usage.get("input_tokens")
                     if (event.get("message") or {}).get("model"):

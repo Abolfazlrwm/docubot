@@ -28,7 +28,18 @@ DocuBot is a multi-tenant API, and isolation is designed in rather than bolted o
   whose `WHERE document.owner = request.user` clause is part of the scan, not an
   afterthought. Injected `document_ids` can only ever narrow the caller's own set.
 - **JWT rotation + blacklist**: refresh tokens rotate on every use; used refresh
-  tokens are blacklisted.
+  tokens are blacklisted. `POST /auth/logout/` revokes a session's refresh
+  token, and `POST /auth/password/` revokes every session of the account.
+- **API keys are bounded credentials**: stored as SHA-256 hashes, scoped,
+  optionally expiring, disabled together with their owner's account, and
+  unable to manage keys or passwords (a leaked key cannot mint new keys).
+- **AI-provider failures fail closed**: provider outages answer 503/502 without
+  echoing provider response bodies; streamed answers interrupted by a
+  provider error are reported as errors and never persisted as complete.
+- **Demo UI CSP**: the demo page is served with a strict Content-Security-Policy
+  (same-origin scripts/styles only, no inline code, `frame-ancestors 'none'`).
+- **Health endpoint**: public by design, but it does not disclose the framework
+  version to anonymous callers and rate-caps its broker ping through a cache.
 - **Uploads are validated by content**, not by client-supplied metadata: allowed
   extensions, size cap, `%PDF-` magic bytes, UTF-8 checks. Storage paths are
   randomised per owner and there is no download endpoint by default.
@@ -45,8 +56,11 @@ DocuBot is a multi-tenant API, and isolation is designed in rather than bolted o
 
 ## Known limitations
 
-- The demo UI stores JWTs in `localStorage` for simplicity; production UIs
-  should prefer in-memory tokens with silent refresh.
+- The demo UI stores JWTs in `localStorage` for simplicity (mitigated, not
+  eliminated, by its CSP); production UIs should prefer in-memory tokens with
+  silent refresh.
+- Logout and password change revoke refresh tokens; an access token already
+  issued remains valid until it expires (`ACCESS_TOKEN_LIFETIME`, 30 minutes).
 - File storage is local disk (`media/`); swap the `default` entry of `STORAGES`
   to an object store (S3) for multi-node deployments.
 - No per-request content scanning beyond the validators listed above.

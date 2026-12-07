@@ -1,8 +1,10 @@
 """Shared API views: service health reporting and admin usage analytics."""
 
+import contextlib
 from datetime import timedelta
 
 import django
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import connection
@@ -23,14 +25,15 @@ from config.celery import app as celery_app
 _CACHE_PROBE_KEY = "healthcheck:probe"
 _CACHE_PROBE_TTL = 5
 _CELERY_PING_TIMEOUT = 1.0
+_CELERY_STATUS_CACHE_KEY = "healthcheck:celery"
 
 
 class HealthSerializer(serializers.Serializer):
-    """Response shape of the health endpoint."""
+    """Response shape of the health endpoint (`django` is reported to staff only)."""
 
     status = serializers.CharField()
     components = serializers.DictField(child=serializers.CharField())
-    django = serializers.CharField()
+    django = serializers.CharField(required=False)
 
 
 def _check_database() -> str:
@@ -54,9 +57,30 @@ def _check_cache() -> str:
 
 
 def _check_celery() -> str:
-    """Non-critical: a missing worker degrades, but the API still serves."""
+    """Non-critical: a missing worker degrades, but the API still serves.
+
+    The ping is a broadcast through the broker that can block for up to a
+    second, and the endpoint is public, so its result is cached briefly
+    (HEALTH_CELERY_CACHE_SECONDS): a flood of probes costs one ping per window.
+    """
     if getattr(celery_app.conf, "task_always_eager", False):
         return "eager"
+    ttl = settings.HEALTH_CELERY_CACHE_SECONDS
+    if ttl > 0:
+        try:
+            cached = cache.get(_CELERY_STATUS_CACHE_KEY)
+        except Exception:
+            cached = None  # the cache probe reports cache outages separately
+        if cached is not None:
+            return cached
+    result = _ping_celery()
+    if ttl > 0:
+        with contextlib.suppress(Exception):
+            cache.set(_CELERY_STATUS_CACHE_KEY, result, ttl)
+    return result
+
+
+def _ping_celery() -> str:
     try:
         pings = celery_app.control.inspect(timeout=_CELERY_PING_TIMEOUT).ping() or {}
     except Exception:
@@ -64,21 +88,22 @@ def _check_celery() -> str:
     return "ok" if pings else "degraded"
 
 
-@api_view(["GET"])
-@permission_classes([])
 @extend_schema(
     tags=["health"],
     summary="Service health",
     description=(
         "Liveness/readiness for load balancers. Public on purpose: probes carry no JWT. "
         "A failing database or cache returns 503; a missing Celery worker is reported "
-        "as degraded but keeps the API up."
+        "as degraded but keeps the API up. The Django version is only included for "
+        "staff users, so anonymous callers cannot fingerprint the stack."
     ),
     responses={
         200: HealthSerializer,
         503: {"type": "object", "properties": {"status": {"type": "string"}}},
     },
 )
+@api_view(["GET"])
+@permission_classes([])
 def health_view(request):
     """Report the health of the API and its backing services."""
     components = {
@@ -90,8 +115,9 @@ def health_view(request):
     body = {
         "status": "ok" if critical_ok else "error",
         "components": components,
-        "django": django.get_version(),
     }
+    if request.user and request.user.is_staff:
+        body["django"] = django.get_version()
     return Response(
         body,
         status=status.HTTP_200_OK if critical_ok else status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -154,8 +180,6 @@ def _activity_series(days: int = 14) -> list:
     ]
 
 
-@api_view(["GET"])
-@permission_classes([IsAdminUser])
 @extend_schema(
     tags=["stats"],
     summary="Usage analytics (admin only)",
@@ -167,6 +191,8 @@ def _activity_series(days: int = 14) -> list:
     ),
     responses=StatsSerializer,
 )
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
 def stats_view(request):
     """Aggregate product analytics for the admin dashboard."""
     rated = Message.objects.exclude(rating="")
@@ -198,7 +224,7 @@ def stats_view(request):
             },
             "api_keys": {
                 "total": APIKey.objects.count(),
-                "active": APIKey.objects.filter(is_active=True, revoked_at__isnull=True).count(),
+                "active": APIKey.objects.usable().count(),
                 "requests_total": APIKey.objects.aggregate(n=Sum("request_count"))["n"] or 0,
                 "top_keys": [
                     {
