@@ -1,0 +1,40 @@
+name: Release
+
+# One release = one tag push. The GitHub Release is created (or updated) from
+# the matching CHANGELOG.md section, so the changelog stays the single source
+# of truth for release notes.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Extract the CHANGELOG section for this tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python scripts/extract_release_notes.py "$TAG" > release-notes.md
+
+      - name: Show the extracted notes
+        run: cat release-notes.md
+
+      - name: Create (or update) the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "DocuBot $TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "DocuBot $TAG" --notes-file release-notes.md --verify-tag
+          fi
