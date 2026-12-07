@@ -1,6 +1,6 @@
 """The demo page ships a strict CSP, and its markup/JS must stay compatible with it."""
 
-import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -12,7 +12,6 @@ from apps.common.demo import DEMO_CONTENT_SECURITY_POLICY
 
 pytestmark = pytest.mark.django_db
 
-TEMPLATE = Path(settings.BASE_DIR, "templates", "demo.html")
 SCRIPT = Path(settings.BASE_DIR, "static", "demo", "app.js")
 
 
@@ -27,14 +26,54 @@ def test_demo_page_sends_security_headers(client, url_name):
     assert "camera=()" in response["Permissions-Policy"]
 
 
+class InlineCodeFinder(HTMLParser):
+    """Collect everything a strict CSP would block. A real parser, not a regex:
+    tag and attribute names are case-insensitive (<SCRIPT>, onClick=...)."""
+
+    def __init__(self):
+        super().__init__()
+        self.violations: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        names = {name for name, _ in attrs}  # HTMLParser lowercases names
+        if tag == "script" and "src" not in names:
+            self.violations.append("inline <script>")
+        if tag == "style":
+            self.violations.append("<style> element")
+        if "style" in names:
+            self.violations.append(f"style attribute on <{tag}>")
+        self.violations += [f"{name} handler on <{tag}>" for name in names if name.startswith("on")]
+
+
+def find_inline_code(html: str) -> list[str]:
+    finder = InlineCodeFinder()
+    finder.feed(html)
+    return finder.violations
+
+
 def test_template_has_no_inline_scripts_or_styles():
     """'script-src/style-src self' would silently break inline code."""
-    html = TEMPLATE.read_text(encoding="utf-8")
+    from django.template.loader import render_to_string
 
-    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html), "inline <script> found"
-    assert "<style" not in html
-    assert not re.search(r"\sstyle=", html), "inline style attribute found"
-    assert not re.search(r"\son[a-z]+=", html), "inline event handler found"
+    assert find_inline_code(render_to_string("demo.html")) == []
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        "<SCRIPT>alert(1)</SCRIPT>",
+        "<script type=module>x()</script>",
+        "<div STYLE='color:red'></div>",
+        "<button onClick='x()'></button>",
+        "<style>p{}</style>",
+    ],
+)
+def test_inline_code_finder_catches_every_variant(html):
+    assert find_inline_code(html)
+
+
+def test_inline_code_finder_allows_external_scripts():
+    assert find_inline_code('<script src="/static/demo/app.js"></script>') == []
 
 
 def test_script_injects_no_inline_style_attributes():
