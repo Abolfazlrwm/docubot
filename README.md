@@ -67,7 +67,7 @@ demo UI ships with the project so you can see all of it working.
 - **Provider-agnostic AI layer.** Embeddings and LLMs sit behind small
   abstractions (fastembed locally, any OpenAI-compatible endpoint, Anthropic)
   with deterministic offline fakes, so the whole system runs without API keys.
-- **Tested.** 410 tests at 96% coverage in the latest CI run (Python 3.12 and 3.14),
+- **Tested.** 440 tests at 96% coverage in the latest CI run (Python 3.12 and 3.14),
   ruff-clean, a warning-free OpenAPI schema, a `pip-audit` dependency scan, and CI that runs
   the suite against live pgvector and Redis services and then boots the Docker
   image and probes its health endpoint.
@@ -264,7 +264,7 @@ are all documented in [`.env.example`](.env.example).
 ## Testing & quality
 
 ```bash
-docker compose exec web pytest                                  # 410 tests, ~96% coverage
+docker compose exec web pytest                                  # 440 tests, ~96% coverage
 docker compose exec web ruff check .                            # lint
 docker compose exec web ruff format --check .                   # format
 docker compose exec web python manage.py makemigrations --check # migrations in sync
@@ -306,7 +306,7 @@ apps/apikeys/        personal keys: hashing, scopes, per-key budgets, headers
 apps/common/         error taxonomy, embedding/LLM provider abstractions,
                      throttling, pagination, health view
 templates/ + static/demo/   the zero-build demo UI
-tests/               410 tests: factories, fixtures, unit + API + N+1 + SSE + fusion
+tests/               440 tests: factories, fixtures, unit + API + N+1 + SSE + fusion
 docs/                architecture deep dive, screenshots
 ```
 

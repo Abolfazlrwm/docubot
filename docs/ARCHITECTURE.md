@@ -29,7 +29,7 @@ Four Django apps carry the domain:
 
 Business logic lives in `services.py` modules; views, serializers and Celery
 tasks are deliberately thin. That keeps every rule testable without HTTP or a
-broker, and it is why the test suite runs 410 tests against an 85% coverage floor.
+broker, and it is why the test suite runs 440 tests against an 85% coverage floor.
 
 ## Documents: from upload to vectors
 
