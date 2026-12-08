@@ -1,7 +1,7 @@
 # Runtime
 # Django is pinned to the 5.2 LTS line on purpose: major upgrades (6.x) get
 # their own reviewed change, not an automatic Dependabot bump.
-Django>=5.2.19,<6.0
+Django>=5.2.20,<6.0
 djangorestframework>=3.18.3,<4.0
 djangorestframework-simplejwt>=5.5.1,<6.0
 django-filter>=26.2
