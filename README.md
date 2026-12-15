@@ -28,6 +28,25 @@ demo UI ships with the project so you can see all of it working.
 | --- | --- |
 | ![429 with X-RateLimit headers](docs/assets/rate-limit-429.png) | ![rate_limit in the schema](docs/assets/swagger-rate-limit.png) |
 
+## Inspect a retrieval result
+
+After [setup](#quickstart), upload [this short example](examples/lending-policy.txt)
+and wait for `ready`. In the [search API](#api-tour), run each query with
+`mode` set to `keyword`, `vector`, then `hybrid`. Keep the same documents
+and `top_k`. Use real embeddings for semantic comparisons: the offline fakes
+exercise the plumbing, not retrieval quality.
+
+| Query | What you can check against the source |
+| --- | --- |
+| `LUMA4827` | The literal reference is in the bicycle rule. |
+| `How long can I keep a borrowed bike?` | Look for the three-hour limit even though the wording differs. |
+| `What is the late fee?` | The source gives no fee. A ranked hit does not establish an answer. |
+
+For a PDF, follow the returned citation back to its page. A text file is
+suitable for checking the passage, not PDF pagination. See the
+[full-text and vector ranking code](apps/chat/retrieval.py) and
+[search response tests](tests/test_search.py).
+
 ## What it does
 
 - **Document pipeline.** Upload → Celery → extract → chunk → embed, with

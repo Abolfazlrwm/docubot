@@ -1,0 +1,7 @@
+North Pier Library · Example lending policy
+
+Lending rule LUMA4827
+Visitors may borrow a bicycle for three hours. Return it to the east desk.
+
+Reading room
+The reading room opens at nine on weekdays. Drinks are allowed only in the lobby.
