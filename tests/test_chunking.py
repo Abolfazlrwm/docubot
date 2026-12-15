@@ -73,3 +73,20 @@ def test_defaults_come_from_settings(settings):
     chunks = chunk_text(" ".join(f"w{i}" for i in range(50)))
 
     assert all(len(chunk) <= 50 for chunk in chunks)
+
+
+def test_overlap_never_forms_a_chunk_without_new_text():
+    assert chunk_text("one two abcdefgh", chunk_size=8, overlap=3) == ["one two", "abcdefgh"]
+    assert chunk_text("یک دو پرداخت", chunk_size=8, overlap=3) == ["یک دو", "پرداخت"]
+
+
+def test_keep_the_suffix_that_fits_with_the_next_piece():
+    assert chunk_text("a b c d efghi", chunk_size=8, overlap=5) == ["a b c d", "d efghi"]
+
+
+def test_large_overlap_keeps_whole_words_without_repeating_the_chunk():
+    assert chunk_text("one two abc", chunk_size=8, overlap=7) == ["one two", "two abc"]
+
+
+def test_zero_overlap_does_not_repeat_words():
+    assert chunk_text("one two abc", chunk_size=8, overlap=0) == ["one two", "abc"]
