@@ -1,0 +1,78 @@
+{
+  "document": "North Pier Library · Example lending policy",
+  "passages": [
+    {
+      "heading": "Lending rule LUMA4827",
+      "text": "Visitors may borrow a bicycle for three hours. Return it to the east desk."
+    },
+    {
+      "heading": "Reading room",
+      "text": "The reading room opens at nine on weekdays. Drinks are allowed only in the lobby."
+    }
+  ],
+  "queries": [
+    {
+      "question": "LUMA4827",
+      "explanation": "The literal reference identifies the lending rule, not the reading room.",
+      "evidence": 1,
+      "keyword": [
+        1
+      ],
+      "vector": [
+        2,
+        1
+      ],
+      "hybrid": [
+        {
+          "id": 1,
+          "score": 0.032522,
+          "match": "both"
+        },
+        {
+          "id": 2,
+          "score": 0.016393,
+          "match": "vector"
+        }
+      ]
+    },
+    {
+      "question": "How long can I keep a borrowed bike?",
+      "explanation": "The policy says 'bicycle' and gives a three-hour limit, even without the word 'bike'.",
+      "evidence": 1,
+      "keyword": [],
+      "vector": [
+        1,
+        2
+      ],
+      "hybrid": [
+        {
+          "id": 1,
+          "score": 0.016393,
+          "match": "vector"
+        },
+        {
+          "id": 2,
+          "score": 0.016129,
+          "match": "vector"
+        }
+      ]
+    },
+    {
+      "question": "What is the late fee?",
+      "explanation": "Neither passage mentions a fee. A high rank is not evidence for an amount.",
+      "evidence": null,
+      "keyword": [],
+      "vector": [
+        1
+      ],
+      "hybrid": [
+        {
+          "id": 1,
+          "score": 0.016393,
+          "match": "vector"
+        }
+      ]
+    }
+  ],
+  "k": 60
+}
