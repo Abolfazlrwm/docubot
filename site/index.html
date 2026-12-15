@@ -26,7 +26,7 @@
   .cta{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
   .btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:600;border:1px solid var(--line)}
   .btn.primary{background:var(--green-dim);border-color:var(--green-dim);color:#fff}
-  .btn.primary:hover{background:var(--green);text-decoration:none}
+  .btn.primary:hover{background:#146332;text-decoration:none}
   .btn.ghost{color:var(--text)} .btn.ghost:hover{border-color:var(--accent);text-decoration:none}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:36px 0 8px}
   .stats div{background:var(--panel);padding:18px 14px;text-align:center}
@@ -50,6 +50,45 @@
   pre .c{color:#7ee787}
   footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.9rem}
   footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  html{scroll-padding-top:5.5rem}
+  :focus-visible{outline:3px solid #9ad9ff;outline-offset:4px}
+  .eyebrow{color:#82e6bf;font-size:.79rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+  .eyebrow span{color:var(--muted);margin:0 5px}
+  .hero{background:radial-gradient(ellipse at 85% 26%,#13392f80,transparent 52%);padding-top:clamp(38px,6vw,64px)}
+  .lab{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);border:1px solid #304153;border-radius:18px;overflow:hidden;background:var(--panel)}
+  .inputs,.output{padding:clamp(16px,3vw,28px);min-width:0}
+  .inputs>label,legend,.output h3{display:block;font-size:.9rem;font-weight:600;letter-spacing:.01em;margin-bottom:9px}
+  .lab select{font:inherit;font-size:.93rem;color:var(--text);background:#0b111a;border:1px solid #485e73;border-radius:9px;padding:11px;width:100%}
+  .lab fieldset{border:0;margin-top:19px;min-width:0}
+  .segments{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .segments label{position:relative;cursor:pointer}
+  .segments input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .segments span{display:block;border:1px solid #3e5164;border-radius:9px;text-align:center;line-height:44px;font-size:.9rem}
+  .segments input:checked+span{background:#133b35;color:#9efad4;border-color:#48d3a3;font-weight:650}
+  .segments input:focus-visible+span{outline:3px solid #9ad9ff;outline-offset:3px}
+  .note{margin-top:22px;font-size:.94rem;color:#cbdae7}
+  .note strong,.passage strong{display:block;margin-bottom:5px;color:#8ce7c0}
+  .note[data-warning] strong{color:#ffd084}
+  .output{background:#0c141f;border-inline-start:1px solid #304153;min-height:20rem}
+  .output h3{color:#b8cee3;font-weight:500}
+  #ranking{display:grid;list-style:none;gap:12px}
+  .passage{padding:15px 18px;border:1px solid #304153;border-radius:12px;background:#131f2c;overflow-wrap:anywhere}
+  .passage small{display:block;margin-top:8px;color:#adcae7;font-variant-numeric:tabular-nums}
+  .passage p,#empty-ranking,.method{font-size:.92rem;color:#c3cfdc}
+  .method{margin-top:18px;max-width:790px}
+  .method summary{cursor:pointer;color:var(--accent);padding:6px 0}
+  .method p{margin:12px 0}
+  @media(max-width:760px){
+    .lab{grid-template-columns:minmax(0,1fr)}
+    .output{border-inline-start:0;border-top:1px solid #304153;min-height:0}
+    .nav .links{font-size:.85rem;gap:6px 13px;justify-content:flex-end}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stats div:last-child{grid-column:1/-1}
+    .shots,.grid{grid-template-columns:minmax(0,1fr)}
+    .cta .btn{flex:1 0 auto;text-align:center}
+    .segments span,.lab select{font-size:.84rem}
+  }
+  @media(forced-colors:active){.segments input:checked+span{outline:3px solid Highlight}}
 </style>
 </head>
 <body>
@@ -59,7 +98,7 @@
     <span class="brand"><span class="dot"></span>docubot</span>
     <nav class="links">
       <a href="https://github.com/Abolfazlrwm/docubot">GitHub</a>
-      <a href="#features">Features</a>
+      <a href="#walkthrough">Try it</a>
       <a href="#screens">Screens</a>
       <a href="#run">Run it</a>
     </nav>
@@ -68,11 +107,12 @@
 
 <main>
   <div class="wrap hero">
-    <h1>Ask your documents.<br>Get <em>streamed answers with citations</em>.</h1>
-    <p class="sub">docubot is a RAG knowledge-base backend: Django 5.2 + pgvector + Celery — JWT auth, streaming (SSE) answers that cite their sources, an async ingestion pipeline, rate limiting and health checks. Built to be deployed, not just demoed.</p>
+    <p class="eyebrow">Django 5.2 <span>·</span> pgvector <span>·</span> Celery</p>
+    <h1>Ask your documents.<br><em>Check the source.</em></h1>
+    <p class="sub">DocuBot searches your PDFs and text files by keyword and meaning. Follow a numbered citation from a streaming answer back to the passage, including its page when available.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/Abolfazlrwm/docubot">View the code →</a>
-      <a class="btn ghost" href="#run">Quickstart</a>
+      <a class="btn primary" href="#walkthrough">Compare search results ↓</a>
+      <a class="btn ghost" href="https://github.com/Abolfazlrwm/docubot">View the code</a>
     </div>
     <div class="stats">
       <div><b>SSE</b><span>token streaming</span></div>
@@ -83,15 +123,49 @@
     </div>
   </div>
 
+  <section id="walkthrough" aria-labelledby="walkthrough-title">
+    <div class="wrap">
+      <p class="eyebrow">Interactive example <span>·</span> No setup</p>
+      <h2 id="walkthrough-title">Which passage answers the question?</h2>
+      <p class="lead">Try three questions against one <a href="https://github.com/Abolfazlrwm/docubot/blob/main/examples/lending-policy.txt">sample policy</a>. Change the search method, then check the actual text.</p>
+      <div class="lab">
+        <div class="inputs">
+          <label for="scenario">Choose a question</label>
+          <select id="scenario" disabled><option>Loading examples…</option></select>
+          <fieldset id="mode" disabled>
+            <legend>Compare rankings</legend>
+            <div class="segments">
+              <label><input type="radio" name="method" value="keyword"><span>Keyword</span></label>
+              <label><input type="radio" name="method" value="vector"><span>Vector</span></label>
+              <label><input type="radio" name="method" value="hybrid" checked><span>Hybrid</span></label>
+            </div>
+          </fieldset>
+          <div class="note" id="interpretation" role="status"></div>
+          <noscript>JavaScript is off. Open the sample policy above or follow the <a href="#run">local setup</a>.</noscript>
+        </div>
+        <div class="output">
+          <h3 id="document-title">North Pier Library</h3>
+          <ol id="ranking" aria-label="Ranked passages"></ol>
+          <p id="empty-ranking" hidden>No keyword hits in this example. Try Vector or Hybrid, then check the wording.</p>
+        </div>
+      </div>
+      <details class="method">
+        <summary>Where do these scores come from?</summary>
+        <p>The keyword and vector lists are hand-picked examples, not live model outputs. The site's data is built with the <a href="https://github.com/Abolfazlrwm/docubot/blob/main/apps/chat/ranking.py">same Python rank fusion</a> as the API. It rewards a passage for each list it appears in. Higher-ranked appearances contribute more. The score is not a probability.</p>
+        <p>To try real embeddings or upload your own documents, <a href="#run">run DocuBot locally</a>. The example uses no API key and sends no questions to a server.</p>
+      </details>
+    </div>
+  </section>
+
   <section id="features">
     <div class="wrap">
       <h2>What's inside</h2>
       <p class="lead">The pieces a real deployment needs — ingestion, retrieval, rate limits, health — each covered by the test suite.</p>
       <div class="grid">
-        <div class="card"><span class="tag">answers</span><h3>Streaming answers with citations</h3><p>Answers stream over Server-Sent Events token by token, and every claim carries a citation back to the document and chunk it came from.</p></div>
+        <div class="card"><span class="tag">answers</span><h3>Streaming answers with citations</h3><p>Answers stream over Server-Sent Events. Resolve numbered references to their document, chunk and page where available.</p></div>
         <div class="card"><span class="tag">retrieval</span><h3>pgvector semantic search</h3><p>Documents are chunked and embedded into Postgres via pgvector — retrieval stays inside the database you already operate.</p></div>
         <div class="card"><span class="tag">ingestion</span><h3>Celery ingestion pipeline</h3><p>Uploads are parsed, chunked and embedded asynchronously by Celery workers, so large libraries never block a request.</p></div>
-        <div class="card"><span class="tag">hardening</span><h3>JWT auth, rate limiting, health checks</h3><p>JWT authentication on every route, per-client rate limits with a clean 429 story, and health endpoints ready for your load balancer.</p></div>
+        <div class="card"><span class="tag">hardening</span><h3>JWT auth, rate limiting, health checks</h3><p>JWT and personal API keys for protected routes, per-client rate limits, and health endpoints for load balancers.</p></div>
         <div class="card"><span class="tag">quality</span><h3>Tested end to end</h3><p>A pytest suite that covers the API, retrieval quality, rate limiting and failure paths — wired into CI on every push.</p></div>
         <div class="card"><span class="tag">ops</span><h3>Docker from day one</h3><p>Web, worker, Postgres and Redis ship as a compose stack, with a production compose file for real deployments.</p></div>
       </div>
@@ -130,10 +204,11 @@ docker compose exec web python manage.py migrate
 
 <footer>
   <div class="wrap">
-    <span>docubot — built by <a href="https://github.com/Abolfazlrwm">Abolfazl Ranjbaran</a></span>
+    <span>docubot · <a href="https://github.com/Abolfazlrwm/docubot/releases/latest">Latest release</a> — built by <a href="https://github.com/Abolfazlrwm">Abolfazl Ranjbaran</a></span>
     <span><a href="https://github.com/Abolfazlrwm/docubot">github.com/Abolfazlrwm/docubot</a> · MIT</span>
   </div>
 </footer>
 
+<script type="module" src="./search-example.js"></script>
 </body>
 </html>

@@ -88,7 +88,11 @@ multilingual and Persian documents are a first-class use case.
 
 ### Retrieval (`apps/chat/retrieval.py`)
 
-One SQL query does everything:
+`retrieval.py` queries the database once **per signal**. Keyword search
+uses Postgres full-text rank; vector search uses cosine distance. In hybrid
+mode both return a candidate pool (by default three times the result limit).
+The cosine threshold applies to the vector pool before fusion, not to keyword
+rank or the combined score. The query below is the vector part only:
 
 ```sql
 SELECT ..., (embedding <=> $query) AS distance
@@ -107,8 +111,20 @@ LIMIT :top_k;
   `hnsw.iterative_scan = relaxed_order` inside the retrieval transaction; on
   older versions it raises `hnsw.ef_search` instead. The extension version is
   looked up once per process.
-- `RETRIEVAL_MIN_SCORE` (cosine similarity, default 0.3) drops noise before the
-  LLM ever sees it.
+
+### Combining rankings (`apps/chat/ranking.py`)
+
+The immutable result type and reciprocal rank fusion have no ORM or model
+dependencies. A chunk receives weight for each ranking it appears in, with
+`HYBRID_RRF_K` damping the contribution of the highest ranks. The combiner
+sorts by the full weight, breaks ties by chunk ID, limits the results, then
+rounds the displayed score. The score is not a confidence estimate.
+
+Run `python -m scripts.build_search_example` from the repository root to
+refresh the [interactive walkthrough](https://abolfazlrwm.github.io/docubot/#walkthrough).
+The builder uses the paragraphs of the example policy as teaching passages
+and hand-picked signal orders, **not** a database or an embedding benchmark.
+A regression test compares the checked-in data with the generator output.
 
 ### RAG orchestration (`apps/chat/services.py`)
 

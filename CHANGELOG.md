@@ -6,6 +6,28 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-15
+
+Choose a question and compare keyword, vector and hybrid results in the
+[interactive walkthrough](https://abolfazlrwm.github.io/docubot/#walkthrough).
+It uses the API's rank-fusion function on illustrative candidate lists, not
+a live embedding service. The late-fee example shows why a hit is not proof.
+
+### Added
+
+- A reproducible site fixture built from the lending policy, with a drift test.
+- An independent ranking module and tests for equal weights, metadata and empty results.
+
+### Fixed
+
+- Do not index overlap-only chunks when the next paragraph needs the full budget (#20).
+- Clarify which scores the vector threshold affects and how the hybrid path runs.
+
+### Upgrade
+
+No database migration or API payload change. Existing indexes are not rewritten.
+Reprocess affected documents if you want to remove old overlap-only entries.
+
 ## [1.5.0] — 2026-12-06
 
 An engineering-hardening release: a full audit of the codebase, with every

@@ -30,6 +30,11 @@ demo UI ships with the project so you can see all of it working.
 
 ## Inspect a retrieval result
 
+[Compare three rankings in the browser](https://abolfazlrwm.github.io/docubot/#walkthrough)
+without running a server. The example uses illustrative keyword and vector
+lists, and the same [Python fusion code](apps/chat/ranking.py) as the API.
+Check the late-fee question: a hit is not always an answer.
+
 After [setup](#quickstart), upload [this short example](examples/lending-policy.txt)
 and wait for `ready`. In the [search API](#api-tour), run each query with
 `mode` set to `keyword`, `vector`, then `hybrid`. Keep the same documents
