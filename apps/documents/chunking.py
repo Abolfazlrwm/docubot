@@ -61,14 +61,12 @@ def _merge_with_overlap(pieces: list[str], chunk_size: int, overlap: int) -> lis
     current: list[str] = []
     length = 0
     for piece in pieces:
-        while current and length + len(piece) > chunk_size:
+        if current and length + len(piece) > chunk_size:
             chunk = "".join(current).strip()
             if chunk:
                 chunks.append(chunk)
-            tail = _tail_for_overlap(current, overlap)
-            if len(tail) >= len(current):  # guarantee progress, avoid loops
-                tail = []
-            current = list(tail)
+            # Reserve room for new text: overlap alone must never be emitted.
+            current = _tail_for_overlap(current, overlap, capacity=chunk_size - len(piece))
             length = sum(len(part) for part in current)
         current.append(piece)
         length += len(piece)
@@ -78,13 +76,14 @@ def _merge_with_overlap(pieces: list[str], chunk_size: int, overlap: int) -> lis
     return chunks
 
 
-def _tail_for_overlap(pieces: list[str], overlap: int) -> list[str]:
-    """Suffix of pieces totalling roughly `overlap` characters."""
-    tail: list[str] = []
+def _tail_for_overlap(pieces: list[str], overlap: int, *, capacity: int) -> list[str]:
+    """Take whole trailing pieces until reaching the target or running out of room."""
+    start = len(pieces)
     total = 0
-    for piece in reversed(pieces):
-        if total >= overlap:
+    while start and total < overlap:
+        width = len(pieces[start - 1])
+        if total + width > capacity:
             break
-        tail.insert(0, piece)
-        total += len(piece)
-    return tail
+        total += width
+        start -= 1
+    return pieces[start:]
