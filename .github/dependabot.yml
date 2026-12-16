@@ -21,3 +21,9 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Keep patch updates for related action steps on the same PR and CI run.
+    # Major and minor bumps remain separate for review.
+    groups:
+      action-patches:
+        patterns: ["*"]
+        update-types: ["patch"]
