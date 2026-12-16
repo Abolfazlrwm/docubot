@@ -1,12 +1,12 @@
 # Runtime
 # Django is pinned to the 5.2 LTS line on purpose: major upgrades (6.x) get
 # their own reviewed change, not an automatic Dependabot bump.
-Django>=5.2.19,<6.0
+Django>=5.2.20,<6.0
 djangorestframework>=3.18.3,<4.0
 djangorestframework-simplejwt>=5.5.1,<6.0
 django-filter>=26.2
 drf-spectacular>=0.30.0,<2.0
-psycopg[binary]>=3.3.9,<4.0
+psycopg[binary]>=3.3.10,<4.0
 redis>=8.2.0,<9.0
 gunicorn>=26.2.0
 celery[redis]>=5.7.0,<6.0
@@ -17,7 +17,7 @@ httpx>=0.29.0,<1.0
 whitenoise>=6.12.0
 
 # Development / testing
-ruff>=0.17.6
+ruff>=0.17.7
 pytest>=9.2.0,<10.0
 pytest-django>=4.14.0,<5.0
 pytest-cov>=7.1.0
