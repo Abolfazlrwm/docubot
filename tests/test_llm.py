@@ -1,5 +1,7 @@
 """Tests for LLM provider abstraction."""
 
+from urllib.parse import urlparse
+
 import httpx
 import pytest
 from django.conf import settings
@@ -319,7 +321,7 @@ def test_anthropic_provider_empty_base_url_defaults():
     settings.LLM_BASE_URL = ""
 
     provider = get_llm_provider()
-    assert "api.anthropic.com" in str(provider._client.base_url)
+    assert urlparse(str(provider._client.base_url)).hostname == "api.anthropic.com"
 
 
 def test_llm_result_dataclass():
