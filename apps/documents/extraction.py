@@ -5,7 +5,7 @@ import io
 import re
 
 from pypdf import PdfReader
-from pypdf.errors import PdfReadError
+from pypdf.errors import PyPdfError
 
 from apps.common.exceptions import PermanentProcessingError
 
@@ -68,9 +68,10 @@ def _extract_pdf_pages(data: bytes) -> list[str]:
         return [page.extract_text() or "" for page in reader.pages]
     except PermanentProcessingError:
         raise
-    except (PdfReadError, ValueError, KeyError, IndexError, EOFError) as exc:
-        # All of these mean pypdf could not parse the bytes: a corrupt file is a
-        # permanent condition, retrying will not help.
+    except (PyPdfError, ValueError, KeyError, IndexError, EOFError) as exc:
+        # All of these mean pypdf could not parse the bytes, or refused a file that
+        # exceeds its safety limits (LimitReachedError). Both are permanent
+        # conditions, retrying will not help.
         raise PermanentProcessingError("The PDF is corrupt or unreadable.") from exc
 
 
