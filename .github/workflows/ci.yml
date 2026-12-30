@@ -46,6 +46,7 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
       REDIS_URL: redis://localhost:6379/0
+      TEST_REDIS_URL: redis://localhost:6379/15
       DJANGO_SECRET_KEY: ci-only-secret-key-for-tests-0123456789abcdef
 
     steps:

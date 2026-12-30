@@ -1,8 +1,7 @@
-"""Shared fixtures. An autouse fixture moves MEDIA_ROOT into a temp directory
-so tests never write into the real media folder."""
+import os
+from uuid import uuid4
 
 import pytest
-from django.core.cache import cache
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -15,15 +14,15 @@ def media_root(tmp_path, settings):
 
 
 @pytest.fixture(autouse=True)
-def clean_cache():
-    """Start every test with an empty cache.
-
-    Rate-limit buckets live in the cache; without this, a login in one test
-    would count against the next test's throttle allowance.
-    """
-    cache.clear()
-    yield
-    cache.clear()
+def isolated_cache(settings):
+    # RedisCache.clear() flushes the entire database, including unrelated keys.
+    settings.CACHES = {
+        "default": {
+            **settings.CACHES["default"],
+            "LOCATION": os.environ.get("TEST_REDIS_URL", "redis://redis:6379/15"),
+            "KEY_PREFIX": f"pytest:{uuid4().hex}",
+        }
+    }
 
 
 @pytest.fixture(autouse=True)
