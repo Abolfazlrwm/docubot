@@ -200,12 +200,36 @@ keys, prompts or document contents.
 - **Conversation export** (`apps/chat/export.py`): a pure renderer that keeps
   each answer's *cited* sources (via `extract_citations`) with page numbers.
 
+## Production Compose
+
+**Upgrading an existing installation:** pause uploads and drain active jobs.
+Before replacing the old web container, back up PostgreSQL and copy its
+`/app/media` tree to a protected location. Restore that tree, including the
+`documents` directory, to the new `uploads` volume, writable by `appuser`.
+Verify the restored paths against the document records before starting the
+worker. Mounting an empty volume does not migrate existing files.
+
+For a new deployment, set `DJANGO_SETTINGS_MODULE=config.settings.prod`, a
+private Django secret, a database password and `DJANGO_ALLOWED_HOSTS` in `.env`.
+Include `127.0.0.1` in the hosts for the container health check.
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The web process mounts `uploads` read-write and the worker mounts it read-only.
+This volume is local to one Docker host. Run one Beat scheduler and use shared
+storage for a multi-host deployment. Terminate TLS at a reverse proxy in front
+of `127.0.0.1:8000`. The [health endpoint](http://localhost:8000/api/v1/health/)
+can still return HTTP 200 with a degraded worker. Check the response body.
+
 ## Testing strategy
 
 | Layer | How |
 | --- | --- |
-| Pure functions (chunking, extraction, validators, providers) | unit tests, no DB |
+| Chunking and normalization | Unit tests on text, including Persian punctuation |
 | Services (processing, retrieval, RAG) | DB-backed tests with fake providers |
+| [Retrieval evaluation](../evaluation/baseline.json) | Compare page recall and reciprocal rank with real embeddings on the Python 3.12 runner |
 | API contracts | DRF `APIClient`, real JWT flow |
 | Isolation & tenancy | dedicated owner-leak tests |
 | Performance regressions | `django_assert_max_num_queries` N+1 guards |
