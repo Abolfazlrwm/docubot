@@ -246,15 +246,12 @@ CHUNK_OVERLAP = int(os.environ.get("CHUNK_OVERLAP", "200"))
 # Retrieval / search.
 RETRIEVAL_TOP_K = int(os.environ.get("RETRIEVAL_TOP_K", "5"))
 RETRIEVAL_MAX_TOP_K = int(os.environ.get("RETRIEVAL_MAX_TOP_K", "20"))
-# Cosine-similarity cutoff (1 - cosine distance); calibrated with the real model.
+# The cutoff applies only to vector hits, including the vector pool in hybrid search.
 RETRIEVAL_MIN_SCORE = float(os.environ.get("RETRIEVAL_MIN_SCORE", "0.3"))
 QUERY_MAX_LENGTH = int(os.environ.get("QUERY_MAX_LENGTH", "2000"))
 
-# Retrieval signals: "vector" (embeddings only), "keyword" (Postgres FTS only)
-# or "hybrid" (both, fused with Reciprocal Rank Fusion).
-#   SEARCH_MODE    -> default for the explicit /api/v1/search/ endpoint
-#   RETRIEVAL_MODE -> default for RAG answers
-SEARCH_MODE = os.environ.get("SEARCH_MODE", "vector")
+# Search and chat can be configured independently.
+SEARCH_MODE = os.environ.get("SEARCH_MODE", "hybrid")
 RETRIEVAL_MODE = os.environ.get("RETRIEVAL_MODE", "hybrid")
 # Postgres text-search configuration. "simple" lowercases and splits but does
 # not stem, which behaves uniformly across languages (English and Persian alike).
