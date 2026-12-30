@@ -1,0 +1,100 @@
+{
+  "run": "https://github.com/Abolfazlrwm/docubot/actions/runs/52810237088",
+  "commit": "82ae4d4b7760f4bb982685528881564ede8ba090",
+  "corpus_sha256": "1da36781fee8993a533b693be5d095d2a808889a23f27a3c8c4c1790d5feaf11",
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "k": 5,
+  "min_score": 0.3,
+  "fts": "simple",
+  "rrf_k": 60,
+  "candidate_multiplier": 3,
+  "chunk_size": 1000,
+  "overlap": 200,
+  "summary": {
+    "all": {
+      "queries": 32,
+      "scores": {
+        "vector": {
+          "recall": 0.96875,
+          "mrr": 0.84375
+        },
+        "keyword": {
+          "recall": 0.25,
+          "mrr": 0.25
+        },
+        "hybrid": {
+          "recall": 1.0,
+          "mrr": 0.9140625
+        }
+      }
+    },
+    "en": {
+      "queries": 16,
+      "scores": {
+        "vector": {
+          "recall": 0.9375,
+          "mrr": 0.875
+        },
+        "keyword": {
+          "recall": 0.25,
+          "mrr": 0.25
+        },
+        "hybrid": {
+          "recall": 1.0,
+          "mrr": 0.9375
+        }
+      }
+    },
+    "fa": {
+      "queries": 16,
+      "scores": {
+        "vector": {
+          "recall": 1.0,
+          "mrr": 0.8125
+        },
+        "keyword": {
+          "recall": 0.25,
+          "mrr": 0.25
+        },
+        "hybrid": {
+          "recall": 1.0,
+          "mrr": 0.890625
+        }
+      }
+    }
+  },
+  "queries": [
+    {"lang": "en", "query": "LUMA4827", "pages": ["pier:1"], "ranked": {"vector": [], "keyword": ["pier:1"], "hybrid": ["pier:1"]}},
+    {"lang": "en", "query": "What happens if my borrowed bike gets a puncture?", "pages": ["pier:3"], "ranked": {"vector": ["pier:1", "pier:3", "pier:2", "harbour:3"], "keyword": [], "hybrid": ["pier:1", "pier:3", "pier:2", "harbour:3"]}},
+    {"lang": "en", "query": "Where do visitors and electric bike users drop off their rides at North Pier?", "pages": ["pier:1", "pier:2"], "ranked": {"vector": ["pier:2", "pier:3", "pier:1", "safar:4", "fieldwork:4"], "keyword": [], "hybrid": ["pier:2", "pier:3", "pier:1", "safar:4", "fieldwork:4"]}},
+    {"lang": "en", "query": "Can I take a library headset home from North Pier?", "pages": ["pier:4"], "ranked": {"vector": ["pier:4", "sarv:4", "harbour:3", "harbour:2", "pier:3"], "keyword": [], "hybrid": ["pier:4", "sarv:4", "harbour:3", "harbour:2", "pier:3"]}},
+    {"lang": "en", "query": "TR14 hotel", "pages": ["fieldwork:3"], "ranked": {"vector": ["fieldwork:3", "safar:4", "atelier:4", "fieldwork:4"], "keyword": ["fieldwork:3"], "hybrid": ["fieldwork:3", "safar:4", "atelier:4", "fieldwork:4"]}},
+    {"lang": "en", "query": "I missed the last shuttle at Lime. What proof do I need to expense a cab?", "pages": ["fieldwork:2"], "ranked": {"vector": ["fieldwork:2", "safar:4", "safar:2", "safar:3", "fieldwork:4"], "keyword": [], "hybrid": ["fieldwork:2", "safar:4", "safar:2", "safar:3", "fieldwork:4"]}},
+    {"lang": "en", "query": "My Lime visit is off. Who cancels the room and who deals with my rail ticket?", "pages": ["fieldwork:4"], "ranked": {"vector": ["fieldwork:4", "safar:4", "atelier:4", "fieldwork:1", "safar:1"], "keyword": [], "hybrid": ["fieldwork:4", "safar:4", "atelier:4", "fieldwork:1", "safar:1"]}},
+    {"lang": "en", "query": "PX17", "pages": ["projection:1"], "ranked": {"vector": ["projection:1"], "keyword": ["projection:1"], "hybrid": ["projection:1"]}},
+    {"lang": "en", "query": "The projector menu works but nobody can see my slides. Which input should I use?", "pages": ["projection:2"], "ranked": {"vector": ["projection:3", "projection:2"], "keyword": [], "hybrid": ["projection:3", "projection:2"]}},
+    {"lang": "en", "query": "Who gets the cabinet key if no speaker is there to take over?", "pages": ["projection:3"], "ranked": {"vector": ["projection:3", "sarv:2", "pier:4"], "keyword": [], "hybrid": ["projection:3", "sarv:2", "pier:4"]}},
+    {"lang": "en", "query": "Harbour Books return postage unwanted purchases", "pages": ["harbour:2"], "ranked": {"vector": ["harbour:2", "harbour:3", "harbour:1", "harbour:4", "sarv:1"], "keyword": ["harbour:2"], "hybrid": ["harbour:2", "harbour:3", "harbour:1", "harbour:4", "sarv:1"]}},
+    {"lang": "en", "query": "Can I reroute a Harbour delivery once the shipping label is ready?", "pages": ["harbour:1"], "ranked": {"vector": ["harbour:1", "harbour:2", "harbour:3", "harbour:4", "safar:4"], "keyword": [], "hybrid": ["harbour:1", "harbour:2", "harbour:3", "harbour:4", "safar:4"]}},
+    {"lang": "en", "query": "How long do I have to send back an unwanted Harbour order and when will the card be credited?", "pages": ["harbour:2", "harbour:4"], "ranked": {"vector": ["harbour:2", "harbour:4", "harbour:1", "safar:4", "harbour:3"], "keyword": [], "hybrid": ["harbour:2", "harbour:4", "harbour:1", "safar:4", "harbour:3"]}},
+    {"lang": "en", "query": "What photos does Harbour need if my book arrived soaked?", "pages": ["harbour:3"], "ranked": {"vector": ["harbour:3", "harbour:2", "harbour:1", "sarv:4", "harbour:4"], "keyword": [], "hybrid": ["harbour:3", "harbour:2", "harbour:1", "sarv:4", "harbour:4"]}},
+    {"lang": "en", "query": "Does unused print credit roll over to the next month at the workshop?", "pages": ["atelier:2"], "ranked": {"vector": ["atelier:2", "sarv:4", "narenj:2", "harbour:4", "sarv:3"], "keyword": [], "hybrid": ["atelier:2", "sarv:4", "narenj:2", "harbour:4", "sarv:3"]}},
+    {"lang": "en", "query": "What happens if our study group turns up late at Sarv Library?", "pages": ["sarv:2"], "ranked": {"vector": ["sarv:2", "sarv:4", "sarv:3", "atelier:4", "pier:4"], "keyword": [], "hybrid": ["sarv:2", "sarv:4", "sarv:3", "atelier:4", "pier:4"]}},
+    {"lang": "fa", "query": "تمدید امانت", "pages": ["sarv:1"], "ranked": {"vector": ["harbour:4", "harbour:2", "narenj:2", "sarv:1", "sarv:4"], "keyword": ["sarv:1"], "hybrid": ["sarv:1", "harbour:4", "harbour:2", "narenj:2", "sarv:4"]}},
+    {"lang": "fa", "query": "اگر کتاب را دیر پس بدهم باید پول بدهم یا مدتی نمی‌توانم کتاب بگیرم؟", "pages": ["sarv:3"], "ranked": {"vector": ["harbour:2", "sarv:3", "sarv:1", "harbour:3", "sarv:4"], "keyword": [], "hybrid": ["harbour:2", "sarv:3", "sarv:1", "harbour:3", "sarv:4"]}},
+    {"lang": "fa", "query": "برای گرفتن عینکی که در اتاق مطالعه سرو جا گذاشتم چه مشخصاتی بدهم؟", "pages": ["sarv:4"], "ranked": {"vector": ["sarv:2", "sarv:4", "projection:3", "pier:4"], "keyword": [], "hybrid": ["sarv:2", "sarv:4", "projection:3", "pier:4"]}},
+    {"lang": "fa", "query": "رسید تاکسی فرودگاه", "pages": ["safar:2"], "ranked": {"vector": ["safar:2", "fieldwork:2", "safar:3", "safar:4"], "keyword": ["safar:2"], "hybrid": ["safar:2", "fieldwork:2", "safar:3", "safar:4"]}},
+    {"lang": "fa", "query": "شرکت باران پول بنزین سفر با ماشین خودم را چطور حساب می‌کند؟", "pages": ["safar:3"], "ranked": {"vector": ["safar:3", "fieldwork:2", "safar:2", "narenj:2", "safar:1"], "keyword": [], "hybrid": ["safar:3", "fieldwork:2", "safar:2", "narenj:2", "safar:1"]}},
+    {"lang": "fa", "query": "اگر قطارم کنسل شد برای گرفتن پول بلیت جدید چه چیزی در پرونده سفر شرکت باران بگذارم؟", "pages": ["safar:1"], "ranked": {"vector": ["safar:1", "fieldwork:4", "fieldwork:1", "fieldwork:2", "safar:4"], "keyword": [], "hybrid": ["safar:1", "fieldwork:4", "fieldwork:1", "fieldwork:2", "safar:4"]}},
+    {"lang": "fa", "query": "برای لغو هتل مأموریت باران تا کی فرصت دارم و با چه کسی تماس بگیرم؟", "pages": ["safar:4"], "ranked": {"vector": ["safar:4", "fieldwork:3", "fieldwork:4", "atelier:4", "safar:2"], "keyword": [], "hybrid": ["safar:4", "fieldwork:3", "fieldwork:4", "atelier:4", "safar:2"]}},
+    {"lang": "fa", "query": "خطای PR42 چاپگر را چطور برطرف کنم؟", "pages": ["atelier:1"], "ranked": {"vector": ["atelier:1"], "keyword": [], "hybrid": ["atelier:1"]}},
+    {"lang": "fa", "query": "اینترنت مهمان", "pages": ["atelier:3"], "ranked": {"vector": ["atelier:3"], "keyword": ["atelier:3"], "hybrid": ["atelier:3"]}},
+    {"lang": "fa", "query": "در کارگاه سپید مهمان تا کی می‌تواند از اینترنت استفاده کند و آیا شب هم اجازه ماندن دارد؟", "pages": ["atelier:3", "atelier:4"], "ranked": {"vector": ["atelier:3", "atelier:4", "projection:3", "sarv:2", "safar:4"], "keyword": [], "hybrid": ["atelier:3", "atelier:4", "projection:3", "sarv:2", "safar:4"]}},
+    {"lang": "fa", "query": "بازگشت وجه نارنج", "pages": ["narenj:2"], "ranked": {"vector": ["narenj:4", "narenj:2", "narenj:1"], "keyword": ["narenj:2"], "hybrid": ["narenj:2", "narenj:4", "narenj:1"]}},
+    {"lang": "fa", "query": "پیک راه افتاده، هنوز می‌توانم مقصد سفارش نارنج را عوض کنم؟", "pages": ["narenj:3"], "ranked": {"vector": ["narenj:3", "narenj:1", "narenj:2", "narenj:4", "safar:4"], "keyword": [], "hybrid": ["narenj:3", "narenj:1", "narenj:2", "narenj:4", "safar:4"]}},
+    {"lang": "fa", "query": "در نارنج کرایه پس فرستادن خرید را در حالت پشیمانی و در صورت شکستگی چه کسی می‌دهد؟", "pages": ["narenj:1", "narenj:4"], "ranked": {"vector": ["narenj:1", "narenj:4", "narenj:2", "narenj:3", "harbour:2"], "keyword": [], "hybrid": ["narenj:1", "narenj:4", "narenj:2", "narenj:3", "harbour:2"]}},
+    {"lang": "fa", "query": "نارنج مبلغی را که با بن پرداخت کرده بودم به کارت بانکی واریز می‌کند؟", "pages": ["narenj:2"], "ranked": {"vector": ["narenj:2", "narenj:1", "harbour:4", "narenj:4", "sarv:4"], "keyword": [], "hybrid": ["narenj:2", "narenj:1", "harbour:4", "narenj:4", "sarv:4"]}},
+    {"lang": "fa", "query": "دوچرخه‌ای که به‌عنوان بازدیدکننده از کتابخانه نورث پیر گرفتم چند ساعت می‌تواند پیش من بماند؟", "pages": ["pier:1"], "ranked": {"vector": ["pier:1", "pier:2", "pier:3", "sarv:4", "sarv:3"], "keyword": [], "hybrid": ["pier:1", "pier:2", "pier:3", "sarv:4", "sarv:3"]}},
+    {"lang": "fa", "query": "برای تعویض پروژکتور اورکید باید کنترل را هم همراه دستگاه بفرستم؟", "pages": ["projection:4"], "ranked": {"vector": ["projection:3", "projection:2", "narenj:3", "projection:4"], "keyword": [], "hybrid": ["projection:3", "projection:2", "narenj:3", "projection:4"]}}
+  ]
+}

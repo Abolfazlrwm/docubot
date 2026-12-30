@@ -84,6 +84,31 @@ jobs:
       - name: Run tests with coverage
         run: pytest --cov-report=term-missing --cov-report=xml
 
+      - name: Cache FastEmbed weights
+        if: matrix.python-version == '3.12'
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/fastembed
+          key: fastembed-minilm-${{ runner.os }}-${{ hashFiles('requirements.lock') }}
+
+      - name: Evaluate retrieval on English and Persian questions
+        if: matrix.python-version == '3.12'
+        id: retrieval
+        env:
+          EMBEDDING_PROVIDER: local
+          EMBEDDING_CACHE_DIR: ${{ runner.temp }}/fastembed
+        run: |
+          python manage.py migrate --noinput
+          python -m scripts.evaluate_retrieval
+
+      - name: Save retrieval rankings
+        if: always() && steps.retrieval.outcome != 'skipped' && matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v7
+        with:
+          name: retrieval-results
+          path: ${{ runner.temp }}/retrieval.json
+          if-no-files-found: error
+
       - name: Upload coverage to Codecov
         if: matrix.python-version == '3.12'  # one report per commit
         uses: codecov/codecov-action@v7

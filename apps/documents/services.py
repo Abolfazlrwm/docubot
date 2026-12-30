@@ -158,31 +158,27 @@ def reprocess_document(document: Document) -> bool:
     return bool(changed)
 
 
-def _run_processing_pipeline(document: Document) -> None:
-    pages = extract_pages(document)
-    # Never merge across a page boundary: citations use the original PDF page.
+def build_chunks(document: Document, pages: list[tuple[int, str]]) -> list[Chunk]:
+    # Citations must never point across a page boundary.
     located = [
         (page_number, chunk) for page_number, page_text in pages for chunk in chunk_text(page_text)
     ]
     if not located:
         raise PermanentProcessingError("No extractable text found, scanned PDFs are not supported.")
     vectors = embed_texts(get_embedding_provider(), [content for _, content in located])
+    return [
+        Chunk(document=document, chunk_index=index, page=page, content=text, embedding=vector)
+        for index, ((page, text), vector) in enumerate(zip(located, vectors, strict=True))
+    ]
+
+
+def _run_processing_pipeline(document: Document) -> None:
+    chunks = build_chunks(document, extract_pages(document))
     with transaction.atomic():
         if not _current_claim(document).select_for_update().exists():
             return
         document.chunks.all().delete()
-        Chunk.objects.bulk_create(
-            Chunk(
-                document=document,
-                chunk_index=index,
-                page=page_number,
-                content=content,
-                embedding=vector,
-            )
-            for index, ((page_number, content), vector) in enumerate(
-                zip(located, vectors, strict=True)
-            )
-        )
+        Chunk.objects.bulk_create(chunks)
         document.status = Document.Status.READY
         document.error_message = ""
         document.processing_started_at = None

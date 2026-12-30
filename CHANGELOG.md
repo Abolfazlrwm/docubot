@@ -6,6 +6,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Compare vector, keyword and hybrid retrieval on English and Persian questions
+  in CI. Check page recall and reciprocal rank against the [first run](evaluation/baseline.json).
+
 ### Fixed
 
 - Share uploads between web and worker in production Compose. Before recreating
