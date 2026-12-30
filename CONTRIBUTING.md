@@ -32,23 +32,30 @@ boots the Docker image, and runs CodeQL.
 
 ### Reviewing retrieval changes
 
-The Python 3.12 CI job runs [the evaluator](scripts/evaluate_retrieval.py) with
-real embeddings after pytest. Download `retrieval-results` to inspect the
-rankings, including misses. The job fails if recall or MRR drops for any mode
-in English, Persian or the combined set. Pytest rechecks the recorded ranks
-without loading the model.
+The Python 3.12 CI job scores two corpora with real embeddings after pytest:
+the [original questions](evaluation/corpus.json) and the dev split of
+[version 2](evaluation/v2/README.md). Download `retrieval-results` to inspect
+the rankings, including misses. The job fails if a recorded score drops for
+vector, keyword or hybrid search in English, Persian or the combined set.
+Pytest rechecks the recorded ranks without loading the model.
 
-When changing the [corpus](evaluation/corpus.json), label the relevant pages
-before running the comparison. Keep difficult examples. For a deliberate
-change of corpus, model or cutoff, review the new report before replacing
-[the baseline](evaluation/baseline.json) and update the README from that run.
-Never lower the baseline just to make a failing check pass.
+Tune on dev. Once a change is final, run CI manually with `held_out` selected.
+Commit that report as `evaluation/v2/test-results.json` and update the README,
+whether the scores rose or fell. Never use the test split to choose a setting.
+
+When changing a corpus, label the relevant pages before running the comparison.
+Keep difficult examples. For a deliberate change of corpus, model or cutoff,
+review the new report before replacing [the baseline](evaluation/baseline.json)
+or the [dev results](evaluation/v2/dev-results.json). Never lower a recorded
+score just to make a failing check pass.
 
 For a cross-encoder comparison, select `compare_reranker` when running CI
 manually. PRs touching ranking, chat orchestration, the evaluation data or the
-lock also run it. The additional model is cached separately. With the same
-hybrid candidates, overall MRR must improve, neither language may lose MRR,
-and recall must stay the same. See the [recorded comparison](evaluation/reranking.json).
+lock also run it. The additional model is cached separately. On the original
+corpus, overall MRR must improve over the same hybrid candidates, neither
+language may lose MRR, and recall must stay the same. See the
+[recorded comparison](evaluation/reranking.json). Version 2 reports the reranked
+order but does not gate it, because close scores can swap between runners.
 
 ### Updating Python dependencies
 

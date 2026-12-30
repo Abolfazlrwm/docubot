@@ -140,7 +140,7 @@ two passages. Budget for its memory and inference time before increasing the
 worker count.
 
 Missing weights, failed inference or incomplete scores leave the hybrid order
-intact and emit a warning. To reproduce the [comparison](../evaluation/reranking.json),
+intact and emit a warning. To reproduce the [held-out comparison](../evaluation/v2/README.md#results),
 CI fills the runner cache and calls the same offline loader as the web process.
 It fails instead of falling back so a missing model cannot count as a measurement.
 
@@ -258,7 +258,7 @@ can still return HTTP 200 with a degraded worker. Check the response body.
 | --- | --- |
 | Chunking and normalization | Unit tests on text, including Persian punctuation |
 | Services (processing, retrieval, RAG) | DB-backed tests with fake providers |
-| [Retrieval evaluation](../evaluation/baseline.json) | Compare page recall and reciprocal rank with real embeddings on the Python 3.12 runner |
+| [Retrieval evaluation](../evaluation/v2/README.md) | Score English and Persian questions with real embeddings on the Python 3.12 runner; the test split runs only on request |
 | API contracts | DRF `APIClient`, real JWT flow |
 | Isolation & tenancy | dedicated owner-leak tests |
 | Performance regressions | `django_assert_max_num_queries` N+1 guards |

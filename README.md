@@ -13,34 +13,38 @@ such as `[1]` points to a passage and its source page.
 
 ## Retrieval evaluation
 
-[CI run 52810237088](https://github.com/Abolfazlrwm/docubot/actions/runs/52810237088)
-compared the same 32 queries (16 English, 16 Persian) over 32 pages using
-multilingual MiniLM, pgvector and PostgreSQL full-text search.
+The test set asks 120 held-out questions, half in English and half in Persian,
+over 73 pages of the Open Source Guides and the Kubernetes docs. The
+[first run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865)
+used multilingual MiniLM and the default settings. Scores average the 104
+questions that have an answer:
 
-| Mode | Recall@5 | MRR@5 |
-| --- | ---: | ---: |
-| `vector` | 0.9688 | 0.8438 |
-| `keyword` | 0.2500 | 0.2500 |
-| `hybrid` | 1.0000 | 0.9141 |
+| Mode | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `vector` | 0.5240 | 0.7115 | 0.7740 | 0.6723 | 0.6773 |
+| `keyword` | 0.0096 | 0.0096 | 0.0096 | 0.0096 | 0.0096 |
+| `hybrid` | 0.5337 | 0.7115 | 0.7740 | 0.6771 | 0.6808 |
+| `hybrid`, reranked | 0.6875 | 0.7644 | 0.7740 | 0.7792 | 0.7594 |
 
-Hybrid found the `LUMA4827` page that vector search missed and ranked two
-Persian matches first, up from fourth and second. It is the default for
-search and chat. Request `"mode":"vector"` if you rely on cosine scores.
+Keyword search only returns passages that contain every word of the query. One
+question matched, so hybrid is nearly the same as vector here. It helps with
+exact codes: in the [first evaluation](evaluation/baseline.json) it found the
+`LUMA4827` page that vector search missed. Hybrid is the default for search and
+chat. Request `"mode":"vector"` if you rely on cosine scores.
 
-Recall averages the fraction of relevant document-page pairs in the first
-five chunks. MRR averages the reciprocal rank of the first correct page,
-counting misses as zero. Repeated pages consume slots but count once.
+Reordering the same five hybrid hits with a cross-encoder moved the first
+correct page up for 19 questions and down for 3. It cannot recover missing
+pages. [Chat reranking](docs/ARCHITECTURE.md#optional-chat-reranking) is off by
+default, and this run did not measure its latency.
 
-These [short policies and manuals](evaluation/corpus.json) are fictional, not
-a sample of user traffic. CI checks each mode and language against the
-[recorded rankings](evaluation/baseline.json). The evaluation starts with page
-text, so it does not test file extraction.
+The other 16 questions have no answer in these pages. Vector and hybrid search
+returned passages for all of them, so a hit is not proof that an answer exists.
 
-In the [cross-encoder comparison](https://github.com/Abolfazlrwm/docubot/actions/runs/52817838954),
-reordering the same hybrid hits raised MRR@5 from 0.9141 to 0.9844. It cannot
-recover missing pages. [Chat reranking](docs/ARCHITECTURE.md#optional-chat-reranking)
-is off by default; the [rankings](evaluation/reranking.json) say nothing about
-latency or the quality of generated answers.
+One annotator labelled the questions and nobody else has reviewed them. See the
+[labels, scoring and limits](evaluation/v2/README.md). CI checks a separate
+[tuning set](evaluation/v2/dev.json) and the original [32 questions](evaluation/corpus.json)
+about short fictional pages for regressions. Hybrid finds every relevant page
+in the original set, so that set hid these misses.
 
 ## Quickstart
 
