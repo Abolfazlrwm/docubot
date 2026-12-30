@@ -91,12 +91,14 @@ conversations can be exported as JSON or Markdown.
 
 | Mode | Ranking | Default for |
 | --- | --- | --- |
-| `vector` | Cosine similarity in pgvector | `POST /api/v1/search/` |
+| `vector` | Cosine similarity in pgvector | Explicit requests |
 | `keyword` | PostgreSQL full-text search over a GIN-indexed `tsvector` | Explicit requests |
-| `hybrid` | Reciprocal rank fusion of the two lists | Chat |
+| `hybrid` | Reciprocal rank fusion of the two lists | Search and chat |
 
-The walkthrough runs the API's [fusion code](apps/chat/ranking.py) on
-illustrative rankings. The evaluation above uses live database queries.
+Hybrid recovered the `LUMA4827` page missed by vector search and moved two
+Persian matches to first place. This result is specific to the fixtures above.
+For cosine scores, request `"mode":"vector"` or set `SEARCH_MODE=vector`.
+An existing setting takes precedence over the new default.
 
 Compare the same documents and `top_k` across modes. Try `How long can I keep
 a borrowed bike?` with real embeddings. Then ask `What is the late fee?` The
@@ -124,7 +126,7 @@ names, rate limits and timeouts.
 | --- | --- | --- |
 | `EMBEDDING_PROVIDER` | `local` | FastEmbed, `openai` or `fake` |
 | `LLM_PROVIDER` | `fake` | Use `openai` or `anthropic` to generate answers |
-| `SEARCH_MODE` / `RETRIEVAL_MODE` | `vector` / `hybrid` | Search and chat defaults |
+| `SEARCH_MODE` / `RETRIEVAL_MODE` | `hybrid` / `hybrid` | Search and chat defaults |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1000` / `200` | Maximum chunk size and target overlap in characters |
 | `QUERY_REWRITE_ENABLED` | `1` | Rewrite follow-ups for retrieval; skipped in fake mode |
 | `PROCESSING_STALE_AFTER_SECONDS` | `360` | Grace period for pending work and active claims |

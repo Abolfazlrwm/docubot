@@ -27,7 +27,7 @@ from apps.common.throttling import WriteMethodsRateThrottle
 
 
 class SearchView(APIView):
-    """Semantic search over the authenticated user's ready documents."""
+    """Search ready documents. Omit mode to use SEARCH_MODE (hybrid by default)."""
 
     throttle_classes = [ScopedRateThrottle, APIKeyRateThrottle]
     throttle_scope = "search"
@@ -36,7 +36,7 @@ class SearchView(APIView):
 
     @extend_schema(
         tags=["search"],
-        summary="Semantic search in my documents",
+        summary="Search my documents",
         request=SearchRequestSerializer,
         responses=SearchResultSerializer(many=True),
     )

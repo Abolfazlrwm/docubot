@@ -11,6 +11,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Compare vector, keyword and hybrid retrieval on English and Persian questions
   in CI. Check page recall and reciprocal rank against the [first run](evaluation/baseline.json).
 
+### Changed
+
+- Default `POST /api/v1/search/` to hybrid ranking when `SEARCH_MODE` is unset.
+  The fields are unchanged, but `score` is a fusion weight, not cosine similarity.
+  Set `SEARCH_MODE=vector` or send `"mode":"vector"` to retain the old ranking.
+  Chat already defaults to hybrid. See the [retrieval results](README.md#retrieval-evaluation).
+
 ### Fixed
 
 - Share uploads between web and worker in production Compose. Before recreating

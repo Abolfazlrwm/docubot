@@ -78,26 +78,30 @@ class TestSearchResultsShape:
         make_ready_document(user, "My Document", ["chunk text"])
         response = auth_api.post(SEARCH_URL, {"query": "chunk"})
 
-        result = response.data[0]
-        assert "document_id" in result
-        assert "document_title" in result
-        assert "chunk_index" in result
-        assert "content" in result
-        assert "score" in result
+        assert set(response.data[0]) == {
+            "document_id",
+            "document_title",
+            "chunk_index",
+            "page",
+            "content",
+            "score",
+            "match",
+        }
 
-    def test_score_is_float_between_negative_one_and_one(self, auth_api, user):
+    def test_vector_returns_cosine_similarity(self, auth_api, user):
         make_ready_document(user, "Doc", ["content"])
-        response = auth_api.post(SEARCH_URL, {"query": "content"})
+        response = auth_api.post(SEARCH_URL, {"query": "content", "mode": "vector"})
 
         score = response.data[0]["score"]
         assert isinstance(score, float)
-        assert -1.0 <= score <= 1.0
+        assert score == pytest.approx(1.0)
 
     def test_results_ordered_by_score_descending(self, auth_api, user):
-        make_ready_document(user, "Doc", ["apple banana", "orange pear"])
+        make_ready_document(user, "Doc", ["apple banana", "apple"])
         response = auth_api.post(SEARCH_URL, {"query": "apple"})
 
         scores = [r["score"] for r in response.data]
+        assert len(scores) == 2
         assert scores == sorted(scores, reverse=True)
 
     def test_document_title_in_result(self, auth_api, user):
@@ -188,9 +192,8 @@ class TestSearchMinScore:
         make_ready_document(
             user, "Doc", ["relevant content", "unrelated text about something else"]
         )
-        response = auth_api.post(SEARCH_URL, {"query": "relevant"})
+        response = auth_api.post(SEARCH_URL, {"query": "relevant", "mode": "vector"})
 
-        # Should only return the highly relevant chunk
         assert len(response.data) == 1
         assert "relevant" in response.data[0]["content"]
 

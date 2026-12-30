@@ -1,5 +1,7 @@
 """Tests for keyword (FTS) and hybrid retrieval, and the search mode API."""
 
+import os
+
 import pytest
 from django.urls import reverse
 from rest_framework import status
@@ -137,7 +139,28 @@ class TestHybridRetrieve:
 
 
 class TestSearchModeApi:
-    """The search endpoint exposes mode=vector|keyword|hybrid."""
+    @pytest.mark.parametrize("options", [{}, {"mode": None}])
+    def test_missing_or_null_mode_uses_the_search_default(self, auth_api, user, settings, options):
+        settings.RETRIEVAL_MODE = "keyword"
+        make_ready_document(user, "Policy", ["LUMA4827"])
+        response = auth_api.post(SEARCH_URL, {"query": "LUMA4827", **options}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        configured = os.environ.get("SEARCH_MODE", "hybrid")
+        assert response.data[0]["match"] == ("both" if configured == "hybrid" else configured)
+
+    def test_explicit_vector_skips_keyword_only_hits(self, auth_api, user, settings):
+        settings.SEARCH_MODE = "hybrid"
+        settings.RETRIEVAL_MIN_SCORE = 0.99
+        make_ready_document(user, "Policy", ["Rule LUMA4827 covers bicycle loans"])
+        query = {"query": "LUMA4827"}
+
+        default = auth_api.post(SEARCH_URL, query)
+        vector = auth_api.post(SEARCH_URL, {**query, "mode": "vector"})
+
+        assert default.status_code == vector.status_code == status.HTTP_200_OK
+        assert default.data[0]["match"] == "keyword"
+        assert vector.data == []
 
     def test_keyword_mode_finds_exact_term(self, auth_api, user):
         make_ready_document(user, "Doc", ["clause 14.3.2b governs termination"])
@@ -156,6 +179,7 @@ class TestSearchModeApi:
         response = auth_api.post(SEARCH_URL, {"query": "14.3.2b"})
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data) == 1
+        assert response.data[0]["match"] == "keyword"
 
     def test_vector_mode_still_reports_match_vector(self, auth_api, user):
         make_ready_document(user, "Doc", ["nearest neighbour text"])

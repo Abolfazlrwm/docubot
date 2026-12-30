@@ -148,7 +148,7 @@ curl -X POST http://localhost:8000/api/v1/search/ \
 | Field | Type | Notes |
 | --- | --- | --- |
 | `query` | string | required, ≤ `QUERY_MAX_LENGTH` (validated live) |
-| `mode` | string | optional: `vector` (default) \| `keyword` \| `hybrid` |
+| `mode` | string | optional: `vector` \| `keyword` \| `hybrid` (default) |
 | `top_k` | int | optional, 1…`RETRIEVAL_MAX_TOP_K` |
 | `document_ids` | int[] | optional filter, at most 100 positive ids |
 
@@ -162,7 +162,11 @@ caller's `ready` documents are ever searched.
 | --- | --- | --- |
 | `vector` | pgvector HNSW, cosine similarity | meaning (“time off rules”) |
 | `keyword` | Postgres FTS over a generated `tsvector` (GIN) | literal terms: error codes, part numbers, names |
-| `hybrid` | both, fused with Reciprocal Rank Fusion (k=60) | default for chat; combines both rankings |
+| `hybrid` | both, fused with Reciprocal Rank Fusion (k=60) | combines literal matches and semantic results |
+
+An omitted or null `mode` uses `SEARCH_MODE` for search and `RETRIEVAL_MODE`
+for chat. Both default to `hybrid`. If you filter search results by cosine
+similarity, send `"mode":"vector"` or keep `SEARCH_MODE=vector` on the server.
 
 Scores use different scales: cosine similarity, text rank or a fusion weight.
 None is a probability. See the [retrieval evaluation](../README.md#retrieval-evaluation)
