@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from collections.abc import Iterator
 
@@ -6,9 +7,13 @@ from django.conf import settings
 from django.db import transaction
 
 from apps.chat.models import Conversation, Message
-from apps.chat.retrieval import RetrievedChunk, retrieve
+from apps.chat.ranking import HYBRID_MODE, RetrievedChunk
+from apps.chat.reranking import RerankingError, rerank
+from apps.chat.retrieval import retrieve
 from apps.chat.rewrite import rewrite_question
 from apps.common.ai.llm import LLMError, LLMResult, get_llm_provider
+
+logger = logging.getLogger(__name__)
 
 NO_CONTEXT_ANSWER = "I could not find relevant information in your documents."
 
@@ -54,6 +59,26 @@ def extract_citations(content: str, sources: list[dict]) -> list[dict]:
     return cited
 
 
+def _chat_passages(
+    user,
+    conversation: Conversation,
+    question: str,
+    *,
+    document_ids: list[int] | None,
+    mode: str | None,
+) -> list[RetrievedChunk]:
+    query = rewrite_question(conversation, question)
+    mode = mode or settings.RETRIEVAL_MODE
+    hits = retrieve(user, query, document_ids=document_ids, mode=mode)
+    if not settings.CHAT_RERANK_ENABLED or mode != HYBRID_MODE:
+        return hits
+    try:
+        return rerank(query, hits)
+    except RerankingError as exc:
+        logger.warning("%s; keeping hybrid order", exc)
+        return hits
+
+
 def ask_question(
     user,
     conversation: Conversation,
@@ -62,12 +87,7 @@ def ask_question(
     document_ids: list[int] | None = None,
     mode: str | None = None,
 ) -> Message:
-    results = retrieve(
-        user,
-        rewrite_question(conversation, question),
-        document_ids=document_ids,
-        mode=mode,
-    )
+    results = _chat_passages(user, conversation, question, document_ids=document_ids, mode=mode)
 
     if not results:
         return _save_turn(conversation, question, [], _NO_CONTEXT)
@@ -87,12 +107,7 @@ def stream_answer(
     mode: str | None = None,
 ) -> Iterator[str]:
     # Retrieval failures still need an HTTP error, before the first SSE frame.
-    results = retrieve(
-        user,
-        rewrite_question(conversation, question),
-        document_ids=document_ids,
-        mode=mode,
-    )
+    results = _chat_passages(user, conversation, question, document_ids=document_ids, mode=mode)
     return _stream_turn(conversation, question, results)
 
 

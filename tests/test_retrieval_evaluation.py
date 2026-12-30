@@ -3,11 +3,13 @@ from copy import deepcopy
 
 import pytest
 
-from apps.chat.ranking import MODES
+from apps.chat.ranking import HYBRID_MODE, MODES
 from scripts.evaluate_retrieval import (
     BASELINE,
     CORPUS,
+    RERANKED,
     check_baseline,
+    check_reranking,
     main,
     score_pages,
     summarize,
@@ -104,3 +106,37 @@ def test_gate_rejects_incomparable_runs(key):
     baseline = json.loads(BASELINE.read_bytes())
     with pytest.raises(ValueError, match=key):
         check_baseline({**baseline, key: None}, baseline)
+
+
+@pytest.fixture
+def comparison():
+    return json.loads(CORPUS.with_name("reranking.json").read_bytes())
+
+
+def test_cross_encoder_report_can_be_rescored(comparison):
+    modes = (*MODES, RERANKED)
+    assert summarize(comparison["queries"], comparison["k"], modes) == comparison["summary"]
+    check_baseline(comparison, json.loads(BASELINE.read_bytes()))
+    check_reranking(comparison)
+
+
+def test_reranking_cannot_drop_candidates(comparison):
+    row = next(row for row in comparison["queries"] if row["ranked"][RERANKED])
+    row["ranked"][RERANKED].pop()
+    with pytest.raises(ValueError, match="changed the candidates"):
+        check_reranking(comparison)
+
+
+def test_reranking_must_beat_hybrid_overall(comparison):
+    scores = comparison["summary"]["all"]["scores"]
+    scores[RERANKED] = scores[HYBRID_MODE]
+    with pytest.raises(ValueError, match="did not improve"):
+        check_reranking(comparison)
+
+
+@pytest.mark.parametrize("lang", ["en", "fa"])
+def test_overall_gain_cannot_hide_a_language_regression(comparison, lang):
+    scores = comparison["summary"][lang]["scores"]
+    scores[RERANKED]["mrr"] = scores[HYBRID_MODE]["mrr"] / 2
+    with pytest.raises(ValueError, match=f"regressed for {lang}"):
+        check_reranking(comparison)
