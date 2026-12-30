@@ -5,18 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DocuBot — chat with your documents</title>
-  <meta name="description" content="Live demo of the DocuBot RAG API: upload documents, then search and chat over them with cited, streaming answers.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+  <meta name="description" content="Upload documents and check the passages cited in each reply.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f64db'/%3E%3Cpath d='M10 7h5a9 9 0 0 1 0 18h-5z' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{% static 'demo/app.css' %}">
 </head>
 <body>
-  <!-- ============ Auth screen ============ -->
   <section id="auth-screen" class="auth-screen" hidden>
     <div class="auth-card">
       <div class="brand">
-        <span class="brand-logo">🤖</span>
         <h1>DocuBot</h1>
-        <p class="brand-tag">Chat with your documents — RAG answers with citations.</p>
+        <p class="brand-tag">Ask a question and check the source.</p>
       </div>
       <div class="tabs" role="tablist">
         <button class="tab active" data-tab="login" role="tab" aria-selected="true">Sign in</button>
@@ -44,22 +42,19 @@
         <button type="submit" class="btn primary">Create account</button>
       </form>
       <p id="auth-error" class="form-error" role="alert" hidden></p>
-      <p class="auth-hint">Demo tip: with <code>EMBEDDING_PROVIDER=fake</code> and <code>LLM_PROVIDER=fake</code> everything runs offline, no API keys needed.</p>
     </div>
   </section>
 
-  <!-- ============ Main app ============ -->
   <div id="app" class="app" hidden>
     <aside class="sidebar">
       <header class="sidebar-head">
-        <span class="brand-logo small">🤖</span>
         <span class="sidebar-title">DocuBot</span>
-        <button id="logout-btn" class="icon-btn" title="Sign out" aria-label="Sign out">⎋</button>
+        <button id="logout-btn" class="text-btn" title="Sign out" aria-label="Sign out">Sign out</button>
       </header>
 
       <div class="sidebar-actions">
         <button id="new-conversation" class="btn primary block">+ New conversation</button>
-        <button id="toggle-library" class="btn ghost block">📚 Document library</button>
+        <button id="toggle-library" class="btn ghost block">Document library</button>
       </div>
 
       <nav id="conversation-list" class="conversation-list" aria-label="Conversations"></nav>
@@ -74,43 +69,40 @@
       <header class="chat-head">
         <h2 id="chat-title">Pick or create a conversation</h2>
         <div id="conversation-actions" class="conversation-actions" hidden>
-          <button id="rename-conversation" class="icon-btn" type="button" title="Rename conversation" aria-label="Rename conversation">✎</button>
-          <button id="export-conversation" class="icon-btn" type="button" title="Export as Markdown" aria-label="Export conversation as Markdown">⤓</button>
-          <button id="delete-conversation" class="icon-btn danger" type="button" title="Delete conversation" aria-label="Delete conversation">🗑</button>
+          <button id="rename-conversation" class="text-btn" type="button" title="Rename conversation" aria-label="Rename conversation">Rename</button>
+          <button id="export-conversation" class="text-btn" type="button" title="Export as Markdown" aria-label="Export conversation as Markdown">Export</button>
+          <button id="delete-conversation" class="text-btn danger" type="button" title="Delete conversation" aria-label="Delete conversation">Delete</button>
         </div>
         <span id="health-dot" class="health-dot" title="API health" role="status" aria-label="API health"></span>
       </header>
       <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Conversation">
         <div class="empty-state">
-          <p class="empty-emoji">💬</p>
-          <p>Ask anything about your uploaded documents.<br>Answers arrive token-by-token with numbered sources.</p>
+          <p>Upload a document in the library. Once it is ready, ask a question here.</p>
         </div>
       </div>
       <form id="ask-form" class="ask-form">
         <label for="ask-input" class="sr-only">Your question</label>
-        <input id="ask-input" type="text" placeholder="Ask about your documents…" autocomplete="off" maxlength="2000">
-        <button type="submit" class="btn primary send" title="Send" aria-label="Send question">➤</button>
+        <input id="ask-input" type="text" placeholder="Ask about your documents…" autocomplete="off" maxlength="{{ query_limit }}">
+        <button type="submit" class="btn primary send" title="Send" aria-label="Send question">Send</button>
       </form>
     </main>
   </div>
 
-  <!-- ============ Document library drawer ============ -->
   <div id="library-overlay" class="overlay" hidden>
     <aside class="drawer" role="dialog" aria-modal="true" aria-label="Document library">
       <header class="drawer-head">
-        <h3>📚 Document library</h3>
-        <button id="close-library" class="icon-btn" title="Close" aria-label="Close document library">✕</button>
+        <h3>Document library</h3>
+        <button id="close-library" class="text-btn" title="Close" aria-label="Close document library">Close</button>
       </header>
 
       <form id="upload-form" class="upload-form">
         <label class="dropzone" for="file-input">
-          <input id="file-input" type="file" accept=".pdf,.txt" hidden>
-          <span class="dropzone-icon">⬆️</span>
-          <span>Drop a <strong>PDF</strong> or <strong>TXT</strong> here, or click to choose<br>
-          <small>max 10 MB — processed in the background</small></span>
+          <input id="file-input" type="file" class="sr-only" accept="{{ upload_extensions }}" multiple>
+          <strong>Choose files or drop them here</strong>
+          <small>PDF, DOCX, Markdown or TXT. Up to {{ upload_limit|filesizeformat }} per file.</small>
         </label>
       </form>
-      <div id="upload-progress" class="upload-progress" hidden></div>
+      <div id="upload-progress" class="upload-progress" role="status" hidden></div>
 
       <div id="document-list" class="document-list"></div>
     </aside>

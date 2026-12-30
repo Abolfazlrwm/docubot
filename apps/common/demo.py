@@ -1,13 +1,7 @@
-"""The zero-build demo UI page, served with a strict Content-Security-Policy.
-
-The demo keeps its JWTs in localStorage (see SECURITY.md), so script injection
-would be token theft. Everything the page needs is same-origin and external:
-no inline scripts, no inline styles, no third-party hosts. The policy below
-forbids anything else, which turns a future XSS bug into a blocked request.
-The favicon is a data: URI, hence ``img-src data:``.
-"""
-
+from django.conf import settings
 from django.views.generic import TemplateView
+
+from apps.documents.validators import ALLOWED_EXTENSIONS
 
 DEMO_CONTENT_SECURITY_POLICY = "; ".join(
     [
@@ -28,6 +22,14 @@ DEMO_PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=()"
 
 class DemoView(TemplateView):
     template_name = "demo.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            upload_extensions=",".join(sorted(ALLOWED_EXTENSIONS)),
+            upload_limit=settings.MAX_UPLOAD_SIZE,
+            query_limit=settings.QUERY_MAX_LENGTH,
+            **kwargs,
+        )
 
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
