@@ -12,6 +12,7 @@ import django
 from scripts.evaluate_retrieval import (
     LANGUAGES,
     RERANKED,
+    check_baseline,
     evaluate,
     start_evaluation,
     write_report,
@@ -76,30 +77,31 @@ def summarize(rows: list[dict], modes: tuple[str, ...]) -> dict:
     return summary
 
 
-def main(splits: list[str]) -> None:
+def main(split: str) -> None:
     modes = start_evaluation()
-    for split in splits:
-        raw = (DATA / f"{split}.json").read_bytes()
-        corpus = json.loads(raw)
-        documents = {
-            title: [page["text"] for page in document["pages"]]
-            for title, document in corpus["documents"].items()
+    raw = (DATA / f"{split}.json").read_bytes()
+    corpus = json.loads(raw)
+    documents = {
+        title: [page["text"] for page in document["pages"]]
+        for title, document in corpus["documents"].items()
+    }
+    questions = [
+        {
+            "id": question["id"],
+            "lang": question["lang"],
+            "query": question["query"],
+            "pages": list(question["evidence"]),
+            "near_miss": question["near_miss"],
         }
-        questions = [
-            {
-                "id": question["id"],
-                "lang": question["lang"],
-                "query": question["query"],
-                "pages": list(question["evidence"]),
-                "near_miss": question["near_miss"],
-            }
-            for question in corpus["questions"]
-        ]
-        rows = evaluate(documents, questions, K, compare_reranker=RERANKED in modes)
-        write_report(f"retrieval-v2-{split}.json", raw, K, summarize(rows, modes), rows)
+        for question in corpus["questions"]
+    ]
+    rows = evaluate(documents, questions, K, compare_reranker=RERANKED in modes)
+    report = write_report(f"retrieval-v2-{split}.json", raw, K, summarize(rows, modes), rows)
+    if split == "dev":
+        check_baseline(report, json.loads((DATA / "dev-results.json").read_bytes()), METRICS)
 
 
 if __name__ == "__main__":
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
     django.setup()
-    main(sys.argv[1:])
+    main(sys.argv[1])

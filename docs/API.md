@@ -186,7 +186,8 @@ None is a probability. See the [retrieval evaluation](../README.md#retrieval-eva
 for a comparison on the same English and Persian queries.
 
 Keyword queries accept websearch syntax: quote phrases (`"vacation policy"`),
-exclude with a minus (`vacation -unpaid`).
+exclude with a minus (`vacation -unpaid`). A passage must contain all remaining
+words unless you join them with `or`, so full questions rarely match.
 
 ## Chat
 

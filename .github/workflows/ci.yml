@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       held_out:
-        description: Also score the held-out test questions
+        description: Also score the held-out test questions, with the cross-encoder
         type: boolean
         default: false
 
@@ -106,7 +106,7 @@ jobs:
         id: comparison
         if: matrix.python-version == '3.12'
         env:
-          REQUESTED: ${{ inputs.compare_reranker || 'false' }}
+          REQUESTED: ${{ inputs.compare_reranker || inputs.held_out || 'false' }}
         run: |
           enabled="$REQUESTED"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
@@ -136,10 +136,12 @@ jobs:
           SPLITS: ${{ inputs.held_out && 'dev test' || 'dev' }}
         run: |
           python manage.py migrate --noinput
-          # Run both so a regression in one does not hide the other report.
+          # Finish every report even if an earlier one shows a regression.
           status=0
           python -m scripts.evaluate_retrieval || status=$?
-          python -m scripts.evaluate_retrieval_v2 $SPLITS || status=$?
+          for split in $SPLITS; do
+            python -m scripts.evaluate_retrieval_v2 "$split" || status=$?
+          done
           exit $status
 
       - name: Save retrieval rankings

@@ -28,6 +28,36 @@ To check a label, open the page's `source` link. It points to the original
 lines at a fixed commit. One annotator wrote the questions and labels, and
 nobody else has reviewed them. Report mistakes with the question's `id`.
 
+## Results
+
+One [CI run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865)
+scored both splits with multilingual MiniLM and the default settings. It was
+the first run on the test split. Every ranking is in
+[dev-results.json](dev-results.json) and [test-results.json](test-results.json).
+
+| Split | Mode | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| dev | `vector` | 0.4615 | 0.6683 | 0.7500 | 0.6175 | 0.6390 |
+| dev | `hybrid` | 0.4615 | 0.6683 | 0.7500 | 0.6175 | 0.6390 |
+| dev | `hybrid`, reranked | 0.6635 | 0.7404 | 0.7500 | 0.7460 | 0.7362 |
+| test | `vector` | 0.5240 | 0.7115 | 0.7740 | 0.6723 | 0.6773 |
+| test | `hybrid` | 0.5337 | 0.7115 | 0.7740 | 0.6771 | 0.6808 |
+| test | `hybrid`, reranked | 0.6875 | 0.7644 | 0.7740 | 0.7792 | 0.7594 |
+| test, English | `vector` | 0.5962 | 0.7404 | 0.7981 | 0.7276 | 0.7199 |
+| test, English | `hybrid` | 0.6154 | 0.7404 | 0.7981 | 0.7372 | 0.7270 |
+| test, English | `hybrid`, reranked | 0.7212 | 0.7981 | 0.7981 | 0.8173 | 0.7889 |
+| test, Persian | `vector` | 0.4519 | 0.6827 | 0.7500 | 0.6170 | 0.6347 |
+| test, Persian | `hybrid` | 0.4519 | 0.6827 | 0.7500 | 0.6170 | 0.6347 |
+| test, Persian | `hybrid`, reranked | 0.6538 | 0.7308 | 0.7500 | 0.7410 | 0.7299 |
+
+Keyword search requires every word of the query. It returned nothing on dev and
+matched one test question, `legal-01`. On dev, hybrid is therefore the same as
+vector. Persian questions score lower than English ones on both splits.
+
+The labelled near miss came before every correct page for 12 of the 104
+answerable test questions with vector or hybrid search, and for 8 after
+reranking.
+
 ## Using the test split
 
 Tune on dev. When a change is finished, run the CI workflow with `held_out`
@@ -52,8 +82,10 @@ wrong. Correct it in its own commit and rerun every mode.
 
 Both splits come from the same two publishers and share themes such as licences
 and codes of conduct. The test articles are unseen, but they are not a new
-domain, and the questions are not user traffic. The evaluation starts with
-clean page text. It does not cover extraction, latency or generated answers.
+domain, and the questions are not user traffic. All of them are full questions
+or descriptions. Only the [first corpus](../corpus.json) has exact-code lookups.
+The evaluation starts with clean page text. It does not cover extraction,
+latency or generated answers.
 
 ## Sources and license
 
@@ -65,7 +97,7 @@ The page text is based on:
   © The Kubernetes Authors
 
 Both are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-which also covers the text under `documents` here. It was modified: only some
-sections are included, without markup, links, images, asides, emoji or one
-example that names individuals. The authors do not endorse this project. The
-questions and labels are covered by the [MIT license](../../LICENSE).
+which also covers the text under `documents` and the quotes in `evidence`. It
+was modified: only some sections are included, without markup, links, images,
+asides, emoji or one example that names individuals. The authors do not endorse
+this project. The rest of the dataset is under the [MIT license](../../LICENSE).

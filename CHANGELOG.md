@@ -16,6 +16,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   Markdown is indexed as source on page 1. See [file limits](docs/API.md#documents).
 - Compare vector, keyword and hybrid retrieval on English and Persian questions
   in CI. Check page recall and reciprocal rank against the [first run](evaluation/baseline.json).
+- Score 240 more questions about public documentation, 32 of them without an
+  answer, and report Recall@1, Recall@3 and nDCG@5. Half are held out and run
+  only on request. See the [results and limits](evaluation/v2/README.md).
 
 ### Changed
 

@@ -1,11 +1,15 @@
+import hashlib
 import json
 import math
 from collections import Counter
+from copy import deepcopy
 from urllib.parse import urlsplit
 
 import pytest
 
-from scripts.evaluate_retrieval_v2 import DATA, score, summarize
+from apps.chat.ranking import MODES
+from scripts.evaluate_retrieval import RERANKED, check_baseline
+from scripts.evaluate_retrieval_v2 import DATA, METRICS, score, summarize
 
 
 def load(name):
@@ -96,3 +100,30 @@ def test_unanswerable_questions_are_counted_but_not_scored():
     assert summary["fa"]["near_miss_first"] == {"vector": 0}
     assert summary["all"]["no_hits"] == {"vector": 0}
     assert summary["all"]["unanswerable"] == {"queries": 2, "no_hits": {"vector": 1}}
+
+
+@pytest.mark.parametrize("split", ["dev", "test"])
+def test_recorded_scores_belong_to_the_current_labels_and_rankings(split):
+    report = load(f"{split}-results")
+    corpus = (DATA / f"{split}.json").read_bytes()
+    assert report["corpus_sha256"] == hashlib.sha256(corpus).hexdigest()
+
+    labels = {question["id"]: list(question["evidence"]) for question in load(split)["questions"]}
+    assert {row["id"]: row["pages"] for row in report["queries"]} == labels
+    assert summarize(report["queries"], (*MODES, RERANKED)) == report["summary"]
+
+
+@pytest.mark.parametrize("metric", METRICS)
+def test_a_drop_in_one_language_fails_the_dev_check(metric):
+    recorded = load("dev-results")
+    report = deepcopy(recorded)
+    report["summary"]["fa"]["scores"]["vector"][metric] -= 0.0001
+    with pytest.raises(ValueError, match=f"fa/vector/{metric}"):
+        check_baseline(report, recorded, METRICS)
+
+
+def test_readme_quotes_the_recorded_held_out_scores():
+    readme = (DATA.parents[1] / "README.md").read_text(encoding="utf-8")
+    for mode, scores in load("test-results")["summary"]["all"]["scores"].items():
+        row = " | ".join(f"{scores[metric]:.4f}" for metric in METRICS)
+        assert f"| {row} |" in readme, mode
