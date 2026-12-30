@@ -39,7 +39,6 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
   .card h3{font-size:1.05rem;margin-bottom:8px}
   .card p{color:var(--muted);font-size:.95rem}
-  .card .tag{display:inline-block;font-size:.72rem;color:var(--green);border:1px solid var(--green-dim);border-radius:99px;padding:2px 10px;margin-bottom:12px}
   .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
   figure{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
   figure img{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
@@ -127,7 +126,9 @@
     <div class="wrap">
       <p class="eyebrow">Interactive example <span>·</span> No setup</p>
       <h2 id="walkthrough-title">Which passage answers the question?</h2>
-      <p class="lead">Try three questions against one <a href="https://github.com/Abolfazlrwm/docubot/blob/main/examples/lending-policy.txt">sample policy</a>. Change the search method, then check the actual text.</p>
+      <p class="lead">Compare three questions against the <a href="https://github.com/Abolfazlrwm/docubot/blob/main/examples/lending-policy.txt">sample policy</a>.
+        These rankings illustrate fusion. For measured results, see the
+        <a href="https://github.com/Abolfazlrwm/docubot#retrieval-evaluation">English and Persian evaluation</a>.</p>
       <div class="lab">
         <div class="inputs">
           <label for="scenario">Choose a question</label>
@@ -159,27 +160,31 @@
 
   <section id="features">
     <div class="wrap">
-      <h2>What's inside</h2>
-      <p class="lead">The pieces a real deployment needs — ingestion, retrieval, rate limits, health — each covered by the test suite.</p>
+      <h2>From upload to answer</h2>
       <div class="grid">
-        <div class="card"><span class="tag">answers</span><h3>Streaming answers with citations</h3><p>Answers stream over Server-Sent Events. Resolve numbered references to their document, chunk and page where available.</p></div>
-        <div class="card"><span class="tag">retrieval</span><h3>pgvector semantic search</h3><p>Documents are chunked and embedded into Postgres via pgvector — retrieval stays inside the database you already operate.</p></div>
-        <div class="card"><span class="tag">ingestion</span><h3>Celery ingestion pipeline</h3><p>Uploads are parsed, chunked and embedded asynchronously by Celery workers, so large libraries never block a request.</p></div>
-        <div class="card"><span class="tag">hardening</span><h3>JWT auth, rate limiting, health checks</h3><p>JWT and personal API keys for protected routes, per-client rate limits, and health endpoints for load balancers.</p></div>
-        <div class="card"><span class="tag">quality</span><h3>Tested end to end</h3><p>A pytest suite that covers the API, retrieval quality, rate limiting and failure paths — wired into CI on every push.</p></div>
-        <div class="card"><span class="tag">ops</span><h3>Docker from day one</h3><p>Web, worker, Postgres and Redis ship as a compose stack, with a production compose file for real deployments.</p></div>
+        <div class="card">
+          <h3>Upload</h3>
+          <p>Celery extracts text and embeds passages. Wait for the document to reach <code>ready</code> before searching it.</p>
+        </div>
+        <div class="card">
+          <h3>Search</h3>
+          <p>Hybrid search combines pgvector neighbours with PostgreSQL text matches. Ask for vector or keyword results separately to compare them.</p>
+        </div>
+        <div class="card">
+          <h3>Check the passage</h3>
+          <p>A streamed answer points to numbered sources. Read the passage to check that it supports the answer.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="screens">
     <div class="wrap">
-      <h2>The product, in screenshots</h2>
-      <p class="lead">The demo UI ships inside the repo (templates/demo.html) — these are real screens from it.</p>
+      <h2>Demo screens</h2>
       <div class="shots">
-        <figure><img src="assets/demo-chat.png" alt="docubot chat screen — streamed answer with citations" loading="lazy"><figcaption><b>Chat.</b> A question streams in with per-claim citations.</figcaption></figure>
-        <figure><img src="assets/demo-library.png" alt="docubot document library screen" loading="lazy"><figcaption><b>Library.</b> Ingested documents with processing status.</figcaption></figure>
-        <figure><img src="assets/demo-auth.png" alt="docubot authentication screen" loading="lazy"><figcaption><b>Auth.</b> JWT login/register before anything else answers.</figcaption></figure>
+        <figure><img src="assets/demo-chat.png" alt="docubot chat screen — streamed answer with citations" loading="lazy"><figcaption><b>Chat.</b> A streamed reply with numbered sources.</figcaption></figure>
+        <figure><img src="assets/demo-library.png" alt="docubot document library screen" loading="lazy"><figcaption><b>Library.</b> Uploaded documents and their status.</figcaption></figure>
+        <figure><img src="assets/demo-auth.png" alt="docubot authentication screen" loading="lazy"><figcaption><b>Account.</b> Sign in or register.</figcaption></figure>
       </div>
     </div>
   </section>
@@ -187,9 +192,9 @@
   <section id="run">
     <div class="wrap">
       <h2>Run it locally</h2>
-      <p class="lead">The compose stack brings up web, Celery worker, Postgres and Redis together.</p>
-<pre><code><span class="c"># clone and start the whole stack (web, worker, Postgres, Redis)</span>
-git clone https://github.com/Abolfazlrwm/docubot && cd docubot
+      <p class="lead">For a demo without a model download, set <code>EMBEDDING_PROVIDER=fake</code> in <code>.env</code> before starting Compose. The default chat provider echoes a passage.</p>
+<pre><code>git clone --filter=blob:none https://github.com/Abolfazlrwm/docubot.git
+cd docubot
 cp .env.example .env
 docker compose up -d --build
 docker compose exec web python manage.py migrate
