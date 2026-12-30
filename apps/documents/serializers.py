@@ -6,8 +6,7 @@ from apps.documents.models import Document
 
 
 class DocumentSerializer(serializers.ModelSerializer):
-    # write_only: the storage path of the file must never appear in responses.
-    file = serializers.FileField(write_only=True)
+    file = serializers.FileField(write_only=True, help_text="PDF, DOCX, UTF-8 text or Markdown.")
     title = serializers.CharField(max_length=255, required=False)
     # Populated by an annotation on the view queryset; avoids N+1 queries.
     chunk_count = serializers.IntegerField(read_only=True)

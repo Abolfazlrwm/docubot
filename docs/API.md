@@ -114,7 +114,7 @@ see which integration is eating the traffic.
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/v1/documents/` | List my documents (`?status=`, `?search=`, `?ordering=`) |
-| POST | `/api/v1/documents/` | Upload PDF/TXT (`multipart/form-data`), returns **201** |
+| POST | `/api/v1/documents/` | Upload a document (`multipart/form-data`), returns **201** |
 | GET | `/api/v1/documents/{id}/` | Inspect one document |
 | DELETE | `/api/v1/documents/{id}/` | Delete document, chunks and stored file |
 | POST | `/api/v1/documents/{id}/reprocess/` | Re-queue a **failed** document (409 otherwise) |
@@ -125,6 +125,19 @@ curl -X POST http://localhost:8000/api/v1/documents/ \
   -F "title=Product Handbook" \
   -F "file=@handbook.pdf"
 ```
+
+Send `file` and an optional `title`. The default upload limit is 10 MiB per file.
+
+| File | Text indexed | Citation page |
+| --- | --- | --- |
+| PDF | Embedded text, no OCR | Original page, counting blanks |
+| DOCX | Body paragraphs and table cells | Logical page, counting explicit page breaks |
+| Markdown (`.md`, `.markdown`) | UTF-8 source, including markup; links are not fetched | 1 |
+| TXT | UTF-8 text | 1 |
+
+DOCX page numbers do not follow Word's automatic print layout. Headers,
+footers and images are not indexed. Save encrypted or macro-enabled files as
+ordinary DOCX first. The expanded main XML part must also fit `MAX_UPLOAD_SIZE`.
 
 A `201 Created` means the file and database row were saved. Processing runs
 separately. If publishing to the queue fails, keep the returned ID and poll it

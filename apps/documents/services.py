@@ -164,7 +164,7 @@ def build_chunks(document: Document, pages: list[tuple[int, str]]) -> list[Chunk
         (page_number, chunk) for page_number, page_text in pages for chunk in chunk_text(page_text)
     ]
     if not located:
-        raise PermanentProcessingError("No extractable text found, scanned PDFs are not supported.")
+        raise PermanentProcessingError("The document contains no readable text.")
     vectors = embed_texts(get_embedding_provider(), [content for _, content in located])
     return [
         Chunk(document=document, chunk_index=index, page=page, content=text, embedding=vector)

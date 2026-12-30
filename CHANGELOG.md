@@ -8,6 +8,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Upload DOCX and UTF-8 Markdown through the documents API or the demo.
+  DOCX citations count manual page breaks, not the printed page layout.
+  Markdown is indexed as source on page 1. See [file limits](docs/API.md#documents).
 - Compare vector, keyword and hybrid retrieval on English and Persian questions
   in CI. Check page recall and reciprocal rank against the [first run](evaluation/baseline.json).
 
