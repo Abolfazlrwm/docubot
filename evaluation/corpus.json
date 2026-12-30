@@ -1,0 +1,86 @@
+{
+  "documents": {
+    "pier": [
+      "North Pier Library — Lending rule LUMA4827\nVisitors may borrow a bicycle for three hours. Return it to the east desk. Staff issue a lock with each bike and record the frame number on the loan slip.",
+      "North Pier Library — Electric bicycles\nOnly annual members can reserve an electric bicycle. Pick it up at the north garage and plug it in there before the garage closes at six. The east desk cannot accept battery returns.",
+      "A flat tyre during a North Pier loan\nWalk the bicycle to the nearest tram stop and call the library workshop. Tell the mechanic the stop name and the frame number. A replacement is not guaranteed. Do not leave the bike unattended.",
+      "North Pier reading room\nThe reading room opens at nine on weekdays. Drinks are allowed only in the lobby. The east desk lends headphones for use in the reading room until closing. Headphones cannot leave the building."
+    ],
+    "fieldwork": [
+      "Lime Field Station — Rail travel\nBook standard class through the station travel desk. If a cancelled train strands you overnight, send the cancellation notice to the duty officer before booking a replacement. The notice is sufficient approval for another train.",
+      "Lime Field Station — Taxi expenses\nA cab is reimbursable after the last shuttle has left. Submit the itemised receipt and the shuttle timetable with your claim. The driver’s card slip alone is not a receipt.",
+      "Lime Field Station — Lodging, form TR14\nFor a hotel above the nightly limit, ask the field director to sign TR14 before you reserve. Reception can provide a list of hostels within budget. Attach the signed form to the final bill.",
+      "Lime Field Station — Cancelling a visit\nCancel accommodation directly with the hotel before noon on the previous day. Send the cancellation reference to the travel desk. The desk handles unused train tickets separately; do not return them at the station."
+    ],
+    "projection": [
+      "Orchid projector — Code PX17\nA solid amber lamp and PX17 indicate restricted airflow. Shut the unit down and allow the fan to stop before sliding the dust filter out. Wash the filter with cold water and let it dry overnight.",
+      "Orchid projector — No signal\nIf the menu appears but the laptop screen is blank on the wall, select Input B on the remote. Connect the laptop directly before trying a different cable. Wireless screen sharing is unavailable on this model.",
+      "Orchid projector — Room handover\nAt the start of a session, compare the equipment list with the contents of the cabinet. A spare cable lives in the shallow drawer and a longer cable is coiled underneath the lectern. Leave the ceiling mount in its original position. Ask the room coordinator for a portable stand if you need a different angle.\n\nDuring a presentation, keep the side vents clear. Close the blinds on the courtyard side first. If the image looks tilted, check the position of the screen before changing the alignment in the menu. Record any change in the book by the door so the next speaker can undo it.\n\nWhen the session ends, disconnect personal equipment, remove any storage cards and switch off the wall speakers. The fan continues to run for a short time. Do not cut power at the wall while it is turning. Leave the extension leads on their hooks rather than inside the cable drawer.\n\nIf the next presenter has not arrived, put the remote in the locked cabinet. Leave the cabinet key with the night porter, not in the meeting room. The porter signs the handover book and records the room number.",
+      "Orchid projector — Mail-in service\nFor a warranty exchange, photograph the rear serial label and request a return carton. Pack only the projector body. Keep the remote and cables while the workshop inspects the unit."
+    ],
+    "harbour": [
+      "Harbour Books — Delivery changes\nYou can correct the street or apartment number from Order history until the label is printed. After printing, only the courier can redirect the parcel. Changes to the recipient name require cancellation.",
+      "Harbour Books — Unwanted purchases\nReturn an unopened order within fourteen days of delivery. Enclose the packing note and pay the return postage. Digital editions and books with a personal dedication cannot be returned for a change of mind.",
+      "Harbour Books — Transit damage\nFor a torn cover or wet pages, send a photograph of the packaging and one of the book within two days of arrival. Keep the parcel until the carrier replies. The shop pays for collection in this case.",
+      "Harbour Books — Refunds\nAfter the warehouse checks a return, the original card is credited within five working days. A gift bought with a voucher is refunded as store credit to the buyer, not the recipient."
+    ],
+    "sarv": [
+      "کتابخانه سرو، تمدید امانت\nهر کتاب را یک بار از بخش «امانت‌های من» تمدید کنید. اگر عضو دیگری کتاب را رزرو کرده باشد، دکمه تمدید نمایش داده نمی‌شود. کتاب‌های مرجع فقط در سالن قابل استفاده‌اند.",
+      "کتابخانه سرو، اتاق مطالعه گروهی\nرزرو اتاق مطالعه برای گروه‌های سه تا شش نفره است. اگر تا پانزده دقیقه پس از زمان شروع به میز پذیرش مراجعه نکنید، اتاق به گروه بعدی می‌رسد. برای گرفتن کلید، کارت یک عضو کافی است.",
+      "کتابخانه سرو، تأخیر در بازگشت\nبه ازای هر روز تأخیر در تحویل کتاب، امکان امانت گرفتن برای دو روز بسته می‌شود. کتابخانه جریمه نقدی نمی‌گیرد. روزهای تعطیل رسمی در محاسبه تأخیر به حساب نمی‌آیند.",
+      "کتابخانه سرو، اشیای پیدا شده\nوسایل جامانده در اتاق مطالعه را تا پایان ماه در کمد پذیرش نگه می‌داریم. برای تحویل گرفتن وسیله، رنگ و یک نشانه مشخص آن را به مسئول شیفت بگویید. کارت عضویت گمشده همان روز باطل می‌شود."
+    ],
+    "safar": [
+      "راهنمای مأموریت شرکت باران، قطار\nواحد پشتیبانی بلیت قطار را پس از تأیید سرپرست تهیه می‌کند. اگر حرکت قطار لغو شد، تصویر پیام راه‌آهن را در پرونده سفر بگذارید تا هزینه بلیت جایگزین پرداخت شود.",
+      "شرکت باران، هزینه تاکسی فرودگاه\nبرای رفتن به فرودگاه در ساعتی که مترو کار نمی‌کند، هزینه تاکسی با ارائه رسید دارای مبدأ، مقصد و زمان حرکت پرداخت می‌شود. برای مسیر برگشت از سرویس شرکت استفاده کنید.",
+      "شرکت باران، خودروی شخصی\nپیش از سفر با ماشین خودتان فرم «مسیر» را به امضای سرپرست برسانید. مبلغ بازپرداخت بر اساس مسافت بین دو شهر است، نه مبلغ فاکتور بنزین. هزینه عوارض آزادراه جداگانه پرداخت می‌شود.",
+      "شرکت باران، لغو اقامت\nدر صورت لغو مأموریت، حداکثر تا ساعت چهار عصر روز قبل با مسئول رزرو شرکت تماس بگیرید. خودتان با هتل تسویه نکنید. شماره پیگیری لغو باید در پرونده سفر ثبت شود."
+    ],
+    "atelier": [
+      "کارگاه سپید، چاپگر رنگی\nاگر دستگاه کد PR42 را نشان داد، سینی دوم را بیرون بکشید و کاغذهای تاخورده را بردارید. بعد از جا زدن سینی دکمه ادامه را فشار دهید. این کد به مقدار جوهر مربوط نیست.",
+      "کارگاه سپید، سهمیه چاپ\nاعتبار چاپ در اولین روز هر ماه شارژ می‌شود و مانده ماه قبل منتقل نمی‌شود. هر روی رنگی به اندازه چهار روی سیاه و سفید از اعتبار کم می‌کند. چاپ دو رو در مصرف کاغذ صرفه‌جویی می‌کند، نه در اعتبار.",
+      "کارگاه سپید، اینترنت مهمان\nمیزبان باید نام و شماره تلفن مهمان را در دفتر ورودی ثبت کند. کد اتصال به شبکه با پیامک برای مهمان ارسال می‌شود و تا پایان همان روز اعتبار دارد. برای جلسه روز بعد کد تازه بگیرید.",
+      "کارگاه سپید، ورود شبانه\nورود بعد از بسته شدن در اصلی فقط با کارت شیفت شب از در حیاط ممکن است. مهمانان حتی با همراهی میزبان اجازه ماندن ندارند. کارت موقت باید صبح روز بعد به نگهبانی پس داده شود."
+    ],
+    "narenj": [
+      "فروشگاه نارنج، انصراف از خرید\nکالای استفاده‌نشده را تا هفت روز پس از دریافت در بسته‌بندی اصلی پس می‌گیریم. هزینه ارسال مرجوعی با خریدار است. برای محصولی که به سفارش مشتری ساخته شده امکان انصراف وجود ندارد.",
+      "فروشگاه نارنج، بازگشت وجه\nپس از تأیید انبار، مبلغ خرید حداکثر طی سه روز کاری به همان کارت بانکی برمی‌گردد. سهم بن خرید فقط به کیف پول حساب سفارش‌دهنده اضافه می‌شود و قابل برداشت نقدی نیست.",
+      "فروشگاه نارنج، اصلاح نشانی\nتا پیش از تحویل بسته به پیک، از صفحه سفارش آدرس را ویرایش کنید. بعد از خروج پیک، تغییر مقصد فقط در همان محدوده و از طریق تماس با پشتیبانی ممکن است.",
+      "فروشگاه نارنج، آسیب در حمل\nاگر کالا شکسته به دستتان رسید، همان روز تصویر جعبه و بخش آسیب‌دیده را برای پشتیبانی بفرستید. در این حالت پیک فروشگاه بسته را رایگان از محل تحویل می‌گیرد. نیازی به مراجعه حضوری نیست."
+    ]
+  },
+  "questions": [
+    {"lang": "en", "query": "LUMA4827", "pages": ["pier:1"]},
+    {"lang": "en", "query": "What happens if my borrowed bike gets a puncture?", "pages": ["pier:3"]},
+    {"lang": "en", "query": "Where do visitors and electric bike users drop off their rides at North Pier?", "pages": ["pier:1", "pier:2"]},
+    {"lang": "en", "query": "Can I take a library headset home from North Pier?", "pages": ["pier:4"]},
+    {"lang": "en", "query": "TR14 hotel", "pages": ["fieldwork:3"]},
+    {"lang": "en", "query": "I missed the last shuttle at Lime. What proof do I need to expense a cab?", "pages": ["fieldwork:2"]},
+    {"lang": "en", "query": "My Lime visit is off. Who cancels the room and who deals with my rail ticket?", "pages": ["fieldwork:4"]},
+    {"lang": "en", "query": "PX17", "pages": ["projection:1"]},
+    {"lang": "en", "query": "The projector menu works but nobody can see my slides. Which input should I use?", "pages": ["projection:2"]},
+    {"lang": "en", "query": "Who gets the cabinet key if no speaker is there to take over?", "pages": ["projection:3"]},
+    {"lang": "en", "query": "Harbour Books return postage unwanted purchases", "pages": ["harbour:2"]},
+    {"lang": "en", "query": "Can I reroute a Harbour delivery once the shipping label is ready?", "pages": ["harbour:1"]},
+    {"lang": "en", "query": "How long do I have to send back an unwanted Harbour order and when will the card be credited?", "pages": ["harbour:2", "harbour:4"]},
+    {"lang": "en", "query": "What photos does Harbour need if my book arrived soaked?", "pages": ["harbour:3"]},
+    {"lang": "en", "query": "Does unused print credit roll over to the next month at the workshop?", "pages": ["atelier:2"]},
+    {"lang": "en", "query": "What happens if our study group turns up late at Sarv Library?", "pages": ["sarv:2"]},
+    {"lang": "fa", "query": "تمدید امانت", "pages": ["sarv:1"]},
+    {"lang": "fa", "query": "اگر کتاب را دیر پس بدهم باید پول بدهم یا مدتی نمی‌توانم کتاب بگیرم؟", "pages": ["sarv:3"]},
+    {"lang": "fa", "query": "برای گرفتن عینکی که در اتاق مطالعه سرو جا گذاشتم چه مشخصاتی بدهم؟", "pages": ["sarv:4"]},
+    {"lang": "fa", "query": "رسید تاکسی فرودگاه", "pages": ["safar:2"]},
+    {"lang": "fa", "query": "شرکت باران پول بنزین سفر با ماشین خودم را چطور حساب می‌کند؟", "pages": ["safar:3"]},
+    {"lang": "fa", "query": "اگر قطارم کنسل شد برای گرفتن پول بلیت جدید چه چیزی در پرونده سفر شرکت باران بگذارم؟", "pages": ["safar:1"]},
+    {"lang": "fa", "query": "برای لغو هتل مأموریت باران تا کی فرصت دارم و با چه کسی تماس بگیرم؟", "pages": ["safar:4"]},
+    {"lang": "fa", "query": "خطای PR42 چاپگر را چطور برطرف کنم؟", "pages": ["atelier:1"]},
+    {"lang": "fa", "query": "اینترنت مهمان", "pages": ["atelier:3"]},
+    {"lang": "fa", "query": "در کارگاه سپید مهمان تا کی می‌تواند از اینترنت استفاده کند و آیا شب هم اجازه ماندن دارد؟", "pages": ["atelier:3", "atelier:4"]},
+    {"lang": "fa", "query": "بازگشت وجه نارنج", "pages": ["narenj:2"]},
+    {"lang": "fa", "query": "پیک راه افتاده، هنوز می‌توانم مقصد سفارش نارنج را عوض کنم؟", "pages": ["narenj:3"]},
+    {"lang": "fa", "query": "در نارنج کرایه پس فرستادن خرید را در حالت پشیمانی و در صورت شکستگی چه کسی می‌دهد؟", "pages": ["narenj:1", "narenj:4"]},
+    {"lang": "fa", "query": "نارنج مبلغی را که با بن پرداخت کرده بودم به کارت بانکی واریز می‌کند؟", "pages": ["narenj:2"]},
+    {"lang": "fa", "query": "دوچرخه‌ای که به‌عنوان بازدیدکننده از کتابخانه نورث پیر گرفتم چند ساعت می‌تواند پیش من بماند؟", "pages": ["pier:1"]},
+    {"lang": "fa", "query": "برای تعویض پروژکتور اورکید باید کنترل را هم همراه دستگاه بفرستم؟", "pages": ["projection:4"]}
+  ]
+}
