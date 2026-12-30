@@ -1,14 +1,16 @@
 import json
 from copy import deepcopy
+from unittest.mock import Mock
 
 import pytest
 
-from apps.chat.ranking import MODES
+from apps.chat.ranking import MODES, RetrievedChunk
 from scripts.evaluate_retrieval import (
     BASELINE,
     CORPUS,
     check_baseline,
     main,
+    rerank,
     score_pages,
     summarize,
     validate_corpus,
@@ -104,3 +106,20 @@ def test_gate_rejects_incomparable_runs(key):
     baseline = json.loads(BASELINE.read_bytes())
     with pytest.raises(ValueError, match=key):
         check_baseline({**baseline, key: None}, baseline)
+
+
+def test_reranking_keeps_the_same_candidates_and_breaks_ties_by_fusion_order():
+    hits = [RetrievedChunk(i, i, "book", 0, f"Part {i}", 0.1) for i in range(3)]
+    encoder = Mock()
+    encoder.rerank.return_value = iter([-1.0, 1.0, 1.0])
+    assert rerank("Where?", hits, encoder) == [hits[1], hits[2], hits[0]]
+    encoder.rerank.assert_called_once_with("Where?", [hit.content for hit in hits], batch_size=4)
+
+
+@pytest.mark.parametrize("scores", [[1], [1, 2, 3], [1, float("nan")], [float("inf"), 1]])
+def test_missing_or_invalid_scores_cannot_enter_the_comparison(scores):
+    hits = [RetrievedChunk(i, i, "book", 0, f"Part {i}", 0.1) for i in range(2)]
+    encoder = Mock()
+    encoder.rerank.return_value = scores
+    with pytest.raises(ValueError):
+        rerank("Where?", hits, encoder)
