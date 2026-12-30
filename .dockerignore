@@ -16,6 +16,7 @@ htmlcov/
 README.md
 tests/
 docs/
+evaluation/
 site/
 .github/
 CHANGELOG.md

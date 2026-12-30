@@ -1,0 +1,1379 @@
+{
+  "documents": {
+    "launch": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/starting-a-project.md?plain=1#L101-L116",
+          "text": "Launching your own open source project\n\nThere is no perfect time to open source your work. You can open source an idea, a work in progress, or after years of being closed source.\n\nGenerally speaking, you should open source your project when you feel comfortable having others view, and give feedback on, your work.\n\nNo matter which stage you decide to open source your project, every project should include the following documentation:\n\nOpen source license\nREADME\nContributing guidelines\nCode of conduct\n\nAs a maintainer, these components will help you communicate expectations, manage contributions, and protect everyone's legal rights (including your own). They significantly increase your chances of having a positive experience.\n\nIf your project is on GitHub, putting these files in your root directory with the recommended filenames will help GitHub recognize and automatically surface them to your readers."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/starting-a-project.md?plain=1#L118-L126",
+          "text": "Choosing a license\n\nAn open source license guarantees that others can use, copy, modify, and contribute back to your project without repercussions. It also protects you from sticky legal situations. You must include a license when you launch an open source project.\n\nLegal work is no fun. The good news is that you can copy and paste an existing license into your repository. It will only take a minute to protect your hard work.\n\nMIT, Apache 2.0, and GPLv3 are the most popular open source licenses, but there are other options to choose from.\n\nWhen you create a new project on GitHub, you are given the option to select a license. Including an open source license will make your GitHub project open source."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/starting-a-project.md?plain=1#L132-L143",
+          "text": "Writing a README\n\nREADMEs do more than explain how to use your project. They also explain why your project matters, and what your users can do with it.\n\nIn your README, try to answer the following questions:\n\nWhat does this project do?\nWhy is this project useful?\nHow do I get started?\nWhere can I get more help, if I need it?\n\nYou can use your README to answer other questions, like how you handle contributions, what the goals of the project are, and information about licenses and attribution. If you don't want to accept contributions, or your project is not yet ready for production, write this information down."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/starting-a-project.md?plain=1#L159-L173",
+          "text": "Writing your contributing guidelines\n\nA CONTRIBUTING file tells your audience how to participate in your project. For example, you might include information on:\n\nHow to file a bug report (try using issue and pull request templates)\nHow to suggest a new feature\nHow to set up your environment and run tests\n\nIn addition to technical details, a CONTRIBUTING file is an opportunity to communicate your expectations for contributions, such as:\n\nThe types of contributions you're looking for\nYour roadmap or vision for the project\nHow contributors should (or should not) get in touch with you\n\nUsing a warm, friendly tone and offering specific suggestions for contributions (such as writing documentation, or making a website) can go a long way in making newcomers feel welcomed and excited to participate."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/starting-a-project.md?plain=1#L199-L207",
+          "text": "Finally, a code of conduct helps set ground rules for behavior for your project's participants. This is especially valuable if you're launching an open source project for a community or company. A code of conduct empowers you to facilitate healthy, constructive community behavior, which will reduce your stress as a maintainer.\n\nFor more information, check out our Code of Conduct guide.\n\nIn addition to communicating how you expect participants to behave, a code of conduct also tends to describe who these expectations apply to, when they apply, and what to do if a violation occurs.\n\nMuch like open source licenses, there are also emerging standards for codes of conduct, so you don't have to write your own. The Contributor Covenant is a drop-in code of conduct that is used by over 40,000 open source projects, including Kubernetes, Rails, and Swift. No matter which text you use, you should be prepared to enforce your code of conduct when necessary.\n\nPaste the text directly into a CODE_OF_CONDUCT file in your repository. Keep the file in your project's root directory so it's easy to find, and link to it from your README."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/starting-a-project.md?plain=1#L213-L222",
+          "text": "Choosing the right name\n\nPick a name that is easy to remember and, ideally, gives some idea of what the project does. For example:\n\nSentry monitors apps for crash reporting\nThin is a fast and simple Ruby web server\n\nIf you're building upon an existing project, using their name as a prefix can help clarify what your project does (for example, node-fetch brings window.fetch to Node.js).\n\nConsider clarity above all. Puns are fun, but remember that some jokes might not translate to other cultures or people with different experiences from you. Some of your potential users might be company employees: you don't want to make them uncomfortable when they have to explain your project at work!"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/starting-a-project.md?plain=1#L224-L234",
+          "text": "Avoiding name conflicts\n\nCheck for open source projects with a similar name, especially if you share the same language or ecosystem. If your name overlaps with a popular existing project, you might confuse your audience.\n\nIf you want a website, Twitter handle, or other properties to represent your project, make sure you can get the names you want. Ideally, reserve those names now for peace of mind, even if you don't intend to use them just yet.\n\nMake sure that your project's name doesn't infringe upon any trademarks. A company might ask you to take down your project later on, or even take legal action against you. It's just not worth the risk.\n\nYou can check the WIPO Global Brand Database for trademark conflicts. If you're at a company, this is one of the things your legal team can help you with.\n\nFinally, do a quick Google search for your project name. Will people be able to easily find your project? Does something else appear in the search results that you wouldn't want them to see?"
+        }
+      ]
+    },
+    "audience": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L17-L23",
+          "text": "Figure out your message\n\nBefore you start the actual work of promoting your project, you should be able to explain what it does, and why it matters.\n\nWhat makes your project different or interesting? Why did you create it? Answering these questions for yourself will help you communicate your project's significance.\n\nRemember that people get involved as users, and eventually become contributors, because your project solves a problem for them. As you think about your project's message and value, try to view them through the lens of what users and contributors might want."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L40-L44",
+          "text": "Help people find and remember your project by pointing them to a single namespace.\n\nHave a clear handle to promote your work. A Twitter handle, GitHub URL, or IRC channel is an easy way to point people to your project. These outlets also give your project's growing community a place to convene.\n\nIf you don't wish to set up outlets for your project yet, promote your own Twitter or GitHub handle in everything you do. Promoting your Twitter or GitHub handle will let people know how to contact you or follow your work. If you speak at a meetup or event, make sure that your contact information is included in your bio or slides."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L54-L62",
+          "text": "Consider creating a website for your project. A website makes your project friendlier and easier to navigate, especially when it's paired with clear documentation and tutorials. Having a website also suggests that your project is active which will make your audience feel more comfortable using it. Provide examples to give people ideas for how to use your project.\n\n@adrianholovaty, co-creator of Django, said that a website was \"by far the best thing we did with Django in the early days\".\n\nIf your project is hosted on GitHub, you can use GitHub Pages to easily make a website. Yeoman, Vagrant, and Middleman are a few examples of excellent, comprehensive websites.\n\nNow that you have a message for your project, and an easy way for people to find your project, let's get out there and talk to your audience!"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L64-L68",
+          "text": "Go where your project's audience is (online)\n\nOnline outreach is a great way to share and spread the word quickly. Using online channels, you have the potential to reach a very wide audience.\n\nTake advantage of existing online communities and platforms to reach your audience. If your open source project is a software project, you can probably find your audience on Stack Overflow, Reddit, Hacker News, or Quora. Find the channels where you think people will most benefit from or be excited about your work."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L78-L86",
+          "text": "See if you can find ways to share your project in relevant ways:\n\nGet to know relevant open source projects and communities. Sometimes, you don't have to directly promote your project. If your project is perfect for data scientists who use Python, get to know the Python data science community. As people get to know you, natural opportunities will arise to talk about and share your work.\nFind people experiencing the problem that your project solves. Search through related forums for people who fall into your project's target audience. Answer their question and find a tactful way, when appropriate, to suggest your project as a solution.\nAsk for feedback. Introduce yourself and your work to an audience that would find it relevant and interesting. Be specific about who you think would benefit from your project. Try to finish the sentence: \"I think my project would really help X, who are trying to do Y\". Listen and respond to others' feedback, rather than simply promoting your work.\n\nGenerally speaking, focus on helping others before asking for things in return. Because anyone can easily promote a project online, there will be a lot of noise. To stand out from the crowd, give people context for who you are and not just what you want.\n\nIf nobody pays attention or responds to your initial outreach, don't get discouraged! Most project launches are an iterative process that can take months or years. If you don't get a response the first time, try a different tactic, or look for ways to add value to others' work first. Promoting and launching your project takes time and dedication."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L88-L106",
+          "text": "Go where your project's audience is (offline)\n\nOffline events are a popular way to promote new projects to audiences. They're a great way to reach an engaged audience and build deeper human connections, especially if you are interested in reaching developers.\n\nIf you're new to public speaking, start by finding a local meetup that's related to the language or ecosystem of your project.\n\nIf you've never spoken at an event before, it's perfectly normal to feel nervous! Remember that your audience is there because they genuinely want to hear about your work.\n\nAs you write your talk, focus on what your audience will find interesting and get value out of. Keep your language friendly and approachable. Smile, breathe, and have fun."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L116-L118",
+          "text": "When you feel ready, consider speaking at a conference to promote your project. Conferences can help you reach more people, sometimes from all over the world.\n\nLook for conferences that are specific to your language or ecosystem. Before you submit your talk, research the conference to tailor your talk for attendees and increase your chances of being accepted to speak at the conference. You can often get a sense of your audience by looking at a conference's speakers."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/finding-users.md?plain=1#L128-L144",
+          "text": "Build a reputation\n\nIn addition to the strategies outlined above, the best way to invite people to share and contribute to your project is to share and contribute to their projects.\n\nHelping newcomers, sharing resources, and making thoughtful contributions to others' projects will help you build a positive reputation. Being an active member in the open source community will help people have context for your work and be more likely to pay attention to and share your project. Developing relationships with other open source projects can even lead to official partnerships.\n\nIt's never too early, or too late, to start building your reputation. Even if you've launched your own project already, continue to look for ways to help others.\n\nThere is no overnight solution to building an audience. Gaining the trust and respect of others takes time, and building your reputation never ends."
+        }
+      ]
+    },
+    "income": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L25-L41",
+          "text": "There are many reasons why a person would not want to be paid for their open source work.\n\nThey may already have a full-time job that they love, which enables them to contribute to open source in their spare time.\nThey enjoy thinking of open source as a hobby or creative escape and don't want to feel financially obligated to work on their projects.\nThey get other benefits from contributing to open source, such as building their reputation or portfolio, learning a new skill, or feeling closer to a community.\n\nFor others, especially when contributions are ongoing or require significant time, getting paid to contribute to open source is the only way they can participate, either because the project requires it, or for personal reasons.\n\nMaintaining popular projects can be a significant responsibility, taking up 10 or 20 hours per week instead of a few hours per month."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L63-L71",
+          "text": "Funding your own time\n\nToday, many people get paid to work part- or full-time on open source. The most common way to get paid for your time is to talk to your employer.\n\nIt's easier to make a case for open source work if your employer actually uses the project, but get creative with your pitch. Maybe your employer doesn't use the project, but they use Python, and maintaining a popular Python project helps attract new Python developers. Maybe it makes your employer look more developer-friendly in general.\n\nIf you don't have an existing open source project you'd like to work on, but would rather that your current work output is open sourced, make a case for your employer to open source some of their internal software.\n\nMany companies are developing open source programs to build their brand and recruit quality talent."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L87-L97",
+          "text": "If you can't convince your current employer to prioritize open source work, consider finding a new employer that encourages employee contributions to open source. Look for companies that make their dedication to open source work explicit. For example:\n\nSome companies, like Netflix, have websites that highlight their involvement in open source\n\nProjects that originated at a large company, such as Go or React, will also likely employ people to work on open source.\n\nDepending on your personal circumstances, you can try raising money independently to fund your open source work. For example:\n\n@Homebrew (and many other maintainers and organizations) fund their work through GitHub Sponsors\n@gaearon funded his work on Redux through a Patreon crowdfunding campaign\n@andrewgodwin funded work on Django schema migrations through a Kickstarter campaign"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L99-L102",
+          "text": "Finally, sometimes open source projects put bounties on issues that you might consider helping with.\n\n@ConnorChristie was able to get paid for helping @MARKETProtocol work on their JavaScript library through a bounty on gitcoin.\n@mamiM did Japanese translations for @MetaMask after the issue was funded on Bounties Network."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L104-L118",
+          "text": "Finding funding for your project\n\nBeyond arrangements for individual contributors, sometimes projects raise money from companies, individuals, or others to fund ongoing work.\n\nOrganizational funding might go towards paying current contributors, covering the costs of running the project (such as hosting fees), or investing in new features or ideas.\n\nAs open source's popularity increases, finding funding for projects is still experimental, but there are a few common options available.\n\nRaise money for your work through crowdfunding campaigns or sponsorships\n\nFinding sponsorships works well if you have a strong audience or reputation already, or your project is very popular.\nA few examples of sponsored projects include:\n\nwebpack raises money from companies and individuals through OpenCollective\nRuby Together, a nonprofit organization that pays for work on bundler, RubyGems, and other Ruby infrastructure projects"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L120-L128",
+          "text": "Create a revenue stream\n\nDepending on your project, you may be able to charge for commercial support, hosted options, or additional features. A few examples include:\n\nSidekiq offers paid versions for additional support\nTravis CI offers paid versions of its product\nGhost is a nonprofit with a paid managed service\n\nSome popular projects, like npm and Docker, even raise venture capital to support their business growth."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L130-L139",
+          "text": "Apply for grant funding\n\nSome software foundations and companies offer grants for open source work. Sometimes, grants can be paid out to individuals without setting up a legal entity for the project.\n\nRead the Docs received a grant from Mozilla Open Source Support\nOpenMRS work was funded by Stripe's Open-Source Retreat\nLibraries.io received a grant from the Sloan Foundation\nThe Python Software Foundation offers grants for Python-related work\nFLOSS/fund is a dedicated fund to provide no-strings attached financial support to FOSS projects globally.\nThe GitHub Secure Open Source Fund is a program designed to financially and programmatically improve security and sustainability of open source projects."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/getting-paid.md?plain=1#L149-L167",
+          "text": "Impact\n\nWhy is this project useful? Why do your users, or potential users, like it so much? Where will it be in five years?\n\nTraction\n\nTry to collect evidence that your project matters, whether it's metrics, anecdotes, or testimonials. Are there any companies or noteworthy people using your project right now? If not, has a prominent person endorsed it?\n\nValue to funder\n\nFunders, whether your employer or a grantmaking foundation, are frequently approached with opportunities. Why should they support your project over any other opportunity? How do they personally benefit?\n\nUse of funds\n\nWhat, exactly, will you accomplish with the proposed funding? Focus on project milestones or outcomes rather than paying a salary.\n\nHow you'll receive the funds\n\nDoes the funder have any requirements around disbursal? For example, you may need to be a nonprofit or have a nonprofit fiscal sponsor. Or perhaps the funds must be given to an individual contractor rather than an organization. These requirements vary between funders, so be sure to do your research beforehand."
+        }
+      ]
+    },
+    "jobs": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L190-L207",
+          "text": "Writing a Job spec\n\nAs with all other Kubernetes config, a Job needs apiVersion, kind, and metadata fields.\n\nWhen the control plane creates new Pods for a Job, the .metadata.name of the\nJob is part of the basis for naming those Pods. The name of a Job must be a valid\nDNS subdomain\nvalue, but this can produce unexpected results for the Pod hostnames. For best compatibility,\nthe name should follow the more restrictive rules for a\nDNS label.\nEven when the name is a DNS subdomain, the name must be no longer than 63\ncharacters.\n\nA Job also needs a .spec section.\n\nJob Labels\n\nJob labels will have batch.kubernetes.io/ prefix for job-name and controller-uid."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L209-L226",
+          "text": "Pod Template\n\nThe .spec.template is the only required field of the .spec.\n\nThe .spec.template is a pod template.\nIt has exactly the same schema as a Pod,\nexcept it is nested and does not have an apiVersion or kind.\n\nIn addition to required fields for a Pod, a pod template in a Job must specify appropriate\nlabels (see pod selector) and an appropriate restart policy.\n\nOnly a RestartPolicy\nequal to Never or OnFailure is allowed.\n\nPod selector\n\nThe .spec.selector field is optional. In almost all cases you should not specify it.\nSee section specifying your own pod selector."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L228-L249",
+          "text": "Parallel execution for Jobs\n\nThere are three main types of task suitable to run as a Job:\n\n1. Non-parallel Jobs\nnormally, only one Pod is started, unless the Pod fails.\nthe Job is complete as soon as its Pod terminates successfully.\n1. Parallel Jobs with a fixed completion count:\nspecify a non-zero positive value for .spec.completions.\nthe Job represents the overall task, and is complete when there are .spec.completions successful Pods.\nwhen using .spec.completionMode=\"Indexed\", each Pod gets a different index in the range 0 to .spec.completions-1.\n1. Parallel Jobs with a work queue:\ndo not specify .spec.completions, default to .spec.parallelism.\nthe Pods must coordinate amongst themselves or an external service to determine\nwhat each should work on. For example, a Pod might fetch a batch of up to N items from the work queue.\neach Pod is independently capable of determining whether or not all its peers are done,\nand thus that the entire Job is done.\nwhen any Pod from the Job terminates with success, no new Pods are created.\nonce at least one Pod has terminated with success and all Pods are terminated,\nthen the Job is completed with success.\nonce any Pod has exited with success, no other Pod should still be doing any work\nfor this task or writing any output. They should all be in the process of exiting."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L251-L279",
+          "text": "For a non-parallel Job, you can leave both .spec.completions and .spec.parallelism unset.\nWhen both are unset, both are defaulted to 1.\n\nFor a fixed completion count Job, you should set .spec.completions to the number of completions needed.\nYou can set .spec.parallelism, or leave it unset and it will default to 1.\n\nFor a work queue Job, you must leave .spec.completions unset, and set .spec.parallelism to\na non-negative integer.\n\nFor more information about how to make use of the different types of job,\nsee the job patterns section.\n\nControlling parallelism\n\nThe requested parallelism (.spec.parallelism) can be set to any non-negative value.\nIf it is unspecified, it defaults to 1.\nIf it is specified as 0, then the Job is effectively paused until it is increased.\n\nActual parallelism (number of pods running at any instant) may be more or less than requested\nparallelism, for a variety of reasons:\n\nFor fixed completion count Jobs, the actual number of pods running in parallel will not exceed the number of\nremaining completions. Higher values of .spec.parallelism are effectively ignored.\nFor work queue Jobs, no new Pods are started after any Pod has succeeded -- remaining Pods are allowed to complete, however.\nIf the Job controller has not had time to react.\nIf the Job controller failed to create Pods for any reason (lack of ResourceQuota, lack of permission, etc.),\nthen there may be fewer pods than requested.\nThe Job controller may throttle new Pod creation due to excessive previous pod failures in the same Job.\nWhen a Pod is gracefully shut down, it takes time to stop."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L281-L314",
+          "text": "Completion mode\n\nJobs with fixed completion count - that is, jobs that have non null\n.spec.completions - can have a completion mode that is specified in .spec.completionMode:\n\nNonIndexed (default): the Job is considered complete when there have been\n.spec.completions successfully completed Pods. In other words, each Pod\ncompletion is homologous to each other. Note that Jobs that have null\n.spec.completions are implicitly NonIndexed.\nIndexed: the Pods of a Job get an associated completion index from 0 to\n.spec.completions-1. The index is available through four mechanisms:\nThe Pod annotation batch.kubernetes.io/job-completion-index.\nThe Pod label batch.kubernetes.io/job-completion-index (for v1.28 and later). Note\nthe feature gate PodIndexLabel must be enabled to use this label, and it is enabled\nby default.\nAs part of the Pod hostname, following the pattern $(job-name)-$(index).\nWhen you use an Indexed Job in combination with a\nService, Pods within the Job can use\nthe deterministic hostnames to address each other via DNS. For more information about\nhow to configure this, see Job with Pod-to-Pod Communication.\nFrom the containerized task, in the environment variable JOB_COMPLETION_INDEX.\n\nThe Job is considered complete when there is one successfully completed Pod\nfor each index. For more information about how to use this mode, see\nIndexed Job for Parallel Processing with Static Work Assignment.\n\nAlthough rare, more than one Pod could be started for the same index (due to various reasons such as node failures,\nkubelet restarts, or Pod evictions). In this case, only the first Pod that completes successfully will\ncount towards the completion count and update the status of the Job. The other Pods that are running\nor completed for the same index will be deleted by the Job controller once they are detected."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L595-L624",
+          "text": "Pod backoff failure policy\n\nThere are situations where you want to fail a Job after some amount of retries\ndue to a logical error in configuration etc.\nTo do so, set .spec.backoffLimit to specify the number of retries before\nconsidering a Job as failed.\n\nThe .spec.backoffLimit is set by default to 6, unless the\nbackoff limit per index (only Indexed Job) is specified.\nWhen .spec.backoffLimitPerIndex is specified, then .spec.backoffLimit defaults\nto 2147483647 (MaxInt32).\n\nFailed Pods associated with the Job are recreated by the Job controller with an\nexponential back-off delay (10s, 20s, 40s ...) capped at ten minutes.\n\nThe number of retries is calculated in two ways:\n\nThe number of Pods with .status.phase = \"Failed\".\nWhen using restartPolicy = \"OnFailure\", the number of retries in all the\ncontainers of Pods with .status.phase equal to Pending or Running.\n\nIf either of the calculations reaches the .spec.backoffLimit, the Job is\nconsidered failed.\n\nIf your Job has restartPolicy = \"OnFailure\", keep in mind that your Pod running the job\nwill be terminated once the job backoff limit has been reached. This can make debugging\nthe Job's executable more difficult. We suggest setting\nrestartPolicy = \"Never\" when debugging the Job or using a logging system to ensure output\nfrom failed Jobs is not lost inadvertently."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L891-L912",
+          "text": "Job termination and cleanup\n\nWhen a Job completes, no more Pods are created, but the Pods are usually not deleted either.\nKeeping them around allows you to still view the logs of completed pods to check for errors, warnings, or other diagnostic output.\nThe job object also remains after it is completed so that you can view its status. It is up to the user to delete\nold jobs after noting their status. Delete the job with kubectl (e.g. kubectl delete jobs/pi or kubectl delete -f ./job.yaml).\nWhen you delete the job using kubectl, all the pods it created are deleted too.\n\nBy default, a Job will run uninterrupted unless a Pod fails (restartPolicy=Never)\nor a Container exits in error (restartPolicy=OnFailure), at which point the Job defers to the\n.spec.backoffLimit described above. Once .spec.backoffLimit has been reached the Job will\nbe marked as failed and any running Pods will be terminated.\n\nAnother way to terminate a Job is by setting an active deadline.\nDo this by setting the .spec.activeDeadlineSeconds field of the Job to a number of seconds.\nThe activeDeadlineSeconds applies to the duration of the job, no matter how many Pods are created.\nOnce a Job reaches activeDeadlineSeconds, all of its running Pods are terminated and the Job status\nwill become type: Failed with reason: DeadlineExceeded.\n\nNote that a Job's .spec.activeDeadlineSeconds takes precedence over its .spec.backoffLimit.\nTherefore, a Job that is retrying one or more failed Pods will not deploy additional Pods once\nit reaches the time limit specified by activeDeadlineSeconds, even if the backoffLimit is not yet reached."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/job.md?plain=1#L1013-L1026",
+          "text": "TTL mechanism for finished Jobs\n\nAnother way to clean up finished Jobs (either Complete or Failed)\nautomatically is to use a TTL mechanism provided by a\nTTL controller for\nfinished resources, by specifying the .spec.ttlSecondsAfterFinished field of\nthe Job.\n\nWhen the TTL controller cleans up the Job, it will delete the Job cascadingly,\ni.e. delete its dependent objects, such as Pods, together with the Job. Note\nthat when the Job is deleted, its lifecycle guarantees, such as finalizers, will\nbe honored."
+        }
+      ]
+    },
+    "metrics": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L13-L26",
+          "text": "چرا چیزی را ارزیابی کنیم؟\n\nهنگامی که داده‌ها هوشمندانه استفاده شوند، به شما کمک می‌کنند تا به عنوان یک نگهدارندۀ متن باز تصمیمات بهتری بگیرید.\n\nبا اطلاعات بیشتر، می‌توانید:\n\nدرک بهتری از واکنش کاربران به ویژگی‌های جدید داشته باشید\nبفهمید کاربران جدید از کجا آمده‌اند\nموارد کاربردی برجسته و قابلیت‌ها را شناسایی کنید و تصمیم بگیرید که آیا به پشتیبانی از آن‌ها ادامه می‌دهید یا خیر\nمحبوبیت پروژۀ خود را بسنجید\nجنبه‌های کاربردی پروژه را درک کنید\nاز طریق اسپانسرها و کمک‌هزینه‌ها، پول جمع‌آوری کنید\n\nبه عنوان مثال، پروژۀ متن باز Homebrew دریافت که «Google Analytics» به آن‌ها در اولویت‌بندی کارها کمک می‌کند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L34-L48",
+          "text": "کشف و پیدا کردن\n\nقبل از اینکه کسی بتواند از پروژۀ شما استفاده کند یا در آن مشارکت داشته باشد، باید بداند که همچین پروژه‌ای وجود دارد. از خودتان بپرسید: آیا مردم می‌توانند این پروژه را پیدا کنند؟\n\nاگر پروژۀ شما در «GitHub» قرار دارد، می‌توانید ببینید افرادی که در پروژۀ شما هستند از کجا آمده‌اند؟ در صفحه پروژۀ خود، روی «Insights» و سپس «Traffic» کلیک کنید. در این صفحه، این موارد را می‌توانید ببینید:\n\nتعداد بازدیدها از صفحه: به شما می‌گوید پروژه چند بار دیده شده است\n\nتعداد بازدیدکنندگان منحصر به فرد: به شما می‌گوید چند نفر پروژه را دیده‌اند\n\nسایت‌های ارجاع دهنده یا معرفی‌کننده: به شما می‌گوید، بازدیدکنندگان از کجا آمده‌اند. این معیار به شما کمک می‌کند تا بفهمید در کجا می‌توانید به مخاطب خود دسترسی پیدا کنید و آیا تلاش‌های تبلیغاتی شما موثر واقع شده است یا خیر.\n\nمحتوای محبوب: به شما می‌گوید، بازدیدکنندگان به کدام بخش پروژۀ شما می‌روند و شمار بازدیدهای صفحه و بازدیدکنندگان منحصر به فرد را نشان می‌دهد."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L50-L52",
+          "text": "قسمت GitHub stars هم می‌تواند به صورت معیاری برای محبوبیت عمل کند.اگرچه «GitHub stars» لزوماً با تعداد دانلودها و استفاده از محتوا ارتباط مستقیمی ندارد، اما این قسمت می‌تواند به شما بگوید که چه تعدادی از آدم‌ها متوجه پروژۀ شما شده‌اند..\n\nهمچنین شاید بخواهید قابلیت کشف شدن (شناخته‌ شدن) را در بخش‌های مشخصی ردیابی کنید: به عنوان مثال، «Google PageRank»، ترافیک رجوعی به وب‌سایت پروژۀ شما، یا مراجعات از سایر پروژه‌های متن‌باز یا سایر وب‌سایت‌ها."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L54-L62",
+          "text": "استفاده\n\nمردم پروژۀ شما را در این دنیای عجیب‌غریبی که اینترنت می‌نامیم، پیدا می‌کنند. در بهترین حالت، وقتی پروژۀ شما را ببینند، به آن مشتاق می‌شوند و می‌خواهند کاری انجام دهند. دومین سوالی که باید از خود بپرسید این است که: آیا مردم از این پروژه استفاده می‌کنند؟\n\nاگر از یک برنامۀ مدیریت پکیج (package manager) مانند «npm» یا «RubyGems.org» برای انتشار پروژۀ خود استفاده می‌کنید، می‌توانید دانلودهای مربوط به پروژه را ردیابی کنید.\n\nهر برنامۀ مدیریت پکیجی ممکن است تعریف متفاوتی از دانلود داشته باشد و دانلود لزوماً با نصب یا استفاده ارتباط داشته باشد، اما مبنایی را برای مقایسه فراهم می‌کند. برای پیگیری آمارهای مختلف می‌توانید در میان بسیاری از مدیریت‌های محبوب پیکیج، از Libraries.io استفاده کنید.\n\nاگر پروژۀ شما در «GitHub» است، دوباره به صفحۀ «Traffic» بروید. می‌توانید از نمودار کلون clone graph استفاده کنید تا ببینید چند بار پروژۀ شما در یک روز مشخص کپی شده است، که این نمودار براساس کل کلون‌ها (کپی‌ها) و کپی‌های منحصر به فرد مشخص شده است."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L66-L75",
+          "text": "اگر میزان استفاده در مقایسه با تعداد افرادی که پروژۀ شما را پیدا می‌کنند کم است، دو مسئله وجود دارد که باید در نظر بگیرید:\n\nمخاطبان به طور موفقیت‌آمیز با پروژۀ شما ارتباط نمی‌گیرند\nیا مخاطبان اشتباهی را جذب کرده‌اید\n\nبه عنوان مثال، اگر پروژۀ شما در صفحۀ اول «Hacker News» قرار گیرد، احتمالاً جهشی در میزان کشف (ترافیک) اما با نرخ گرایش پایینی را مشاهده خواهید کرد؛ زیرا در Hacker News، افراد زیادی پروژۀ شما را پیدا می‌کنند. اگر پروژۀ «Ruby» شما در یک مجمع «Ruby» ارائه شده باشد، به احتمال زیاد نرخ گرایش بالایی از مخاطبان هدف را شاهد خواهید بود.\n\nسعی کنید بفهمید مخاطبان شما از کجا می‌آیند و از نظرات دیگران در مورد صفحۀ پروژۀ خود بهره ببرید تا متوجه شوید با کدام یک از این دو مسئله روبرو هستید.\n\nوقتی با مخاطبان و افرادی که از پروژۀ شما استفاده می‌کنند آشنا شدید، بهتر است بفهمید که آن‌ها چه استفاده‌ای از پروژه می‌کنند. آیا آن‌ها با فورک کردن کد شما و افزودن ویژگی‌های مختلف، بر روی آن کار می‌کنند؟ آیا آن‌ها از آن برای مصارف علمی یا تجاری استفاده می‌کنند؟"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L77-L87",
+          "text": "استمرار و نگهداری\n\nمردم پروژۀ شما را پیدا می‌کنند و از آن استفاده می‌کنند. سوالی که باید از خودتان بپرسید این است که: آیا مردم در آن مشارکت هم می‌کنند یا خیر؟\n\nهیچ‌وقت برای فکر کردن به مشارکت‌کنندگان دیر نیست. اگر پروژۀ شما محبوب باشد (بسیاری از آن استفاده کنند) و سایر افراد دست به کار نشوند و از آن پشتیبانی نکنند خود را در موقعیتی ناسالم قرار می‌دهید (به اندازۀ کافی نگهدارنده نداشته باشید).\n\nنگهداری، مستلزم ورود مشارکت‌کنندگان جدید است، زیرا مشارکت‌کنندگان فعال قبلی در نهایت به سراغ کارهای دیگر می‌روند.\n\nنمونه‌هایی از معیارهای انجمن که باید مرتباً آن‌ها را بررسی کنید، شامل این موارد می‌شود:\n\nتعداد کل مشارکت‌کنندگان و تعداد تعهدات هر مشارکت‌کننده: به شما می‌گوید چه تعداد مشارکت‌کننده دارید و چه کسانی کم و بیش فعال هستند. این بخش را می‌توانید در «GitHub» در قسمت «Insights -> Contributors» مشاهده کنید. در حال حاضر، این نمودار فقط مشارکت‌کنندگانی که متعهد به شاخۀ پیش‌فرض مرکز ذخیره‌سازی شده‌اند را مشخص می‌کند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L91-L101",
+          "text": "مشارکت‌کنندگان تازه‌کار، عادی، همیشگی: کمک می‌کند تا پیگیری کنید که آیا مشارکت‌کنندگان جدیدی دریافت می‌کنید یا خیر. (مشارکت‌کنندگان عادی، مشارکت‌کنندگانی با تعهدات کم هستند که البته تعریف «تعهدات کم» به خود شما بستگی دارد و می‌تواند یک یا پنج یا کمتر باشد) بدون مشارکت‌کنندگان جدید، انجمن پروژه راکد و کم‌رونق می‌شود.\n\nتعداد مسائل در جریان و درخواست‌های باز pull: اگر بیش از حد زیاد شوند، ممکن است در اولویت‌بندی مسائل و بررسی کدها به کمک نیاز داشته باشید.\n\nتعداد مسائل باز شده (open issued) و درخواست های باز شدۀ pull: مسائل باز شده، یعنی کسی به اندازه کافی به پروژۀ شما اهمیت بدهد تا مسئله‌ای را باز کند. اگر این تعداد با گذشت زمان افزایش یابد، نشان‌دهندۀ این است که مردم به پروژۀ شما علاقه‌مند هستند.\n\nانواع مشارکت‌ها: به عنوان مثال، نوع تعهدها، رفع اشتباهات یا اشکالات یا اظهار نظر در مورد یک موضوع.\n\nپروژه‌های متن باز، چیزی فراتر از کد هستند. پروژه‌های متن باز موفق شامل مشارکت در کد و مستند سازی به همراه مکالماتی در مورد این تغییرات هستند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/metrics.md?plain=1#L107-L120",
+          "text": "فعالیت‌های شخص نگهدارنده\n\nنگهدارنده‌هایی که پاسخگو نیستند به نقطۀ ضعف پروژه‌های متن باز تبدیل می‌شوند. اگر کسی مشارکتی از خود به جای بگذارد اما هرگز از یک نگهدارنده پاسخی دریافت نکند، ممکن است احساس دلسردی کرده و آنجا را ترک کند.\n\nتحقیقات که در Mozilla شکل گرفت نشان می‌دهد که پاسخگو بودن نگهدارنده عاملی حیاتی در تشویق به مشارکت‌های بیشتر است.\n\nدر نظر بگیرید که چه مدت طول می‌کشد تا شما (یا نگهدارنده‌ای دیگر) به مشارکت‌ها پاسخ دهید، خواه مسئله‌ای باشد یا درخواست pull. پاسخگو بودن نیاز به اقدام خاصی ندارد. می‌تواند به این سادگی باشد: «ممنون از درخواست شما! در عرض یک هفته آن را بررسی می‌کنم.»\n\nهمچنین می‌توانید مدت زمانی که برای تکمیل مراحل مختلف فرآیند مشارکت لازم است را اندازه بگیرید، همچون:\n\nمتوسط زمان باز ماندن مسئله\nبسته شدن مسئله توسط روابط عمومی (PR)\nبسته شدن مسائل قدیمی\nمتوسط زمان ادغام کردن درخواست‌های pull"
+        }
+      ]
+    },
+    "community": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L27-L39",
+          "text": "با مستندات خود شروع کنید:\n\nبرای افراد استفاده از پروژه خود را ساده سازید: یک مثال از آن کد واضح و README دوستانه است که راه اندازی پروژه تان را برای هر کسی هموارتر می سازد.\nبطور واضح توضیح دهید که مشارکت چگونه است، البته این کار با استفاده از فایل مشارکت و به روز نگه داشتن موضوعات میسر است.\n\nموضوعات اولیه خوب: برای کمک کردن به اینکه مشارکت کنندگان جدید کار خود را شروع کنند، برچسب زدن به موضوعاتی که برای موفقیت مبتدی ها به قدر کافی ساده هستند را بطور آشکار لحاظ کنید. سپس GitHub ، این موضوعات را در محل های مختلف روی پلتفورم هموار می سازد، و مشارکت های مفید را افزایش می دهد و سپس ناسازگاری از کاربران مختلف در فائق آمدن بر موضوعاتی که در سطح آنها خیلی دشوار است را کاهش می دهد.\n\nنظرسنجی منبع باز( اوپن سورس) 2017 GitHub که مستندات ناقص و گیچ کننده ای را نشان می داد، بزرگترین مشکل برای کاربران منبع باز می باشد. مستندات خوب، افراد را دعوت می کند که با پروژه‌تان تعامل کنند. در نهایت افراد یک موضوع یا یک درخواست pull( ادغام یا یکپارچگی) را باز خواهند کرد. از این تعاملات به عنوان فرصتهایی برای سوق دادن آنها به پایین قیف استفاده کنید.\n\nوقتی شخص جدیدی وارد پروژه شما می شود، از وی از روی علاقه تشکر کنید! این یک تجربه منفی خواهد بود که از فردی بخواهید که به پروژه تان برنگردد.\nپاسخگو باشید: اگر شما به موضوعاتشان در عرض یک ماه پاسخ نمی دهید، شانس اینکه پروژه تان را فراموش کنند بالا می رود.\nدرباره انواع مشارکت هایی که خواهید پذیرفت ، پذیرای عقاید و افکار جدید باشید. بسیاری از مشارکت کننده ها با یک گزارش باگ یا ترمیم جزئی آغاز می کنند. راه های زیادی برای مشارکت در یک پروژه وجود دارد. به افراد اجازه دهید تا بازگو کنند چطور می خواهند مساعدت کنند.\nاگر یک مشارکتی وجود دارد که شما با آن مخالف هستید، از آنها به خاطر بیان ایده تشکر کرده و توضیح دهید چرا آن ایده با محدوده پروژه تان تناسب ندارد، و اگر مستندات خوبی دارید رو کنید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L63-L75",
+          "text": "وقتی شما یک پروژه جدید را آغاز می کنید، شاید احساس طبیعی تان این باشد که کارتان را باید خصوصی ادامه دهید. اما پروژه های منبع باز هنگامی شما را برمی انگیزند که شما پروسه تان را بطور علنی مستند می سازید.\n\nوقتی شما کارها را می نویسید، افراد بیشتری می توانند در هر مرحله از رویه ها مشارکت کنند. شما ممکن است درباره چیزی کمک بخواهید چیزی که حتی در حد لزوم هم آن را نمی دانستید.\n\nمکتوب کردن چیزها معنایی بیشتر از مستندسازی فنی صرف دارد. هر زمان شما احساس می کنید که مصر هستید تا کاری را مکتوب کنید یا بطور خصوصی پروژه تان را بحث کنید، از خودتان بپرسید که آیا می توانید آنرا علنی کنید یا نه؟\n\nدرباره نقشه مسیر پروژه تان ، انواع مشارکت هایی که شما در پی آنها هستید، اینکه چطور مشارکت ها بررسی می شوند یا اینکه چرا تصمیمات خاصی را اتخاذ می کنید ، شفاف سازی کنید.\n\nاگر شما کاربران متعددی را مطلع سازید تا مسئله مشابهی را بررسی کنند، جوابها را در README مستند سازید.\n\nبرای جلسات، منتشر کردن یادداشت ها و نقشه های مسیر خود در یک موضوع مرتبط را مدنظر قرار دهید. بازخوردی که از این سطح از شفافیت کسب می کنید شاید شما را شگفت زده کند.\n\nمستندسازی همه چیزها با کاری که شما انجام می دهید نیز همگام است. اگر شما در حال کار بر روی آپدیت کردن پروژه تان در حجم زیاد هستید، برای آن یک بخش درخواست pull اعمال کنید و آن را به عنوان کاری که در حال پیشرفت است نمره دهید (WIP) .از این طریق، افراد دیگر می توانند در پروسه شما اعمال نظر کنند"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L77-L89",
+          "text": "پاسخگو باشید\n\nدر حین اینکه شما پروژه تان را ارتقا می دهید، افراد شاید بازخوردهایی برای شما داشته باشند. آنها ممکن است درباره اینکه چطور موارد کار می کنند سوالاتی داشته باشند، یا برای شروع نیاز به کمک داشته باشند.\n\nسعی کنید که هنگامی که شخصی یک موضوع را پیوست می کند، تحویل می دهد یا درخواستی دارد یا درباره پروژه تان سوالی می پرسد پاسخگو باشید. وقتی شما به سرعت پاسخ دهید، افراد احساس خواهند کرد که آنها بخشی از یک گفتگو هستند و درباره مشارکت با شما مشتاق تر خواهند بود.\n\nحتی اگر نمی توانید درخواستشان را فوراً بررسی کنید،حداقل از آنها تشکر کنید تا به افزایش مشارکت کمک کرده باشید. اینجا بیان می شود چطور @tdreyno به یک درخواست pull در سایت Middleman پاسخ داده است:\n\nدر‌یک مطالعه موزیلا پی برده است که مشارکت کنندگانی که بررسی های کدگونه را در ظرف 48 ساعت دریافت کرده بودند میزان برگشت و تکرار مشارکت خیلی بیشتری داشتند\n\nهمچنین مکالمات درباره پروژه تان می تواند در محل های دیگری در اینترنت مانند Stackverflow ، توییتر، یا Reddit روی دهد. شما می توانید در برخی از این محل ها نوتیفیکیشن هایی را اجرا کنید و بدین طریق هنگامی که شخصی به پروژه تان اشاره می کند، با خبر شوید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L91-L105",
+          "text": "محلی برای مشارکت کردن انجمن تان اختصاص دهید\n\nدو دلیل برای اعطای یک محل برای مشارکت در انجمن‌تان وجود دارد.\n\nاولین دلیل به خاطر مشارکت کنندگان است. به افراد کمک کنید تا همدیگر را بشناسند. افراد دارای منافع مشترک، بطور اجتناب ناپذیری می خواهند که محلی برای گفتگو درباره آن منافع داشته باشند و وقتی ارتباطات علنی و قابل دسترس باشد، هر کسی می تواند آرشیوهای گذشته را بخواند تا به مشارکت خود شتاب بخشد.\n\nدلیل دوم به خاطر خود شما است. اگر شما به افراد محل عمومی برای صحبت درباره پروژه تان ندهید، آنها احتمالاً با شما مستقیماً تماس خواهند گرفت. در شروع، ظاهراً ساده است که به پیامهای خصوصی با موضوع « فقط این بار»پاسخ دهید. اما در طول زمان مخصوصاً اگر پروژه تان معروف شود، شما کلافه خواهید شد. در برابر وسوسه ارتباط برقرار کردن با افراد درباره پروژه تان بطور خصوصی مقاومت کنید. در عوض آنها را به یک کانال عمومی معین هدایت کنید.\n\nارتباطات عمومی می تواند در حقیقت هدایت کردن مردم برای باز کردن یک موضوع به جای ایمیل مستقیم یا اظهار نظر کردن روی وبلاگ‌تان باشد. همچنین شما می توانید یک لیست مِیلی داشته باشید، یا یک حساب توییتر، Slack یا کانال IRC برای افراد راه بیاندازید تا درباره پروژه تان گفتگو کنند. یا همه موارد بالا را با هم اعمال کنید!\n\nKubernetes kops هر هفته وقت خود را در ساعات اداری به کمک به اعضای انجمن اختصاص می دهد:\n\nهمچنین کاپس هر هفته زمانی را برای پیشنهاد دادن کمک و راهنمایی به انجمن اختصاص می دهد. مالکان کاپس با اختصاص زمان اختصاصی برای کار کردن با تازه واردها، کمک به PRs ، و بحث درباره ویژگی های جدید موافقت کرده اند.\n\nاستثنائات قابل توجهی در مورد ارتباطات عمومی وجود دارد از قبیلِ: موضوعات امنیتی و نقض کدهای رفتاری حساس. شما باید همیشه راهی پیش پای افراد بگذارید تا این موضوعات را بطور خصوصی گزارش کنند. اگر نمی خواهید که از ایمیل شخصی خود استفاده کنید، یک آدرس ایمیل اختصاصی ایجاد کنید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L111-L127",
+          "text": "بازیگران بد را تحمل نکنید\n\nهر پروژه معروفی ناگزیر افرادی که ضرررسان هستند را نیز جذب خواهد کرد. آنها شاید بحثهای غیرضروری را شروع کنند، درباره ویژگی های جزئی خرده گیری کنند یا برای بقیه قلدری کنند.\n\nشما به بهترین نحو تلاش کنید تا یک خطی مشی تحمل-صفر نسبت به این نوع افراد اقتباس کنید. اگر افراد منفی را چک نکنید ، افراد دیگر در جامعه تان را نیز ناراحت خواهند ساخت. آنها حتی شاید پروژه تان را ترک کنند.\n\nبحثهای دائمی بر روی جنبه های جزئی پروژه تان، افرا دیگر از جمله خود شما را از تمرکز روی کارهای مهم دیگر بازمی دارد. افراد جدیدی که وارد پروژه تان می شوند شاید این مکالمات را ببینند و در نتیجه مشارکت نکنند.\n\nوقتی می بینید رفتار منفی‌ای در پروژه تان رخ می دهد، آن را علنی کنید. با لحن قاطع توضیح دهید که چرا رفتارشان قابل قبول نیست. اگر این مسئله دائماً وجود داشت شاید نیاز داشته باشید که از آنها بخواهید تا پروژه تان را ترک کنند. کد رفتاری‌تان می تواند یک رهنمود سازنده برای این مکالمات باشد."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L129-L141",
+          "text": "با مشارکت کنندگان تماس بگیرید و در جریان قرار بگیرید که آنها در کجای کار هستند\n\nمستندسازی خوب تنها هنگامی مهمتر می شود که انجمن تان رشد می کند. مشارکت کنندگان اتفاقی که ممکن است با پروژه تان آشنا نباشند ، مستنداتتان را می خوانند تا به سرعت متنی که آنها نیاز دارند را بدست آورند.\n\nدر فایل Contributing خود، بطور آشکار به مشارکت کنندگان جدید بگویید که چگونه کار خود را شروع کنند. شما شاید حتی بخواهید که یک بخش اختصاصی برای این منظور بسازید. برای مثال Django یک صفحه ویژه برای خوشامدگویی به مشارکت کنندگان جدید دارد\n\nدر صف موضوعتان ، باگهایی که برای انواع مختلف مشارکت کنندگان مناسب هستند، وجود دارد: برای مثال تنها اولین دفعه ، « اولین موضوع خوب» یا « مستندات» را برچسب بزنید. این برچسب ها برای فرد جدید، بررسی سریع پروژه و شروع به کار بر روی موضوعاتتان را آسان می سازد\n\nسرانجام از مستندات‌تان استفاده کنید تا افراد را در هر مرحله از این رویه خرسند سازید.\n\nشما هرگز با اکثر افرادی که وارد پروژه تان می شوند تعامل نخواهید کرد. شاید مشارکتهایی وجود داشته باشد که آنها را دریافت نکرده اید چون برخی از افراد نمی دانند از کجا باید مشارکت خود را شروع کنند. حتی کلمات کمی وجود دارند که با آن می توان افراد را از ترک کردن پروژه تان به خاطر اشباع شدن بازداشت."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L157-L167",
+          "text": "افراد با مشارکت در پروژه هایتان هنگام احساس مالکیت بر آن، هیجان زده می شوند. این بدان معنی نیست که شما باید چشم انداز پروژه تان را تغییر دهید یا مشارکتهایی که شما نمی خواهید را بپذیرید. اما هرچه به دیگران اعتبار بیشتری ببخشید، آنها بیشتر انتظار آن را می کشند.\n\nببینید آیا می توانید تا آنجا که ممکن است راه هایی را برای تسهیم مالکیت با انجمن تان بیابید. در اینجا بعضی ایده ها در این باره ارائه می شوند:\n\nدر برابر رفع باگ های ( غیرسرنوشت ساز) ساده مقاومت کنید: در عوض از آنها به عنوان فرصتهایی برای پذیرش مشارکت کنندگان جدید استفاده کنید، یا شخصی که تمایل به مشارکت دارد، را راهنمایی کنید. شاید در اول غیرطبیعی به نظر برسد، اما سرمایه گذاری‌تان در طول زمان بازدهی‌اش را به تدریج بدست خواهد داد. برای مثال،@michaeljoseph از یک مشارکت کننده خواست تا درخواست pull خود را درباره موضوع Cookiecutter به جای تعمیر آن توسط خودش ارائه دهد.\n\nیک فایل مشارکت کننده یا مولف در پروژه تان را شروع کنید تا همه افرادی که به پروژه تان کمک می کردند مانند Sinatra را لیست کنید.\n\nاگر شما یک انجمن بزرگ دارید، یک خبرنامه منتشر کنید یا یک پست وبلاگی بنویسید که قدردان مشارکت کنندگان هستید. خبرنامه های This Week in Rust و Shoutouts هودی دو نمونه خوب از این موارد هستند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/building-community.md?plain=1#L169-L175",
+          "text": "به همه مشارکت کنندگان دسترسی Commit کردن بدهید. @fleixge پی برد که این کار، افراد را وادار می کند تا با هیجان بیشتری patch هایشان را اصلاح کنند و حتی باعث می شود اعضای جدید برای پروژه هایی بیابید که روی آنها سرمایه گذاری نکرده بودید.\n\nاگر پروژه تان روی گیت هاب است، آن را از حساب شخصی خود به یک سازمان انتقال دهید و حداقل یک ادمین پشتیبان به آن بیافزایید. سازمان ها کار کردن روی پروژه هایی با همکاران خارجی را آسانتر می سازند.\n\nواقعیت این است که اکثر پروژه ها تنها دارای یک یا دو عضو هستند کسانی که اکثر کار را انجام می دهند. هرچه پروژه تان بزرگتر باشد، و هرچه انجمن تان بزرگتر باشد، دستیابی به کمک ساده تر خواهد بود.\n\nدر حالی که شاید همیشه شخصی را برای جواب دادن به تماس ها نیابید، اما فرستادن سیگنالهایی به آنجا شانسی که افراد دیگر در پروژه همکاری بکنند را افزایش خواهد داد. و اینکه هرچه زودتر اقدام کنید، افراد زودتر می توانند به شما کمک کنند."
+        }
+      ]
+    },
+    "contribute": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L75-L94",
+          "text": "آیا به برگزاری رویدادها علاقه‌مند هستید؟\n\nورکشاپ‌ها (کارگاه‌ها) را سازماندهی یا جلسات پروژه را برگزار کنید، مانند کاری که @fzamperin برای NodeSchool انجام داد\nدر صورت امکان، برای یک پروژه کنفرانس برگزار کنید\nبه اعضای انجمن کمک کنید تا کنفرانس‌های درستی پیدا و برای کنفرانس پرپوزال خود را ارسال کنند.\n\nآیا به طراحی علاقه‌مند هستید؟\n\nبا هدف افزایش قابلیت استفاده به بهبود ساختار برنامه ها کمک کنید.\nمشابه دروپال می‌توانید با هدف بهبود رابط کاربری اقدام به کاربرپژوهی و مطالعاتی از این دست کنید.\nبا جمع آوری و یک کاسه کردن الگوهای طراحی به کار گرفته شده در پروژه یک شیوه‌نامه (استایل گاید) متمرکز ایجاد کنید.\nاقدام به خلق کارهای هنری مثل طراحی لوگو یا تی شرت مخصوص کنید. مثل کاری که hapi.js انجام داد.\n\nآیا به نویسندگی در پروژه علاقه‌مند هستید؟\n\nاسناد پروژه را بنویسید و اصلاح کنید\nپوشه‌ی نمونه‌ها را تنظیم کنید تا نحوه‌ی استفاده‌ی پروژه را نشان دهد\nبرای پروژه یک خبرنامه راه‌اندازی کنید، یا شاخصه‌های آن را نوشته و تنظیم کنید\nبرای پروژه، مطالب آموزشی بنویسید، مانند مشارکت‌کننده‌هایی که برای PyPA مطالب آموزشی نوشتند\nمستندات پروژه را به زبانی دیگر ترجمه کنید"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L104-L127",
+          "text": "آیا به سازماندهی پروژه علاقه‌مند هستید؟\n\nبرای سازماندهی کردن همه چیز، مشکلات تکراری را لینک کنید و مسائل جدیدی مطرح کنید\nبا مسئله‌های (issue) باز رودرو شوید و پیشنهاد دهید مسائل قدیمی حل شوند، مانند کاری که @nzakas برای ESLin انجام داد\nبرای پیشبرد بحث، سوالات شفافی درباره‌ی مسائل باز اخیر بپرسید\n\nآیا به کدنویسی علاقه دارید؟\n\nمسائل باز و حل نشده را پیدا و حل کنید، مانند کاری که @dianjin برای Leaflet انجام داد\nاگر می‌توانید برای اعمال یک ویژگی جدید به پروژه کمک کنید، درخواست‌تان را مطرح کنید\nنصب پروژه را خودکار کنید\nابزارهای مرتبط و تسهیل کننده و تست پروژه را تقویت کنید\n\nآیا از کمک کردن به مردم لذت می‌برید؟\n\nبه سوالاتی که افراد درباره‌ی پروژه در سایت‌هایی مانند Stack، Postgres، یا Reddit می‌پرسند، جواب بدهید\nسوالات افرادی که مسائل حل نشده‌ای دارند را جواب بدهید\nدر اداره کانال‌های گفتگو و تالارهای گفتمان مشارکت کنید\n\nآیا دوست دارید در کدنویسی به دیگران کمک کنید؟\n\nکدنویسی سایر افراد را بررسی کنید\nبرای نحوه‌ی استفاده‌ی یک پروژه‌ی متن باز، مطلب آموزشی بنویسید\nیک مشارکت کننده دیگر که می‌شناسید را پیشنهاد دهید، مثل کاری که @ereichert در Rust برای @bronzdoc کرد."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L129-L139",
+          "text": "لازم نیست فقط روی پروژه‌های نرم‌افزاری وقت صرف کنید!\n\nبا اینکه بیشتر پروژه‌های متن باز به نرم‌افزارها اطلاق می‌شود، اما می‌توانید هرچیزی از جمله کتاب‌ها، دستورالعمل، لیست چیزهای مختلف و کلاس‌ها را در پروژه‌های متن باز توسعه دهید.\n\nبه عنوان مثال:\n\n@sindresorhus لیست‌هایی موسوم به «awesome» گردآوری و تنظیم می‌کند\n@h5bp یک لیست حاوی سوالاتی جهت مصاحبه برای توسعه دهندگان فرانت اند را نگهداری و مرتب می‌کند\n@stuartivnn و @nicole-a-tesla مجموعه‌ای از حقایق جالب درباره‌ی طوطی دریایی ایجاد کرده‌اند.\n\nحتی اگر توسعه‌دهنده‌ی نرم‌افزار هم باشید، کار روی اسناد یک پروژه می‌توانید به شما کمک کند تا پروژه‌ی متن بازتان را شروع کنید. کار روی پروژه‌هایی که کدنویسی کمتری دارد اغلب ترس کمتری دارد و فرآیند همکاری در آن باعث می‌شود اعتمادبه‌نفس و تجربه‌ی شما افزایش پیدا کند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L431-L443",
+          "text": "Gathering context\n\nقبل از اینکه کاری انجام دهید، به سرعت بررسی کنید و مطمئن شوید که ایده‌ی شما در هیج جای مورد بحث قرار نگرفته باشد. فایل README، مسائل حل‌شده یا حل‌نشده، لیست پست و گفتگوهای Stack را به طور سرسری مطالعه کنید. لازم نیست ساعت‌ها صرف خواندن آن‌ها کنید، اما جستجوی سریع درباره‌ی کلمات کلیدی می‌تواند تا حد زیادی به شما کمک کند\n\nاگر ایده‌ی شما در جای دیگری مطرح نشده بود، می‌توانید آن را بیان کنید. اگر پروژه در GitHub باشد، با باز کردن Issue یا درخواست ادغام Pull Request احتمالاً می‌توانید مکالمه داشته باشید:\n\nIssues مانند شروع یک مکالمه یا گفتگو است\nPull Requests برای کار روی راه‌حل است\nسایر راه های ارتباطی راه‌های ارتباطی مانند شفاف‌سازی، نحوه‌ی پرسیدن سوال (How-to question)، پرسیدن سوال در Stack ، IRC ، Slack یا دیگر کانال‌های چت است، البته اگر یک پروژه چنین راه‌های ارتباطی را باز گذاشته باشد.\n\nقبل از باز کردن issue یا درخواست ادغام، اسناد مشارکت پروژه را بررسی کنید که معمولاً در فایل‌هایی به نام CONTRIBUTING یا README آورده شدند تا چیزهای خاصی که دنبالش هستید را مطالعه کنید. به عنوان مثال، آن‌ها ممکن است از شما درخواست کنند الگوها را پیروی کنید یا به این نیاز داشته باشند که از این تست‌ها استفاده کنند.\n\nاگر در یک پروژه مشارکت عمیق و اساسی داشته باشید، قبل از مشارکت در پروژه، یک issue باز کنید و سوال کنید. این کار مفید است و باعث می‌شود پروژه‌ی شما مدتی مشاهده شود. (در سایت GitHub می‌توانید روی «Watch» کلیک کنید تا از تمام مکالمات مطلع شوید)، و قبل از انجام دادم کار که ممکن است پذیرفته نشود، اعضای انجمن را بشناسید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L453-L465",
+          "text": "باز کردن issue یا طرح سوال و گفتگو\n\nدر موقعیت‌های زیر معمولاً باید یک issue باز کنید:\n\nجهت گزارش خطایی که خودتان نمی‌توانید آن را حل کنید\nدرباره‌ی موضوعات یا ایده‌ی سطح بالا بحث کنید (به عنوان مثال، دربارهی جامعه، دیدگاه یا سیاست‌ها)\nویژگی جدید یا ایده‌ی جدیدی برای پروژه پیشنهاد دهید\n\nنکاتی برای برقراری ارتباط با مشکلات issue :\n\nاگر با مسئله‌ی بازی روبه‌رو شدید که می‌خواهید آن را برطرف کنید، کامنت کردن برای یک مسئله به افراد اجازه می‌دهد بدانند که شما این مسئله را باز کردید. به این ترتیب، افراد احتمالاً کمتر با مشکلات مشابه‌ی شما برخورد می‌کنند\nاگر یک issue مدتی پیش باز بوده است، احتمال دارد جای دیگر به آن جواب داده شده باشد، یا قبلا حل شده است. بنابراین، قبل از شروع کار می‌توانید برای تایید حل شدن یا حل نشدن آن درخوست کامنت بدهید.\nاگر یک issue باز کردید، اما جواب آن را بعدها متوجه شدید، روی issue کامنت بگذارید تا مردم متوجه شوند، سپس issue را ببندید. حتی با نوشتن اسناد می‌تواند سهمی در مشارکت پروژه داشته باشید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L467-L482",
+          "text": "ارسال Pull request (درخواست ادغام)\n\nشما معمولاً در موقیعت‌های زیر باید درخواست ادغام باز کنید:\n\nارائه اصلاحات ناچیز (به عنوان نمونه، غلط‌های املائی، لینک‌های خراب یا خطاهای مشهود)\nکار کردن روی مشارکتی که قبلا درخواست شده یا درباره‌ی آن بحث و گفتگو شده باشد\n\nدرخواست ادغام لزوماً به معنای پایان کار نیست. معمولاً بهتر است درخواست ادغام را قبلا باز کنید تا دیگران بتوانند آن را مشاهده و بازخوردهای خود را برای پیشرفت شما ارسال کنند. فقط آن را به «WIP» (کار در حال انجام) در کادر عنوان نشانه‌گذاری کنید. شما بعدها می‌توانید کامیت‌های بیشتری اضافه کنید.\n\nاگر پروژه در GitHub باشد، با روش‌های زیر می‌توانید درخواست ادغام ارسال کنید:\n\nFork the repository و یک نسخه برای خودتان کپی کنید. نسخه محلی خود را به مخزن بالادستی متصل کنید. هر از چندگاهی با دستور Pull آخرین نسخه تغییرات در مخزن اصلی را دریافت کنید تا پیش از اینکه تعارضی ما بین نسخه محلی و مخزن ایجاد شد بتوانید با مشکلات احتمالی کمتری تغییرات خود را به سمت مخزن اصلی ارسال کنید. برای کسب اطلاعات بیشتر اینجا را مرور کنید\nایجاد یک شاخه برای اعمال ویرایش ها.\nدر حین ارسال ها به مسائل (issue) مرتبط ارجاع دهید یا در کامنت مربوط به تغییرات جدید به مستندات مربوطه اشاره کنید.(مثال: این تغییر مشکل مطرح شده در مسئله شماره 37 را برطرف می‌کند.)\nاگر تغییرات شما حاوی تفاوت‌های HTML/CSS باشد، تصاویر مربوط به قبل و بعد آن را اضافه کنید. تصاویر را وارد بدنه‌ی درخواست ادغام کنید و رها کنید.\nتغییرات‌تان را تست کنید! تغییرات خود را در برابر تست‌های موجود اجرا کنید و در صورت لزوم تغییرات جدیدی خلق کنید. اگر حتی تست‌هایی تعریف نشده بود، مطمئن شوید تغییرات‌تان پروژه‌ی موجود شما را خراب نکند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L494-L504",
+          "text": "جوابی دریافت نمی‌کنید.\n\nامیدواریم قبل از ارسال درخواست مشارکت، چک لیست فعالیت‌های پروژه را برررسی کرده باشید. هرچند، حتی در پروژه‌ی فعال هم این احتمال وجود دارد که به درخواست مشارکت شما پاسخ ندهند.\n\nاگر بیش از یک هفته جوابی برایتان ارسال نشد، به طور مودبانه می‌توانید درخواست جواب دهید و از کسی بخواهید درخواست شما را بررسی کند. اگر نام کسی که می‌خواهید درخواست شما را بررسی کند می‌دانید، می توانید به اون اشاره (منشن: با گذاشتن علامت @ در ابتدای نام کاربری) کنید.\n\nبه صورت خصوصی با آن شخص تماس نگیرید. به یاد داشته باشید ارتباط عمومی برای پروژه‌ها بسیار حیاتی است.\n\nاگر به طور مودبانه درخواست‌هایتان را فرستاده باشید اما هنوز هیچ‌کس پاسخگو نیست، احتمالاً هیچ‌کس هیچوقت پاسخ شما را نخواهد داد. می‌دانیم که حس خوبی ندارد، اما اجازه ندهید این موضوع شما را دلسرد کند چون این اتفاق ممکن است برای همه رخ دهد!\n\nبرای برطرف کردن این مشکل دلایل زیادی وجود دارد که به شما می‌گوید چرا پاسخ درخواست‌تان داده نمی‌شود؛ دلایلی مانند شرایط شخصی که ممکن است از کنترل خارج شود. شما می‌تواند پروژه‌ی دیگر یا راهی برای مشارکت پیدا کنید. قبل از اینکه اعضای یک انجمن متعهد یا پاسخگو باشند، زمان زیادی را صرف ارسال درخواست مشارکت‌تان نکنید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/how-to-contribute.md?plain=1#L506-L516",
+          "text": "یک نفر برای تغییر درخواست‌تان به شما پیام می‌دهد.\n\nمرسوم است کسی بخواهید درخواست مشارکت خود را تغییر دهید، این درخواست تغییر می‌تواند در بازخورد ایده‌ یا در تغییرات کد شما باشد.\n\nاگر کسی درخواست تغییر برای‌تان ارسال کرد، پاسخگو باشید، چون آن‌ها برای بررسی درخواست مشارکت شما زمان گذاشتند. باز گذاشتن PR (درخواست ادغام) و نادیده گرفتن آن صورت خوبی ندارد. اگر نمی‌دانید چگونه تغییرات درخواستی را اعمال کنید، ابتدا دربارهٔ مسئله تحقیق کنید و در صورت نیاز کمک بخواهید. برای نمونه، بازخورد یک نگهدارنده به @AhmedElTabarani در Pull Request پروژهٔ free-programming-books را ببینید.\n\nاگر به دلایلی مانند طولانی‌شدن چندماههٔ گفت‌وگو، تغییر شرایط یا پیدا نکردن راه‌حل دیگر وقت رسیدگی به Issue را ندارید، به نگهدارنده اطلاع دهید تا بتواند آن را برای مشارکت فرد دیگری باز کند؛ همان‌طور که @RitaDee در یک Issue از مخزن OpenSauced این کار را انجام داد.\n\nدرخواست مشارکت‌تان پذیرفته نشد\n\nدر پایان، درخواست مشارکت‌تان ممکن است پذیرفته شود یا نشود. هرچند، در صورت پذیرفته نشدن درخواست‌تان امیدواریم زمان زیادی روی آن صرف نکرده باشید. اگر مطمئن نیستید که چرا درخواست‌تان پذیرفته نشده، کاملاً معقولانه است که برای درخواست بازخورد و شفاف‌سازی از مسئول‌نگهداری جواب بخواهید. در نهایت، با احترام به تصمیم آن‌ها نباید خشمگین و عصبانی شوید. همیشه می‌توانید پروژه‌ی دیگری انتخاب کنید و اگر هم نمی‌خواهید در پروژه‌ای مشرکت کنید، می‌توانید پروژه‌ی خودتان را داشته باشید!"
+        }
+      ]
+    },
+    "resources": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L22-L45",
+          "text": "درخواست ها و محدودیت ها\n\nاگر گره‌ای که یک پاد در آن اجرا می‌شود، منبع کافی در دسترس داشته باشد، یک کانتینر می‌تواند (و مجاز است) از منبعی بیشتر از آنچه «درخواست» آن برای آن منبع تعیین کرده است، استفاده کند.\n\nبرای مثال، اگر درخواست «حافظه» برای یک کانتینر ۲۵۶ مگابایت تنظیم کنید، و آن کانتینر در یک پاد برنامه‌ریزی شده برای یک گره با ۸ گیگابایت حافظه و بدون پاد دیگر باشد، آنگاه کانتینر می‌تواند سعی کند از رم بیشتری استفاده کند.\n\nمحدودیت‌ها داستان متفاوتی دارند. محدودیت‌های cpu و memory هر دو توسط kubelet (و\nمجری کانتینر) اعمال می‌شوند و در نهایت توسط هسته اجرا می‌شوند. در گره‌های لینوکس، هسته لینوکس\nمحدودیت‌ها را با\ncgroups اعمال می‌کند.\n\nرفتار اعمال محدودیت cpu و memory کمی متفاوت است.\n\nمحدودیت‌های cpu توسط کنترل CPU اعمال می‌شوند. وقتی یک کانتینر به محدودیت cpu خود نزدیک می‌شود، هسته دسترسی به CPU را متناسب با محدودیت کانتینر محدود می‌کند. بنابراین، محدودیت cpu یک محدودیت قطعی است که هسته اعمال می‌کند. کانتینرها نمی‌توانند از CPU بیشتری نسبت به آنچه در محدودیت cpu آنها مشخص شده است، استفاده کنند.\n\nمحدودیت‌های «حافظه» توسط هسته با حذف‌های «خارج از حافظه» (OOM) اعمال می‌شوند. وقتی یک کانتینر بیش از حد «حافظه» خود استفاده می‌کند، هسته ممکن است آن را خاتمه دهد. با این حال، خاتمه‌ها فقط زمانی اتفاق می‌افتند که هسته فشار حافظه را تشخیص دهد. بنابراین، کانتینری که بیش از حد حافظه اختصاص می‌دهد، ممکن است بلافاصله از بین نرود. این بدان معناست که محدودیت‌های «حافظه» به صورت واکنشی اعمال می‌شوند. یک کانتینر ممکن است از حافظه بیشتری نسبت به حد «حافظه» خود استفاده کند، اما اگر این اتفاق بیفتد، ممکن است از بین برود.\n\nیک ویژگی آلفا به نام «MemoryQoS» وجود دارد که قابلیت تنظیم حافظه و رزرو اختیاری حافظه چندلایه را روی گره‌های لینوکس با استفاده از cgroup نسخه ۲ اضافه می‌کند. برای جزئیات بیشتر، به Memory QoS with cgroup نسخه ۲ مراجعه کنید.\n\nاگر برای یک منبع محدودیتی تعیین کنید، اما هیچ درخواستی را مشخص نکنید و هیچ مکانیزم زمان پذیرشی درخواست پیش‌فرضی را برای آن منبع اعمال نکرده باشد، کوبرنتیز محدودیتی را که تعیین کرده‌اید کپی می‌کند و از آن به عنوان مقدار درخواستی برای منبع استفاده می‌کند."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L62-L71",
+          "text": "صفحات بزرگ\n\nبرای بارهای کاری لینوکس، می‌توانید منابع huge page را مشخص کنید.\n\nصفحات عظیم یک ویژگی خاص لینوکس هستند که در آن هسته گره بلوک‌هایی از حافظه را اختصاص می‌دهد که بسیار بزرگتر از اندازه پیش‌فرض صفحه هستند.\n\nبرای مثال، در سیستمی که اندازه پیش‌فرض صفحه ۴ کیلوبایت است، می‌توانید محدودیتی مانند «hugepages-2Mi: 80Mi» تعیین کنید. اگر کانتینر سعی کند بیش از ۴۰ صفحه بزرگ ۲ میبایتی (در مجموع ۸۰ میبایت) را اختصاص دهد، این تخصیص با شکست مواجه می‌شود.\n\nشما نمی‌توانید منابع hugepages-* را بیش از حد مجاز (overcommit) کنید. این با منابع memory و cpu متفاوت است."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L113-L125",
+          "text": "محدودیت‌ها و درخواست‌ها برای منابع CPU با واحدهای cpu اندازه‌گیری می‌شوند.\nدر کوبرنتیز، 1 واحد CPU معادل 1 هسته CPU فیزیکی،\nیا 1 هسته مجازی است، بسته به اینکه گره یک میزبان فیزیکی باشد\nیا یک ماشین مجازی که درون یک ماشین فیزیکی اجرا می‌شود.\n\nدرخواست‌های کسری مجاز هستند. وقتی یک کانتینر با مقدار spec.containers[].resources.requests.cpu روی 0.5 تنظیم می‌کنید، در مقایسه با حالتی که 1.0 CPU درخواست می‌کنید، نصف زمان CPU را درخواست می‌کنید. برای واحدهای منابع CPU، عبارت 0.1 معادل عبارت 100m است که می‌تواند به صورت \"صد میلی‌پوینت\" خوانده شود. برخی افراد می‌گویند \"صد میلی‌کور\" و این به معنای یکسانی است.\n\nمنبع CPU همیشه به عنوان یک مقدار مطلق از منبع مشخص می‌شود، نه به عنوان یک مقدار نسبی. برای مثال، 500m CPU تقریباً همان مقدار قدرت محاسباتی را نشان می‌دهد، چه آن کانتینر روی یک دستگاه تک هسته‌ای، دو هسته‌ای یا 48 هسته‌ای اجرا شود.\n\nکوبرنتیز به شما اجازه نمی‌دهد منابع CPU را با دقتی کمتر از 1m یا 0.001 CPU مشخص کنید. برای جلوگیری از استفاده تصادفی از مقدار CPU نامعتبر، هنگام استفاده از کمتر از 1 واحد CPU، بهتر است واحدهای CPU را با استفاده از فرم milliCPU به جای فرم اعشاری مشخص کنید.\n\nبرای مثال، فرض کنید پادی (Pod) دارید که از 5m یا 0.005 واحد CPU استفاده می‌کند و می‌خواهید منابع CPU آن را کاهش دهید. در صورت استفاده از فرم اعشاری، تشخیص اینکه مقدار 0.0005 برای CPU نامعتبر است دشوارتر است؛ در حالی که با استفاده از فرم milliCPU، تشخیص نامعتبر بودن مقدار 0.5m آسان‌تر خواهد بود."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L128-L139",
+          "text": "واحدهای منابع حافظه\n\nمحدودیت‌ها و درخواست‌ها برای memory با واحد بایت اندازه‌گیری می‌شوند. می‌توانید حافظه را به صورت یک عدد صحیح ساده یا به صورت یک عدد با ممیز ثابت با استفاده از یکی از این پسوندهای کمیت بیان کنید:\nE، P، T، G، M، k. همچنین می‌توانید از معادل‌های توان دو استفاده کنید: Ei، Pi، Ti، Gi، Mi، Ki. API Kubernetes همچنین m را به عنوان پسوند مجاز می‌داند (برای میلی‌بایت: ۱/۱۰۰۰ یک بایت)، اما این برای مشخص کردن مفید نیست: شما همیشه باید تعداد صحیحی از بایت‌ها یا گاهی اوقات قطعات بزرگتری مانند مضرب‌هایی از ۱ گیگابایت را اختصاص دهید.\n\nدر اینجا چند نمونه از مقادیر حافظه که تقریباً همان مقدار را نشان می‌دهند، آورده شده است:\n\n128974848, 129e6, 129M, 128974848000m, 123Mi\n\nبه کوچکی و بزرگی حروف پسوندها توجه کنید. \"M\" به معنی مگابایت است، در حالی که \"m\" به معنی میلی‌بایت است. اگر شما درخواست \"400 متر\" حافظه را دارید، این درخواست برای 0.4 بایت است. کسی که این را تایپ می‌کند احتمالاً منظورش درخواست 400 مگابایت (400Mi) یا 400 مگابایت (400M) بوده است."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L183-L192",
+          "text": "نحوه زمان‌بندی پادها با درخواست‌های منابع\n\nوقتی یک پاد ایجاد می‌کنید، زمان‌بند کوبرنتیز یک گره را برای اجرا روی پاد انتخاب می‌کند. هر گره برای هر یک از انواع منابع، حداکثر ظرفیتی دارد: مقدار CPU و حافظه‌ای که می‌تواند برای پادها فراهم کند. زمان‌بند تضمین می‌کند که برای هر نوع منبع، مجموع درخواست‌های منبع کانتینرهای زمان‌بندی‌شده کمتر از ظرفیت گره باشد. توجه داشته باشید که اگرچه میزان استفاده واقعی از منابع حافظه یا CPU در گره‌ها بسیار کم است، اما اگر بررسی ظرفیت با شکست مواجه شود، زمان‌بند همچنان از قرار دادن پاد روی یک گره خودداری می‌کند. این امر از کمبود منابع در یک گره در زمانی که استفاده از منابع بعداً افزایش می‌یابد، به عنوان مثال، در طول اوج روزانه نرخ درخواست، جلوگیری می‌کند.\n\nنحوه اعمال درخواست‌ها و محدودیت‌های منابع توسط کوبرنتیز\n\nوقتی kubelet یک کانتینر را به عنوان بخشی از یک پاد شروع می‌کند، kubelet درخواست‌ها و محدودیت‌های آن کانتینر برای حافظه و CPU را به زمان اجرای کانتینر منتقل می‌کند.\n\nدر لینوکس، زمان اجرای کانتینر معمولاً هسته cgroups را پیکربندی می‌کند که محدودیت‌های تعریف شده توسط شما را اعمال و اجرا کند."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L195-L207",
+          "text": "محدودیت CPU یک سقف مشخص برای میزان زمان CPU که کانتینر می‌تواند استفاده کند، تعریف می‌کند.\nدر طول هر بازه زمانی (برش زمانی)، هسته لینوکس بررسی می‌کند که آیا از این محدودیت تجاوز شده است یا خیر. در این صورت، هسته قبل از اجازه دادن به آن گروه c برای از سرگیری اجرا، منتظر می‌ماند.\n\nدرخواست CPU معمولاً یک وزن‌دهی را تعریف می‌کند. اگر چندین کانتینر مختلف (cgroups) بخواهند روی یک سیستم رقابتی اجرا شوند، به بارهای کاری با درخواست‌های CPU بزرگتر، زمان CPU بیشتری نسبت به بارهای کاری با درخواست‌های کوچک اختصاص داده می‌شود.\nدرخواست حافظه عمدتاً در طول زمان‌بندی پاد استفاده می‌شود. در گره‌ای که از\ncgroups v2 استفاده می‌کند، مجری کانتینر ممکن است از درخواست حافظه به عنوان راهنمایی برای تنظیم\nmemory.min و memory.low استفاده کند.\nمحدودیت حافظه، محدودیت حافظه را برای آن cgroup تعریف می‌کند. اگر کانتینر سعی کند حافظه بیشتری از این محدودیت اختصاص دهد، زیرسیستم خارج از حافظه هسته لینوکس فعال می‌شود و معمولاً با متوقف کردن یکی از فرآیندهای کانتینر که سعی در تخصیص حافظه داشته است، مداخله می‌کند. اگر آن فرآیند PID کانتینر ۱ باشد و کانتینر به عنوان قابل راه‌اندازی مجدد علامت‌گذاری شده باشد، کوبرنتیز کانتینر را مجدداً راه‌اندازی می‌کند.\nمحدودیت حافظه برای پاد یا کانتینر می‌تواند برای صفحات موجود در حجم های دارای پشتیبانی حافظه، مانند emptyDir، نیز اعمال شود. kubelet حجم های tmpfs emptyDir را به عنوان استفاده از حافظه کانتینر، به جای ephemeral storage محلی، ردیابی می‌کند.\nهنگام استفاده از emptyDir دارای پشتیبانی حافظه، حتماً نکات زیر را بررسی کنید.\n\nاگر یک کانتینر از درخواست حافظه خود فراتر رود و گره‌ای که روی آن اجرا می‌شود به طور کلی با کمبود حافظه مواجه شود، احتمالاً پاد که کانتینر به آن تعلق دارد،\nاخراج شده."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L213-L234",
+          "text": "تغییر اندازه منابع کانتینر\n\nپس از ایجاد یک پاد، ممکن است نیاز به تنظیم منابع CPU یا حافظه آن بر اساس الگوهای استفاده واقعی داشته باشید. کوبرنتیز دو رویکرد برای تغییر اندازه منابع پاد ارائه می‌دهد:\n\nتغییر اندازه درجا\n\nشما می‌توانید requests و limits پردازنده و حافظه و کانتینرها را در یک پاد در حال اجرا بدون ایجاد مجدد آن تغییر دهید. به این کار «مقیاس‌بندی عمودی پاد درجا» یا «تغییر اندازه پاد درجا» می‌گویند. برای انجام تغییر اندازه درجا، مشخصات منابع کانتینر را با استفاده از زیرمنبع «/resize» پاد به‌روزرسانی کنید. می‌توانید با تنظیم فیلد «resizePolicy» در مشخصات کانتینر، کنترل کنید که آیا راه‌اندازی مجدد کانتینر لازم است یا خیر.\n\nتغییر اندازه درجا در حال حاضر برای منابع سطح کانتینر اعمال می‌شود. برای تغییر اندازه منابع سطح پاد، به تغییر اندازه‌ی منابع CPU و حافظه‌ی پاد. مراجعه کنید.\n\nتغییر اندازه با راه‌اندازی پادهای جایگزین\n\nرویکرد بومی ابری برای تغییر منابع یک پاد، به‌روزرسانی الگوی پاد در شیء بار کاری (مانند Deployment یا StatefulSet) و اجازه دادن به کنترل‌کننده بار کاری برای جایگزینی پادها با پادهای جدیدی است که منابع به‌روزرسانی‌شده را دارند. این رویکرد با هر نسخه کوبرنتیز کار می‌کند و می‌تواند هر مشخصات پاد را تغییر دهد.\n\nبرای جزئیات بیشتر درباره تغییر اندازه پاد، به تغییر اندازه‌ی پادها. مراجعه کنید.\n\nبرای مشاهده دستورالعمل‌های دقیق درباره تغییر اندازه درجا تغییر اندازه‌ی منابع CPU و Memory اختصاص‌یافته به کانتینرها. مراجعه کنید.\nهمچنین می‌توانید از مقیاس‌بند خودکار عمودی پاد برای مدیریت خودکار توصیه‌های منابع پاد استفاده کنید."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/configuration/manage-resources-containers.md?plain=1#L243-L258",
+          "text": "ملاحظات مربوط به درایوهای emptyDir با پشتیبانی حافظه\n\nاگر برای یک حجم (volume) از نوع emptyDir مقدار sizeLimit را تعیین نکنید، آن حجم ممکن است تا سقفِ محدودیت حافظه‌ی پاد (Pod.spec.containers[].resources.limits.memory) را اشغال کند. چنانچه محدودیتی برای حافظه تعیین نکرده باشید، پاد هیچ سقف مشخصی برای مصرف حافظه نخواهد داشت و می‌تواند تمام حافظه‌ی موجود در گره (node) را مصرف کند. کوبرنتیز (Kubernetes) زمان‌بندی پادها را بر اساس درخواست‌های منابع (Pod.spec.containers[].resources.requests) انجام می‌دهد و هنگام تصمیم‌گیری درباره‌ی امکان استقرار یک پاد جدید روی گره، میزان مصرف حافظه فراتر از مقدار درخواست‌شده را در نظر نمی‌گیرد. این وضعیت می‌تواند منجر به «محرومیت از سرویس» (DoS) شود و سیستم‌عامل را وادار به اجرای فرآیندهای مدیریت وضعیت کمبود حافظه (OOM) کند. امکان ایجاد هر تعداد emptyDir وجود دارد که می‌توانند تمام حافظه‌ی موجود در گره را مصرف کرده و احتمال وقوع خطای OOM را افزایش دهند.\n\nاز منظر مدیریت حافظه، شباهت‌هایی بین زمانی که یک فرآیند از حافظه به عنوان ناحیه کاری استفاده می‌کند و زمانی که از emptyDir با پشتیبانی حافظه استفاده می‌کند، وجود دارد. اما هنگام استفاده از حافظه به عنوان یک حجم، مانند emptyDir با پشتیبانی حافظه، نکات دیگری نیز وجود دارد که باید به آنها توجه کنید:\n\nفایل‌های ذخیره شده در یک درایو حافظه‌دار تقریباً به طور کامل توسط برنامه کاربر مدیریت می‌شوند. برخلاف زمانی که به عنوان یک ناحیه کاری برای یک فرآیند استفاده می‌شود، نمی‌توانید به چیزهایی مانند جمع‌آوری زباله در سطح زبان تکیه کنید.\nهدف از نوشتن فایل‌ها در یک volume، ذخیره داده‌ها یا انتقال آن بین برنامه‌ها است. نه کوبرنتیز و نه سیستم عامل ممکن است به طور خودکار فایل‌ها را از یک volume حذف کنند، بنابراین حافظه استفاده شده توسط آن فایل‌ها زمانی که سیستم یا پاد تحت فشار حافظه هستند، قابل بازیابی نیست.\nیک emptyDir با پشتیبانی حافظه به دلیل عملکردش مفید است، اما حافظه\nبه طور کلی از نظر اندازه بسیار کوچکتر و از نظر هزینه بسیار بالاتر از سایر رسانه‌های ذخیره‌سازی، مانند دیسک‌ها یا SSDها است. استفاده از مقادیر زیاد حافظه برای حجم‌های emptyDir ممکن است بر عملکرد عادی پاد شما یا کل گره تأثیر بگذارد، بنابراین باید با دقت استفاده شود.\n\nاگر در حال مدیریت یک کلاستر یا فضای نام هستید، می‌توانید ResourceQuota را نیز تنظیم کنید که استفاده از حافظه را محدود می‌کند؛ همچنین می‌توانید برای اجرای بیشتر، یک LimitRange تعریف کنید.\nاگر برای هر پاد یک spec.containers[].resources.limits.memory تعیین کنید، حداکثر اندازه یک volume با emptyDir، محدودیت حافظه آن پاد خواهد بود.\nبه عنوان یک جایگزین، یک مدیر کلاستر می‌تواند با استفاده از یک مکانیسم سیاست‌گذاری مانند ValidatingAdmissionPolicy، محدودیت‌های اندازه را برای volumeهای emptyDir در پادهای جدید اعمال کند."
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "launch-01",
+      "lang": "en",
+      "query": "Do I have to finish the first release before opening the source?",
+      "evidence": {
+        "launch:1": "You can open source an idea, a work in progress, or after years of being closed source."
+      },
+      "near_miss": "launch:3"
+    },
+    {
+      "id": "launch-02",
+      "lang": "en",
+      "query": "How does GitHub know which project documents to surface automatically?",
+      "evidence": {
+        "launch:1": "If your project is on GitHub, putting these files in your root directory with the recommended filenames will help GitHub recognize and automatically surface them to your readers."
+      },
+      "near_miss": "launch:5"
+    },
+    {
+      "id": "launch-03",
+      "lang": "en",
+      "query": "Which three licenses does the launch guide describe as popular?",
+      "evidence": {
+        "launch:2": "MIT, Apache 2.0, and GPLv3 are the most popular open source licenses, but there are other options to choose from."
+      },
+      "near_miss": "launch:1"
+    },
+    {
+      "id": "launch-04",
+      "lang": "en",
+      "query": "Where should I warn people that the software isn't production ready?",
+      "evidence": {
+        "launch:3": "If you don't want to accept contributions, or your project is not yet ready for production, write this information down."
+      },
+      "near_miss": "launch:1"
+    },
+    {
+      "id": "launch-05",
+      "lang": "en",
+      "query": "Which file should answer basic user questions, and which should explain how to set up and run the tests?",
+      "evidence": {
+        "launch:3": "In your README, try to answer the following questions: What does this project do? Why is this project useful? How do I get started? Where can I get more help, if I need it?",
+        "launch:4": "How to set up your environment and run tests In addition to technical details, a CONTRIBUTING file"
+      },
+      "near_miss": "launch:1"
+    },
+    {
+      "id": "launch-06",
+      "lang": "en",
+      "query": "What templates could I point bug reporters to in the contribution guide?",
+      "evidence": {
+        "launch:4": "How to file a bug report (try using issue and pull request templates)"
+      },
+      "near_miss": "launch:3"
+    },
+    {
+      "id": "launch-07",
+      "lang": "en",
+      "query": "Which ready-made behavior policy do Rails and Swift use?",
+      "evidence": {
+        "launch:5": "The Contributor Covenant is a drop-in code of conduct that is used by over 40,000 open source projects, including Kubernetes, Rails, and Swift."
+      },
+      "near_miss": "launch:2"
+    },
+    {
+      "id": "launch-08",
+      "lang": "en",
+      "query": "Where should the conduct policy live and how should the readme point to it?",
+      "evidence": {
+        "launch:5": "Keep the file in your project's root directory so it's easy to find, and link to it from your README."
+      },
+      "near_miss": "launch:1"
+    },
+    {
+      "id": "launch-09",
+      "lang": "en",
+      "query": "Why start an extension's name with the name of another project?",
+      "evidence": {
+        "launch:6": "If you're building upon an existing project, using their name as a prefix can help clarify what your project does (for example, node-fetch brings window.fetch to Node.js)."
+      },
+      "near_miss": "launch:7"
+    },
+    {
+      "id": "launch-10",
+      "lang": "en",
+      "query": "What cultural and trademark issues should I check before settling on a witty name?",
+      "evidence": {
+        "launch:6": "Puns are fun, but remember that some jokes might not translate to other cultures or people with different experiences from you.",
+        "launch:7": "You can check the WIPO Global Brand Database for trademark conflicts."
+      },
+      "near_miss": "launch:5"
+    },
+    {
+      "id": "launch-11",
+      "lang": "en",
+      "query": "Is it worth claiming a social handle before I plan to use it?",
+      "evidence": {
+        "launch:7": "Ideally, reserve those names now for peace of mind, even if you don't intend to use them just yet."
+      },
+      "near_miss": "launch:6"
+    },
+    {
+      "id": "launch-12",
+      "lang": "fa",
+      "query": "برای انتشار پروژه باید متن مجوز را خودم بنویسم یا می‌توانم از مجوز موجود استفاده کنم؟",
+      "evidence": {
+        "launch:2": "The good news is that you can copy and paste an existing license into your repository."
+      },
+      "near_miss": "launch:5"
+    },
+    {
+      "id": "launch-13",
+      "lang": "fa",
+      "query": "کدام پایگاه داده برای بررسی تداخل نام پروژه با علامت تجاری پیشنهاد شده؟",
+      "evidence": {
+        "launch:7": "You can check the WIPO Global Brand Database for trademark conflicts."
+      },
+      "near_miss": "launch:6"
+    },
+    {
+      "id": "launch-14",
+      "lang": "en",
+      "query": "How many characters does GitHub allow in a repository name?",
+      "evidence": {},
+      "near_miss": "launch:6",
+      "unanswerable_reason": "The guide suggests a name prefix but gives no maximum length for a repository name."
+    },
+    {
+      "id": "launch-15",
+      "lang": "en",
+      "query": "Under Apache 2.0, which kind of lawsuit terminates the patent license?",
+      "evidence": {},
+      "near_miss": "launch:2",
+      "unanswerable_reason": "The launch guide lists licenses, not the termination provisions of Apache 2.0."
+    },
+    {
+      "id": "audience-01",
+      "lang": "en",
+      "query": "Before promoting my project, whose needs should shape the pitch?",
+      "evidence": {
+        "audience:1": "As you think about your project's message and value, try to view them through the lens of what users and contributors might want."
+      },
+      "near_miss": "audience:5"
+    },
+    {
+      "id": "audience-02",
+      "lang": "en",
+      "query": "No project account yet. Which handle can I give people instead?",
+      "evidence": {
+        "audience:2": "If you don't wish to set up outlets for your project yet, promote your own Twitter or GitHub handle in everything you do."
+      },
+      "near_miss": "launch:7"
+    },
+    {
+      "id": "audience-03",
+      "lang": "en",
+      "query": "Where do I put my contact details when I speak at a meetup?",
+      "evidence": {
+        "audience:2": "If you speak at a meetup or event, make sure that your contact information is included in your bio or slides."
+      },
+      "near_miss": "audience:6"
+    },
+    {
+      "id": "audience-04",
+      "lang": "en",
+      "query": "Examples of project websites besides Django's",
+      "evidence": {
+        "audience:3": "Yeoman, Vagrant, and Middleman are a few examples of excellent, comprehensive websites."
+      },
+      "near_miss": "audience:2"
+    },
+    {
+      "id": "audience-05",
+      "lang": "en",
+      "query": "Why would a standalone website reassure a hesitant user?",
+      "evidence": {
+        "audience:3": "Having a website also suggests that your project is active which will make your audience feel more comfortable using it."
+      },
+      "near_miss": "audience:8"
+    },
+    {
+      "id": "audience-06",
+      "lang": "en",
+      "query": "What existing forums could I use to find an audience for a developer tool?",
+      "evidence": {
+        "audience:4": "If your open source project is a software project, you can probably find your audience on Stack Overflow, Reddit, Hacker News, or Quora."
+      },
+      "near_miss": "audience:5"
+    },
+    {
+      "id": "audience-07",
+      "lang": "en",
+      "query": "Which online communities could I try, and how should I reply when someone there has the problem my tool solves?",
+      "evidence": {
+        "audience:4": "If your open source project is a software project, you can probably find your audience on Stack Overflow, Reddit, Hacker News, or Quora.",
+        "audience:5": "Answer their question and find a tactful way, when appropriate, to suggest your project as a solution."
+      },
+      "near_miss": "audience:8"
+    },
+    {
+      "id": "audience-08",
+      "lang": "en",
+      "query": "My first announcement went unnoticed. What else can I try?",
+      "evidence": {
+        "audience:5": "If you don't get a response the first time, try a different tactic, or look for ways to add value to others' work first."
+      },
+      "near_miss": "audience:4"
+    },
+    {
+      "id": "audience-09",
+      "lang": "en",
+      "query": "Where can a novice speaker start and what bigger event should they aim for later?",
+      "evidence": {
+        "audience:6": "If you're new to public speaking, start by finding a local meetup that's related to the language or ecosystem of your project.",
+        "audience:7": "Look for conferences that are specific to your language or ecosystem."
+      },
+      "near_miss": "audience:2"
+    },
+    {
+      "id": "audience-10",
+      "lang": "en",
+      "query": "How can I infer who attends a conference before submitting my proposal?",
+      "evidence": {
+        "audience:7": "You can often get a sense of your audience by looking at a conference's speakers."
+      },
+      "near_miss": "audience:6"
+    },
+    {
+      "id": "audience-11",
+      "lang": "en",
+      "query": "Can contributing to other projects lead to a formal relationship with them?",
+      "evidence": {
+        "audience:8": "Developing relationships with other open source projects can even lead to official partnerships."
+      },
+      "near_miss": "audience:5"
+    },
+    {
+      "id": "audience-12",
+      "lang": "fa",
+      "query": "برای مخزنی که روی گیت‌هاب است با چه سرویسی سایت معرفی بسازم؟",
+      "evidence": {
+        "audience:3": "If your project is hosted on GitHub, you can use GitHub Pages to easily make a website."
+      },
+      "near_miss": "audience:2"
+    },
+    {
+      "id": "audience-13",
+      "lang": "fa",
+      "query": "برای اولین سخنرانی‌ام استرس دارم؛ موقع نوشتن متن ارائه روی چه چیزی تمرکز کنم؟",
+      "evidence": {
+        "audience:6": "As you write your talk, focus on what your audience will find interesting and get value out of."
+      },
+      "near_miss": "audience:7"
+    },
+    {
+      "id": "audience-14",
+      "lang": "en",
+      "query": "When does the call for talks at PyCon close this year?",
+      "evidence": {},
+      "near_miss": "audience:7",
+      "unanswerable_reason": "No submission deadline or specific conference calendar appears in these pages."
+    },
+    {
+      "id": "audience-15",
+      "lang": "en",
+      "query": "How much monthly traffic does GitHub Pages allow?",
+      "evidence": {},
+      "near_miss": "audience:3",
+      "unanswerable_reason": "The website examples do not include bandwidth quotas for the hosting service."
+    },
+    {
+      "id": "income-01",
+      "lang": "en",
+      "query": "Why might a developer decline donations even if their hobby project takes time?",
+      "evidence": {
+        "income:1": "They enjoy thinking of open source as a hobby or creative escape and don't want to feel financially obligated to work on their projects."
+      },
+      "near_miss": "income:2"
+    },
+    {
+      "id": "income-02",
+      "lang": "en",
+      "query": "My company doesn't use the library I maintain. What recruiting argument could I make for paid time?",
+      "evidence": {
+        "income:2": "Maybe your employer doesn't use the project, but they use Python, and maintaining a popular Python project helps attract new Python developers."
+      },
+      "near_miss": "income:8"
+    },
+    {
+      "id": "income-03",
+      "lang": "en",
+      "query": "Which employer is cited for publicizing its involvement in open source on its website?",
+      "evidence": {
+        "income:3": "For example: Some companies, like Netflix, have websites that highlight their involvement in open source"
+      },
+      "near_miss": "income:2"
+    },
+    {
+      "id": "income-04",
+      "lang": "en",
+      "query": "Which services funded Homebrew and the Redux crowdfunding campaign, respectively?",
+      "evidence": {
+        "income:3": "@Homebrew (and many other maintainers and organizations) fund their work through GitHub Sponsors @gaearon funded his work on Redux through a Patreon crowdfunding campaign"
+      },
+      "near_miss": "income:5"
+    },
+    {
+      "id": "income-05",
+      "lang": "en",
+      "query": "Which bounty site funded localization work for MetaMask?",
+      "evidence": {
+        "income:4": "@mamiM did Japanese translations for @MetaMask after the issue was funded on Bounties Network."
+      },
+      "near_miss": "income:7"
+    },
+    {
+      "id": "income-06",
+      "lang": "en",
+      "query": "Where does webpack collect contributions from companies and individuals?",
+      "evidence": {
+        "income:5": "webpack raises money from companies and individuals through OpenCollective"
+      },
+      "near_miss": "income:3"
+    },
+    {
+      "id": "income-07",
+      "lang": "en",
+      "query": "What operating expense could sponsorship cover, and what could I sell to bring in recurring revenue instead?",
+      "evidence": {
+        "income:5": "Organizational funding might go towards paying current contributors, covering the costs of running the project (such as hosting fees), or investing in new features or ideas.",
+        "income:6": "Create a revenue stream Depending on your project, you may be able to charge for commercial support, hosted options, or additional features."
+      },
+      "near_miss": "income:8"
+    },
+    {
+      "id": "income-08",
+      "lang": "en",
+      "query": "Which nonprofit in the examples charges for a managed service?",
+      "evidence": {
+        "income:6": "Ghost is a nonprofit with a paid managed service"
+      },
+      "near_miss": "income:5"
+    },
+    {
+      "id": "income-09",
+      "lang": "en",
+      "query": "Who provided the grant for Libraries.io?",
+      "evidence": {
+        "income:7": "Libraries.io received a grant from the Sloan Foundation"
+      },
+      "near_miss": "metrics:4"
+    },
+    {
+      "id": "income-10",
+      "lang": "en",
+      "query": "Can an individual receive a grant directly, and what organizational requirement might another funder impose?",
+      "evidence": {
+        "income:7": "Sometimes, grants can be paid out to individuals without setting up a legal entity for the project.",
+        "income:8": "For example, you may need to be a nonprofit or have a nonprofit fiscal sponsor."
+      },
+      "near_miss": "income:2"
+    },
+    {
+      "id": "income-11",
+      "lang": "en",
+      "query": "Should a funding pitch emphasize my salary or the deliverables?",
+      "evidence": {
+        "income:8": "Focus on project milestones or outcomes rather than paying a salary."
+      },
+      "near_miss": "income:1"
+    },
+    {
+      "id": "income-12",
+      "lang": "fa",
+      "query": "هزینهٔ کار روی مهاجرت ساختار پایگاه داده در جنگو با چه کارزاری تأمین شد؟",
+      "evidence": {
+        "income:3": "@andrewgodwin funded work on Django schema migrations through a Kickstarter campaign"
+      },
+      "near_miss": "income:7"
+    },
+    {
+      "id": "income-13",
+      "lang": "fa",
+      "query": "غیر از آمار چه شواهدی برای نشان دادن استقبال از پروژه به حامی مالی ارائه بدهم؟",
+      "evidence": {
+        "income:8": "Traction Try to collect evidence that your project matters, whether it's metrics, anecdotes, or testimonials."
+      },
+      "near_miss": "income:5"
+    },
+    {
+      "id": "income-14",
+      "lang": "en",
+      "query": "How much money did the Redux Patreon campaign raise in its first year?",
+      "evidence": {},
+      "near_miss": "income:3",
+      "unanswerable_reason": "The source identifies Patreon as a platform but reports no campaign proceeds."
+    },
+    {
+      "id": "income-15",
+      "lang": "en",
+      "query": "Which form do I submit to the Python Software Foundation to apply for a grant?",
+      "evidence": {},
+      "near_miss": "income:7",
+      "unanswerable_reason": "The grant examples name the Python Software Foundation without listing an application procedure."
+    },
+    {
+      "id": "jobs-01",
+      "lang": "en",
+      "query": "What's the length limit for a Kubernetes Job name even if it is a valid DNS subdomain?",
+      "evidence": {
+        "jobs:1": "Even when the name is a DNS subdomain, the name must be no longer than 63 characters."
+      },
+      "near_miss": "jobs:2"
+    },
+    {
+      "id": "jobs-02",
+      "lang": "en",
+      "query": "Which field inside a Job's spec is mandatory?",
+      "evidence": {
+        "jobs:2": "Pod Template The .spec.template is the only required field of the .spec."
+      },
+      "near_miss": "jobs:1"
+    },
+    {
+      "id": "jobs-03",
+      "lang": "en",
+      "query": "Can I use restartPolicy Always in a Job template?",
+      "evidence": {
+        "jobs:2": "Only a RestartPolicy equal to Never or OnFailure is allowed."
+      },
+      "near_miss": "jobs:6"
+    },
+    {
+      "id": "jobs-04",
+      "lang": "en",
+      "query": "Who divides up the work among Pods in the queue pattern?",
+      "evidence": {
+        "jobs:3": "the Pods must coordinate amongst themselves or an external service to determine what each should work on."
+      },
+      "near_miss": "jobs:4"
+    },
+    {
+      "id": "jobs-05",
+      "lang": "en",
+      "query": "What happens if I turn parallelism all the way down to zero?",
+      "evidence": {
+        "jobs:4": "If it is specified as 0, then the Job is effectively paused until it is increased."
+      },
+      "near_miss": "jobs:3"
+    },
+    {
+      "id": "jobs-06",
+      "lang": "en",
+      "query": "I asked for ten parallel workers but only two completions remain. How many can run now?",
+      "evidence": {
+        "jobs:4": "For fixed completion count Jobs, the actual number of pods running in parallel will not exceed the number of remaining completions."
+      },
+      "near_miss": "jobs:5"
+    },
+    {
+      "id": "jobs-07",
+      "lang": "en",
+      "query": "How can a process in an indexed Job read its index from the environment?",
+      "evidence": {
+        "jobs:5": "From the containerized task, in the environment variable JOB_COMPLETION_INDEX."
+      },
+      "near_miss": "jobs:3"
+    },
+    {
+      "id": "jobs-08",
+      "lang": "en",
+      "query": "Two Pods finished for the same index after a node outage. Do both count?",
+      "evidence": {
+        "jobs:5": "In this case, only the first Pod that completes successfully will count towards the completion count and update the status of the Job."
+      },
+      "near_miss": "jobs:3"
+    },
+    {
+      "id": "jobs-09",
+      "lang": "en",
+      "query": "Job retry backoff interval and cap",
+      "evidence": {
+        "jobs:6": "Failed Pods associated with the Job are recreated by the Job controller with an exponential back-off delay (10s, 20s, 40s ...) capped at ten minutes."
+      },
+      "near_miss": "jobs:7"
+    },
+    {
+      "id": "jobs-10",
+      "lang": "en",
+      "query": "How does a per-index retry limit affect the global default, and can a deadline still cut retries short?",
+      "evidence": {
+        "jobs:6": "When .spec.backoffLimitPerIndex is specified, then .spec.backoffLimit defaults to 2147483647 (MaxInt32).",
+        "jobs:7": "Note that a Job's .spec.activeDeadlineSeconds takes precedence over its .spec.backoffLimit."
+      },
+      "near_miss": "jobs:5"
+    },
+    {
+      "id": "jobs-11",
+      "lang": "en",
+      "query": "Why are completed Pods kept around and which Job field makes cleanup automatic?",
+      "evidence": {
+        "jobs:7": "Keeping them around allows you to still view the logs of completed pods to check for errors, warnings, or other diagnostic output.",
+        "jobs:8": "finished resources, by specifying the .spec.ttlSecondsAfterFinished field of the Job."
+      },
+      "near_miss": "jobs:6"
+    },
+    {
+      "id": "jobs-12",
+      "lang": "fa",
+      "query": "برای عیب‌یابی یک Job ناموفق چه سیاستی برای راه‌اندازی مجدد پیشنهاد شده است؟",
+      "evidence": {
+        "jobs:6": "We suggest setting restartPolicy = \"Never\" when debugging the Job or using a logging system to ensure output from failed Jobs is not lost inadvertently."
+      },
+      "near_miss": "jobs:2"
+    },
+    {
+      "id": "jobs-13",
+      "lang": "fa",
+      "query": "وقتی TTL یک Job تمام می‌شود، پاک‌سازی هنوز finalizerها را رعایت می‌کند؟",
+      "evidence": {
+        "jobs:8": "Note that when the Job is deleted, its lifecycle guarantees, such as finalizers, will be honored."
+      },
+      "near_miss": "jobs:7"
+    },
+    {
+      "id": "jobs-14",
+      "lang": "en",
+      "query": "Which kube-controller-manager flag sets the number of concurrent Job sync workers?",
+      "evidence": {},
+      "near_miss": "jobs:6",
+      "unanswerable_reason": "The backoff policy gives delays and retry counts, not the controller's worker configuration."
+    },
+    {
+      "id": "jobs-15",
+      "lang": "en",
+      "query": "Where do I set the time zone of the CronJob that launches this Job?",
+      "evidence": {},
+      "near_miss": "jobs:8",
+      "unanswerable_reason": "Only completion and cleanup are covered; there is no CronJob scheduling syntax."
+    },
+    {
+      "id": "metrics-01",
+      "lang": "fa",
+      "query": "کدام ابزار تحلیلی به Homebrew کمک کرد کارهایش را اولویت‌بندی کند؟",
+      "evidence": {
+        "metrics:1": "به عنوان مثال، پروژۀ متن باز Homebrew دریافت که «Google Analytics» به آن‌ها در اولویت‌بندی کارها کمک می‌کند."
+      },
+      "near_miss": "income:3"
+    },
+    {
+      "id": "metrics-02",
+      "lang": "fa",
+      "query": "فرق تعداد بازدیدهای صفحهٔ پروژه و بازدیدکنندگان یکتا چیست؟",
+      "evidence": {
+        "metrics:2": "تعداد بازدیدها از صفحه: به شما می‌گوید پروژه چند بار دیده شده است تعداد بازدیدکنندگان منحصر به فرد: به شما می‌گوید چند نفر پروژه را دیده‌اند"
+      },
+      "near_miss": "metrics:4"
+    },
+    {
+      "id": "metrics-03",
+      "lang": "fa",
+      "query": "مسیر دیدن سایت‌هایی که برای مخزن گیت‌هاب بازدیدکننده فرستاده‌اند کجاست؟",
+      "evidence": {
+        "metrics:2": "در صفحه پروژۀ خود، روی «Insights» و سپس «Traffic» کلیک کنید."
+      },
+      "near_miss": "metrics:6"
+    },
+    {
+      "id": "metrics-04",
+      "lang": "fa",
+      "query": "می‌شود از تعداد ستاره‌های گیت‌هاب نتیجه گرفت چند نفر واقعاً از پروژه استفاده می‌کنند؟",
+      "evidence": {
+        "metrics:3": "اگرچه «GitHub stars» لزوماً با تعداد دانلودها و استفاده از محتوا ارتباط مستقیمی ندارد"
+      },
+      "near_miss": "metrics:4"
+    },
+    {
+      "id": "metrics-05",
+      "lang": "fa",
+      "query": "برای دنبال کردن آمار چند مدیر بسته در یک جا چه سرویسی هست؟",
+      "evidence": {
+        "metrics:4": "برای پیگیری آمارهای مختلف می‌توانید در میان بسیاری از مدیریت‌های محبوب پیکیج، از Libraries.io استفاده کنید."
+      },
+      "near_miss": "income:7"
+    },
+    {
+      "id": "metrics-06",
+      "lang": "fa",
+      "query": "در نمودارهای ترافیک مخزن کجا بخش‌های پربازدید و کجا تعداد کلون‌های روزانه را ببینم؟",
+      "evidence": {
+        "metrics:2": "محتوای محبوب: به شما می‌گوید، بازدیدکنندگان به کدام بخش پروژۀ شما می‌روند و شمار بازدیدهای صفحه و بازدیدکنندگان منحصر به فرد را نشان می‌دهد.",
+        "metrics:4": "می‌توانید از نمودار کلون clone graph استفاده کنید تا ببینید چند بار پروژۀ شما در یک روز مشخص کپی شده است، که این نمودار براساس کل کلون‌ها (کپی‌ها) و کپی‌های منحصر به فرد مشخص شده است."
+      },
+      "near_miss": "metrics:3"
+    },
+    {
+      "id": "metrics-07",
+      "lang": "fa",
+      "query": "مخزن بازدید زیاد دارد ولی استفاده کم است. چه دو احتمالی را بررسی کنم؟",
+      "evidence": {
+        "metrics:5": "مخاطبان به طور موفقیت‌آمیز با پروژۀ شما ارتباط نمی‌گیرند یا مخاطبان اشتباهی را جذب کرده‌اید"
+      },
+      "near_miss": "metrics:2"
+    },
+    {
+      "id": "metrics-08",
+      "lang": "fa",
+      "query": "چرا کسی که فقط روی یک شاخهٔ فرعی کامیت زده در نمودار Contributors دیده نمی‌شود؟",
+      "evidence": {
+        "metrics:6": "در حال حاضر، این نمودار فقط مشارکت‌کنندگانی که متعهد به شاخۀ پیش‌فرض مرکز ذخیره‌سازی شده‌اند را مشخص می‌کند."
+      },
+      "near_miss": "metrics:7"
+    },
+    {
+      "id": "metrics-09",
+      "lang": "fa",
+      "query": "انباشت issueها و درخواست‌های ادغام باز نشانهٔ نیاز به چه کمکی است؟",
+      "evidence": {
+        "metrics:7": "تعداد مسائل در جریان و درخواست‌های باز pull: اگر بیش از حد زیاد شوند، ممکن است در اولویت‌بندی مسائل و بررسی کدها به کمک نیاز داشته باشید."
+      },
+      "near_miss": "metrics:8"
+    },
+    {
+      "id": "metrics-10",
+      "lang": "fa",
+      "query": "چرا باید مرتب افراد تازه جذب کنیم و حد مشارکت کم در دسته‌بندی مشارکت‌کننده‌ها را چه کسی تعیین می‌کند؟",
+      "evidence": {
+        "metrics:6": "نگهداری، مستلزم ورود مشارکت‌کنندگان جدید است، زیرا مشارکت‌کنندگان فعال قبلی در نهایت به سراغ کارهای دیگر می‌روند.",
+        "metrics:7": "مشارکت‌کنندگان عادی، مشارکت‌کنندگانی با تعهدات کم هستند که البته تعریف «تعهدات کم» به خود شما بستگی دارد و می‌تواند یک یا پنج یا کمتر باشد)"
+      },
+      "near_miss": "metrics:8"
+    },
+    {
+      "id": "metrics-11",
+      "lang": "fa",
+      "query": "برای اندازه‌گیری عملکرد نگهدارنده، چه بازه‌های زمانی را غیر از زمان پاسخ اول ثبت کنیم؟",
+      "evidence": {
+        "metrics:8": "متوسط زمان باز ماندن مسئله بسته شدن مسئله توسط روابط عمومی (PR) بسته شدن مسائل قدیمی متوسط زمان ادغام کردن درخواست‌های pull"
+      },
+      "near_miss": "metrics:7"
+    },
+    {
+      "id": "metrics-12",
+      "lang": "en",
+      "query": "Why might a Ruby forum send better targeted traffic than the front page of Hacker News?",
+      "evidence": {
+        "metrics:5": "زیرا در Hacker News، افراد زیادی پروژۀ شما را پیدا می‌کنند. اگر پروژۀ «Ruby» شما در یک مجمع «Ruby» ارائه شده باشد، به احتمال زیاد نرخ گرایش بالایی از مخاطبان هدف را شاهد خواهید بود."
+      },
+      "near_miss": "metrics:3"
+    },
+    {
+      "id": "metrics-13",
+      "lang": "en",
+      "query": "What time frame is offered in the sample acknowledgement for a contribution awaiting review?",
+      "evidence": {
+        "metrics:8": "«ممنون از درخواست شما! در عرض یک هفته آن را بررسی می‌کنم.»"
+      },
+      "near_miss": "metrics:7"
+    },
+    {
+      "id": "metrics-14",
+      "lang": "fa",
+      "query": "گیت‌هاب تاریخچهٔ نمودار Traffic را چند روز نگه می‌دارد؟",
+      "evidence": {},
+      "near_miss": "metrics:2",
+      "unanswerable_reason": "Traffic is described without a retention period for the charts."
+    },
+    {
+      "id": "metrics-15",
+      "lang": "fa",
+      "query": "چند درصد بازدیدهای Hacker News در مثال راهنما به نصب منجر شد؟",
+      "evidence": {},
+      "near_miss": "metrics:5",
+      "unanswerable_reason": "The text explains how to interpret traffic spikes but supplies no actual conversion figures."
+    },
+    {
+      "id": "community-01",
+      "lang": "fa",
+      "query": "بزرگ‌ترین مشکل کاربران در نظرسنجی سال ۲۰۱۷ گیت‌هاب چه بود؟",
+      "evidence": {
+        "community:1": "نظرسنجی منبع باز( اوپن سورس) 2017 GitHub که مستندات ناقص و گیچ کننده ای را نشان می داد، بزرگترین مشکل برای کاربران منبع باز می باشد."
+      },
+      "near_miss": "community:6"
+    },
+    {
+      "id": "community-02",
+      "lang": "fa",
+      "query": "به ایده‌ای تازه که با محدودهٔ پروژه جور درنمی‌آید چطور پاسخ بدهم؟",
+      "evidence": {
+        "community:1": "اگر یک مشارکتی وجود دارد که شما با آن مخالف هستید، از آنها به خاطر بیان ایده تشکر کرده و توضیح دهید چرا آن ایده با محدوده پروژه تان تناسب ندارد، و اگر مستندات خوبی دارید رو کنید."
+      },
+      "near_miss": "community:7"
+    },
+    {
+      "id": "community-03",
+      "lang": "fa",
+      "query": "اگر چند کاربر یک مشکل یکسان را گزارش کردند، جوابش را کجا بنویسم؟",
+      "evidence": {
+        "community:2": "اگر شما کاربران متعددی را مطلع سازید تا مسئله مشابهی را بررسی کنند، جوابها را در README مستند سازید."
+      },
+      "near_miss": "community:6"
+    },
+    {
+      "id": "community-04",
+      "lang": "fa",
+      "query": "برای گرفتن نظر دیگران دربارهٔ یک به‌روزرسانی بزرگ و ناتمام از چه نشانه‌ای روی PR استفاده کنم؟",
+      "evidence": {
+        "community:2": "برای آن یک بخش درخواست pull اعمال کنید و آن را به عنوان کاری که در حال پیشرفت است نمره دهید (WIP) .از این طریق، افراد دیگر می توانند در پروسه شما اعمال نظر کنند",
+        "contribute:6": "فقط آن را به «WIP» (کار در حال انجام) در کادر عنوان نشانه‌گذاری کنید."
+      },
+      "near_miss": "community:3"
+    },
+    {
+      "id": "community-05",
+      "lang": "fa",
+      "query": "در مطالعهٔ موزیلا بازبینی کد در چه فاصله‌ای با برگشت بیشتر مشارکت‌کننده‌ها همراه بود؟",
+      "evidence": {
+        "community:3": "در‌یک مطالعه موزیلا پی برده است که مشارکت کنندگانی که بررسی های کدگونه را در ظرف 48 ساعت دریافت کرده بودند میزان برگشت و تکرار مشارکت خیلی بیشتری داشتند"
+      },
+      "near_miss": "metrics:8"
+    },
+    {
+      "id": "community-06",
+      "lang": "fa",
+      "query": "چه گزارش‌هایی باید حتی در انجمنی با گفت‌وگوی عمومی راه ارسال خصوصی داشته باشند؟",
+      "evidence": {
+        "community:4": "استثنائات قابل توجهی در مورد ارتباطات عمومی وجود دارد از قبیلِ: موضوعات امنیتی و نقض کدهای رفتاری حساس."
+      },
+      "near_miss": "community:5"
+    },
+    {
+      "id": "community-07",
+      "lang": "fa",
+      "query": "تیم kops در ساعت‌های هفتگی کمک به انجمن چه کارهایی انجام می‌دهد؟",
+      "evidence": {
+        "community:4": "مالکان کاپس با اختصاص زمان اختصاصی برای کار کردن با تازه واردها، کمک به PRs ، و بحث درباره ویژگی های جدید موافقت کرده اند."
+      },
+      "near_miss": "community:3"
+    },
+    {
+      "id": "community-08",
+      "lang": "fa",
+      "query": "اگر رفتار آزاردهنده بعد از تذکر باز هم تکرار شد چه برخوردی پیشنهاد شده است؟",
+      "evidence": {
+        "community:5": "اگر این مسئله دائماً وجود داشت شاید نیاز داشته باشید که از آنها بخواهید تا پروژه تان را ترک کنند. کد رفتاری‌تان می تواند یک رهنمود سازنده برای این مکالمات باشد."
+      },
+      "near_miss": "community:4"
+    },
+    {
+      "id": "community-09",
+      "lang": "fa",
+      "query": "چه برچسب‌هایی برای شروع کار مناسب‌اند و چرا نگهدارنده نباید همهٔ باگ‌های ساده را خودش رفع کند؟",
+      "evidence": {
+        "community:6": "برای مثال تنها اولین دفعه ، « اولین موضوع خوب» یا « مستندات» را برچسب بزنید.",
+        "community:7": "در برابر رفع باگ های ( غیرسرنوشت ساز) ساده مقاومت کنید: در عوض از آنها به عنوان فرصتهایی برای پذیرش مشارکت کنندگان جدید استفاده کنید، یا شخصی که تمایل به مشارکت دارد، را راهنمایی کنید."
+      },
+      "near_miss": "community:3"
+    },
+    {
+      "id": "community-10",
+      "lang": "fa",
+      "query": "چطور در یک انجمن بزرگ از افراد قدردانی کنم و در عین حال یک مدیر جایگزین برای مخزن داشته باشم؟",
+      "evidence": {
+        "community:7": "اگر شما یک انجمن بزرگ دارید، یک خبرنامه منتشر کنید یا یک پست وبلاگی بنویسید که قدردان مشارکت کنندگان هستید.",
+        "community:8": "اگر پروژه تان روی گیت هاب است، آن را از حساب شخصی خود به یک سازمان انتقال دهید و حداقل یک ادمین پشتیبان به آن بیافزایید."
+      },
+      "near_miss": "community:6"
+    },
+    {
+      "id": "community-11",
+      "lang": "fa",
+      "query": "برای همکاری راحت‌تر با افراد خارج تیم، مخزن را از حساب شخصی به کجا منتقل کنیم؟",
+      "evidence": {
+        "community:8": "اگر پروژه تان روی گیت هاب است، آن را از حساب شخصی خود به یک سازمان انتقال دهید و حداقل یک ادمین پشتیبان به آن بیافزایید."
+      },
+      "near_miss": "community:4"
+    },
+    {
+      "id": "community-12",
+      "lang": "en",
+      "query": "Which project gives new contributors a dedicated welcome page?",
+      "evidence": {
+        "community:6": "برای مثال Django یک صفحه ویژه برای خوشامدگویی به مشارکت کنندگان جدید دارد"
+      },
+      "near_miss": "community:1"
+    },
+    {
+      "id": "community-13",
+      "lang": "en",
+      "query": "What did the Cookiecutter maintainer ask a contributor to do instead of fixing the issue himself?",
+      "evidence": {
+        "community:7": "برای مثال،@michaeljoseph از یک مشارکت کننده خواست تا درخواست pull خود را درباره موضوع Cookiecutter به جای تعمیر آن توسط خودش ارائه دهد."
+      },
+      "near_miss": "community:8"
+    },
+    {
+      "id": "community-14",
+      "lang": "fa",
+      "query": "جلسهٔ هفتگی kops چه روزی و به وقت کدام منطقه برگزار می‌شود؟",
+      "evidence": {},
+      "near_miss": "community:4",
+      "unanswerable_reason": "The guide mentions weekly office hours but supplies neither a day nor a time zone."
+    },
+    {
+      "id": "community-15",
+      "lang": "fa",
+      "query": "خبرنامهٔ This Week in Rust را با کدام سرویس ایمیل می‌فرستند؟",
+      "evidence": {},
+      "near_miss": "community:7",
+      "unanswerable_reason": "Creating a newsletter is suggested without naming a mailing service for Rust."
+    },
+    {
+      "id": "contribute-01",
+      "lang": "fa",
+      "query": "توی نمونهٔ دروپال، طراح بدون تغییر کد چطور به بهبود رابط کاربری کمک می‌کند؟",
+      "evidence": {
+        "contribute:1": "مشابه دروپال می‌توانید با هدف بهبود رابط کاربری اقدام به کاربرپژوهی و مطالعاتی از این دست کنید."
+      },
+      "near_miss": "contribute:2"
+    },
+    {
+      "id": "contribute-02",
+      "lang": "fa",
+      "query": "برای کمک به اعضای انجمن در ارائهٔ پیشنهاد سخنرانی چه کاری از دستم برمی‌آید؟",
+      "evidence": {
+        "contribute:1": "به اعضای انجمن کمک کنید تا کنفرانس‌های درستی پیدا و برای کنفرانس پرپوزال خود را ارسال کنند."
+      },
+      "near_miss": "contribute:3"
+    },
+    {
+      "id": "contribute-03",
+      "lang": "fa",
+      "query": "علاوه بر رفع باگ، چه کارهایی برای خودکارسازی و بهبود تست‌های یک پروژه پیشنهاد می‌شود؟",
+      "evidence": {
+        "contribute:2": "نصب پروژه را خودکار کنید ابزارهای مرتبط و تسهیل کننده و تست پروژه را تقویت کنید"
+      },
+      "near_miss": "launch:4"
+    },
+    {
+      "id": "contribute-04",
+      "lang": "fa",
+      "query": "چه کسی فهرست پرسش‌های مصاحبهٔ فرانت‌اند را نگه می‌دارد؟",
+      "evidence": {
+        "contribute:3": "@h5bp یک لیست حاوی سوالاتی جهت مصاحبه برای توسعه دهندگان فرانت اند را نگهداری و مرتب می‌کند"
+      },
+      "near_miss": "contribute:2"
+    },
+    {
+      "id": "contribute-05",
+      "lang": "fa",
+      "query": "قبل از مطرح کردن یک ایده کجا دنبال بحث‌های تکراری بگردم؟",
+      "evidence": {
+        "contribute:4": "فایل README، مسائل حل‌شده یا حل‌نشده، لیست پست و گفتگوهای Stack را به طور سرسری مطالعه کنید."
+      },
+      "near_miss": "contribute:5"
+    },
+    {
+      "id": "contribute-06",
+      "lang": "fa",
+      "query": "از کجا قالب مشارکت پروژه را پیدا کنم و موقع تغییر CSS چه تصویری به درخواست پیوست کنم؟",
+      "evidence": {
+        "contribute:4": "قبل از باز کردن issue یا درخواست ادغام، اسناد مشارکت پروژه را بررسی کنید که معمولاً در فایل‌هایی به نام CONTRIBUTING یا README آورده شدند تا چیزهای خاصی که دنبالش هستید را مطالعه کنید.",
+        "contribute:6": "اگر تغییرات شما حاوی تفاوت‌های HTML/CSS باشد، تصاویر مربوط به قبل و بعد آن را اضافه کنید."
+      },
+      "near_miss": "contribute:5"
+    },
+    {
+      "id": "contribute-07",
+      "lang": "fa",
+      "query": "خودم جواب سؤالی را که در issue پرسیده بودم پیدا کردم؛ حالا چه کنم؟",
+      "evidence": {
+        "contribute:5": "اگر یک issue باز کردید، اما جواب آن را بعدها متوجه شدید، روی issue کامنت بگذارید تا مردم متوجه شوند، سپس issue را ببندید."
+      },
+      "near_miss": "contribute:7"
+    },
+    {
+      "id": "contribute-08",
+      "lang": "fa",
+      "query": "قبل از دست بردن به یک باگ قدیمی که هنوز باز است، از بقیه چه بپرسم؟",
+      "evidence": {
+        "contribute:5": "بنابراین، قبل از شروع کار می‌توانید برای تایید حل شدن یا حل نشدن آن درخوست کامنت بدهید."
+      },
+      "near_miss": "contribute:4"
+    },
+    {
+      "id": "contribute-09",
+      "lang": "fa",
+      "query": "برای کم شدن تعارض با نسخهٔ اصلی، فورکم را چطور به‌روز نگه دارم؟",
+      "evidence": {
+        "contribute:6": "نسخه محلی خود را به مخزن بالادستی متصل کنید. هر از چندگاهی با دستور Pull آخرین نسخه تغییرات در مخزن اصلی را دریافت کنید"
+      },
+      "near_miss": "contribute:4"
+    },
+    {
+      "id": "contribute-10",
+      "lang": "fa",
+      "query": "بعد از چند روز بی‌جوابی به مشارکتم می‌توانم محترمانه پیگیری کنم؟",
+      "evidence": {
+        "contribute:7": "اگر بیش از یک هفته جوابی برایتان ارسال نشد، به طور مودبانه می‌توانید درخواست جواب دهید و از کسی بخواهید درخواست شما را بررسی کند."
+      },
+      "near_miss": "contribute:8"
+    },
+    {
+      "id": "contribute-11",
+      "lang": "fa",
+      "query": "برای پیگیری PR بی‌جواب پیام خصوصی بدهم؟ اگر بعداً اصلاحی خواستند که بلد نبودم چه کنم؟",
+      "evidence": {
+        "contribute:7": "به صورت خصوصی با آن شخص تماس نگیرید.",
+        "contribute:8": "اگر نمی‌دانید چگونه تغییرات درخواستی را اعمال کنید، ابتدا دربارهٔ مسئله تحقیق کنید و در صورت نیاز کمک بخواهید."
+      },
+      "near_miss": "contribute:6"
+    },
+    {
+      "id": "contribute-12",
+      "lang": "en",
+      "query": "Who curates the lists known as awesome in the non-software examples?",
+      "evidence": {
+        "contribute:3": "@sindresorhus لیست‌هایی موسوم به «awesome» گردآوری و تنظیم می‌کند"
+      },
+      "near_miss": "contribute:1"
+    },
+    {
+      "id": "contribute-13",
+      "lang": "en",
+      "query": "In the OpenSauced example, what should I do if I can no longer work on my assigned issue?",
+      "evidence": {
+        "contribute:8": "به نگهدارنده اطلاع دهید تا بتواند آن را برای مشارکت فرد دیگری باز کند؛ همان‌طور که @RitaDee در یک Issue از مخزن OpenSauced این کار را انجام داد."
+      },
+      "near_miss": "contribute:5"
+    },
+    {
+      "id": "contribute-14",
+      "lang": "fa",
+      "query": "نام شاخه برای اصلاح غلط املایی باید با چه پیشوندی شروع شود؟",
+      "evidence": {},
+      "near_miss": "contribute:6",
+      "unanswerable_reason": "The walkthrough recommends a branch but specifies no naming convention or required prefix."
+    },
+    {
+      "id": "contribute-15",
+      "lang": "fa",
+      "query": "اولین سؤال فهرست مصاحبهٔ فرانت‌اند h5bp چیست؟",
+      "evidence": {},
+      "near_miss": "contribute:3",
+      "unanswerable_reason": "The list is mentioned, but no sample interview questions are reproduced."
+    },
+    {
+      "id": "resources-01",
+      "lang": "fa",
+      "query": "اگر فقط limit بنویسم و هیچ پیش‌فرضی برای request اعمال نشود، کوبرنتیز چه درخواستی ثبت می‌کند؟",
+      "evidence": {
+        "resources:1": "کوبرنتیز محدودیتی را که تعیین کرده‌اید کپی می‌کند و از آن به عنوان مقدار درخواستی برای منبع استفاده می‌کند."
+      },
+      "near_miss": "resources:5"
+    },
+    {
+      "id": "resources-02",
+      "lang": "fa",
+      "query": "چرا کانتینر ممکن است بلافاصله بعد از عبور از حد حافظه متوقف نشود؟",
+      "evidence": {
+        "resources:1": "بنابراین، کانتینری که بیش از حد حافظه اختصاص می‌دهد، ممکن است بلافاصله از بین نرود."
+      },
+      "near_miss": "resources:6"
+    },
+    {
+      "id": "resources-03",
+      "lang": "fa",
+      "query": "با محدودیت hugepages-2Mi برابر 80Mi چند صفحهٔ بزرگ می‌توان تخصیص داد؟",
+      "evidence": {
+        "resources:2": "اگر کانتینر سعی کند بیش از ۴۰ صفحه بزرگ ۲ میبایتی (در مجموع ۸۰ میبایت) را اختصاص دهد، این تخصیص با شکست مواجه می‌شود."
+      },
+      "near_miss": "resources:4"
+    },
+    {
+      "id": "resources-04",
+      "lang": "fa",
+      "query": "آیا 500m پردازنده روی یک گره ۴۸ هسته‌ای به معنی نصف همهٔ هسته‌هاست؟",
+      "evidence": {
+        "resources:3": "برای مثال، 500m CPU تقریباً همان مقدار قدرت محاسباتی را نشان می‌دهد، چه آن کانتینر روی یک دستگاه تک هسته‌ای، دو هسته‌ای یا 48 هسته‌ای اجرا شود."
+      },
+      "near_miss": "resources:6"
+    },
+    {
+      "id": "resources-05",
+      "lang": "fa",
+      "query": "چرا برای CPU نمی‌توانم مقدار 0.5m ثبت کنم؟",
+      "evidence": {
+        "resources:3": "کوبرنتیز به شما اجازه نمی‌دهد منابع CPU را با دقتی کمتر از 1m یا 0.001 CPU مشخص کنید."
+      },
+      "near_miss": "resources:4"
+    },
+    {
+      "id": "resources-06",
+      "lang": "fa",
+      "query": "پسوند m برای مقدار CPU و برای حافظه چه تفاوتی دارد؟",
+      "evidence": {
+        "resources:3": "برای واحدهای منابع CPU، عبارت 0.1 معادل عبارت 100m است که می‌تواند به صورت \"صد میلی‌پوینت\" خوانده شود.",
+        "resources:4": "API Kubernetes همچنین m را به عنوان پسوند مجاز می‌داند (برای میلی‌بایت: ۱/۱۰۰۰ یک بایت)"
+      },
+      "near_miss": "resources:2"
+    },
+    {
+      "id": "resources-07",
+      "lang": "fa",
+      "query": "گره فعلاً بیکار است، چرا زمان‌بند به خاطر مجموع درخواست‌ها پاد جدید را روی آن نمی‌گذارد؟",
+      "evidence": {
+        "resources:5": "توجه داشته باشید که اگرچه میزان استفاده واقعی از منابع حافظه یا CPU در گره‌ها بسیار کم است، اما اگر بررسی ظرفیت با شکست مواجه شود، زمان‌بند همچنان از قرار دادن پاد روی یک گره خودداری می‌کند."
+      },
+      "near_miss": "resources:1"
+    },
+    {
+      "id": "resources-08",
+      "lang": "fa",
+      "query": "در cgroups v2 درخواست حافظه می‌تواند راهنمای تنظیم کدام دو پارامتر باشد؟",
+      "evidence": {
+        "resources:6": "در گره‌ای که از cgroups v2 استفاده می‌کند، مجری کانتینر ممکن است از درخواست حافظه به عنوان راهنمایی برای تنظیم memory.min و memory.low استفاده کند."
+      },
+      "near_miss": "resources:1"
+    },
+    {
+      "id": "resources-09",
+      "lang": "fa",
+      "query": "فضای tmpfs در emptyDir جزو چه منبعی حساب می‌شود و اگر sizeLimit نداشته باشد تا چه سقفی رشد می‌کند؟",
+      "evidence": {
+        "resources:6": "kubelet حجم های tmpfs emptyDir را به عنوان استفاده از حافظه کانتینر، به جای ephemeral storage محلی، ردیابی می‌کند.",
+        "resources:8": "اگر برای یک حجم (volume) از نوع emptyDir مقدار sizeLimit را تعیین نکنید، آن حجم ممکن است تا سقفِ محدودیت حافظه‌ی پاد (Pod.spec.containers[].resources.limits.memory) را اشغال کند."
+      },
+      "near_miss": "resources:1"
+    },
+    {
+      "id": "resources-10",
+      "lang": "fa",
+      "query": "موقع تغییر اندازهٔ درجا کدام فیلد تعیین می‌کند کانتینر باید از نو اجرا شود؟",
+      "evidence": {
+        "resources:7": "می‌توانید با تنظیم فیلد «resizePolicy» در مشخصات کانتینر، کنترل کنید که آیا راه‌اندازی مجدد کانتینر لازم است یا خیر."
+      },
+      "near_miss": "resources:5"
+    },
+    {
+      "id": "resources-11",
+      "lang": "fa",
+      "query": "برای پاک شدن فایل‌های emptyDir حافظه‌ای می‌توانم روی garbage collector زبان حساب کنم؟",
+      "evidence": {
+        "resources:8": "برخلاف زمانی که به عنوان یک ناحیه کاری برای یک فرآیند استفاده می‌شود، نمی‌توانید به چیزهایی مانند جمع‌آوری زباله در سطح زبان تکیه کنید."
+      },
+      "near_miss": "resources:6"
+    },
+    {
+      "id": "resources-12",
+      "lang": "en",
+      "query": "Does Kubernetes allow overcommitting huge pages the way it can overcommit ordinary memory?",
+      "evidence": {
+        "resources:2": "شما نمی‌توانید منابع hugepages-* را بیش از حد مجاز (overcommit) کنید."
+      },
+      "near_miss": "resources:1"
+    },
+    {
+      "id": "resources-13",
+      "lang": "en",
+      "query": "Which Pod subresource lets me adjust container resources without replacing the Pod?",
+      "evidence": {
+        "resources:7": "برای انجام تغییر اندازه درجا، مشخصات منابع کانتینر را با استفاده از زیرمنبع «/resize» پاد به‌روزرسانی کنید."
+      },
+      "near_miss": "resources:6"
+    },
+    {
+      "id": "resources-14",
+      "lang": "fa",
+      "query": "برای تعریف سقف حافظهٔ فضای نام با ResourceQuota، نمونهٔ کامل مانیفست چیست؟",
+      "evidence": {},
+      "near_miss": "resources:8",
+      "unanswerable_reason": "No syntax for a namespace's quota manifest or default quota value is included."
+    },
+    {
+      "id": "resources-15",
+      "lang": "fa",
+      "query": "کد وضعیت HTTP برای درخواست نامعتبر نیم میلی‌کور چیست؟",
+      "evidence": {},
+      "near_miss": "resources:3",
+      "unanswerable_reason": "The example explains CPU precision but does not name the HTTP status for invalid precision."
+    }
+  ]
+}

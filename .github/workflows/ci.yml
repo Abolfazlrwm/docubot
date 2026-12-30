@@ -10,6 +10,10 @@ on:
         description: Compare hybrid results with the multilingual cross-encoder
         type: boolean
         default: false
+      held_out:
+        description: Also score the held-out test questions
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -108,7 +112,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             # The first parent of the test merge is the base of the PR.
             changes=$(git diff --name-only HEAD^1 HEAD -- evaluation/ requirements.lock \
-              scripts/evaluate_retrieval.py apps/chat/reranking.py apps/chat/retrieval.py \
+              'scripts/evaluate_retrieval*.py' apps/chat/reranking.py apps/chat/retrieval.py \
               apps/chat/ranking.py apps/chat/services.py)
             if [[ -n "$changes" ]]; then enabled=true; fi
           fi
@@ -129,16 +133,21 @@ jobs:
           EMBEDDING_CACHE_DIR: ${{ runner.temp }}/fastembed
           COMPARE_RERANKER: ${{ steps.comparison.outputs.enabled }}
           RERANKER_CACHE_DIR: ${{ runner.temp }}/reranker
+          SPLITS: ${{ inputs.held_out && 'dev test' || 'dev' }}
         run: |
           python manage.py migrate --noinput
-          python -m scripts.evaluate_retrieval
+          # Run both so a regression in one does not hide the other report.
+          status=0
+          python -m scripts.evaluate_retrieval || status=$?
+          python -m scripts.evaluate_retrieval_v2 $SPLITS || status=$?
+          exit $status
 
       - name: Save retrieval rankings
         if: always() && steps.retrieval.outcome != 'skipped' && matrix.python-version == '3.12'
         uses: actions/upload-artifact@v7
         with:
           name: retrieval-results
-          path: ${{ runner.temp }}/retrieval.json
+          path: ${{ runner.temp }}/retrieval*.json
           if-no-files-found: error
 
       - name: Upload coverage to Codecov

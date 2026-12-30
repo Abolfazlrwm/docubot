@@ -106,7 +106,9 @@ def evaluate(
     return rows
 
 
-def check_baseline(report: dict, baseline: dict) -> None:
+def check_baseline(
+    report: dict, baseline: dict, metrics: tuple[str, ...] = ("recall", "mrr")
+) -> None:
     for key in ("corpus_sha256", "k", "model"):
         if report[key] != baseline[key]:
             raise ValueError(f"{key} changed. Review the rankings before replacing the baseline.")
@@ -122,7 +124,7 @@ def check_baseline(report: dict, baseline: dict) -> None:
         if current["queries"] != previous["queries"]:
             raise ValueError(f"Different query counts for {group}")
         for mode in MODES:
-            for metric in ("recall", "mrr"):
+            for metric in metrics:
                 value = current["scores"][mode][metric]
                 floor = previous["scores"][mode][metric]
                 if value < floor:
@@ -147,23 +149,22 @@ def check_reranking(report: dict) -> None:
             raise ValueError("Reranking did not improve overall MRR")
 
 
-def main() -> None:
+def start_evaluation() -> tuple[str, ...]:
+    """Refuse fake embeddings and return the modes this run compares."""
     if os.environ.get("GITHUB_ACTIONS") != "true" or settings.EMBEDDING_PROVIDER != "local":
         raise SystemExit("Retrieval evaluation requires FastEmbed on GitHub Actions.")
-    raw = CORPUS.read_bytes()
-    corpus = json.loads(raw)
-    validate_corpus(**corpus)
-    k = settings.RETRIEVAL_TOP_K
-    env = os.environ
-    compare = env.get("COMPARE_RERANKER") == "true"
-    modes = MODES
-    if compare:
-        from fastembed.rerank.cross_encoder import TextCrossEncoder
+    if os.environ.get("COMPARE_RERANKER") != "true":
+        return MODES
+    from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-        # Populate the cache in CI, then exercise the web process's offline loader.
-        TextCrossEncoder(model_name=RERANKER, cache_dir=env["RERANKER_CACHE_DIR"], lazy_load=True)
-        modes = (*MODES, RERANKED)
-    rows = evaluate(**corpus, k=k, compare_reranker=compare)
+    # Populate the cache in CI, then exercise the web process's offline loader.
+    cache_dir = os.environ["RERANKER_CACHE_DIR"]
+    TextCrossEncoder(model_name=RERANKER, cache_dir=cache_dir, lazy_load=True)
+    return (*MODES, RERANKED)
+
+
+def write_report(name: str, raw: bytes, k: int, summary: dict, rows: list[dict]) -> dict:
+    env = os.environ
     report = {
         "run": f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/"
         f"{env['GITHUB_RUN_ID']}",
@@ -177,15 +178,27 @@ def main() -> None:
         "candidate_multiplier": settings.HYBRID_CANDIDATE_MULTIPLIER,
         "chunk_size": settings.CHUNK_SIZE,
         "overlap": settings.CHUNK_OVERLAP,
-        "summary": summarize(rows, k, modes),
+        "summary": summary,
         "queries": rows,
     }
-    if compare:
+    if RERANKED in summary["all"]["scores"]:
         report["reranker"] = RERANKER
-    output = Path(env["RUNNER_TEMP"]) / "retrieval.json"
+    output = Path(env["RUNNER_TEMP"]) / name
     output.write_text(
         json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
+    return report
+
+
+def main() -> None:
+    modes = start_evaluation()
+    raw = CORPUS.read_bytes()
+    corpus = json.loads(raw)
+    validate_corpus(**corpus)
+    k = settings.RETRIEVAL_TOP_K
+    compare = RERANKED in modes
+    rows = evaluate(**corpus, k=k, compare_reranker=compare)
+    report = write_report("retrieval.json", raw, k, summarize(rows, k, modes), rows)
     check_baseline(report, json.loads(BASELINE.read_bytes()))
     if compare:
         check_reranking(report)

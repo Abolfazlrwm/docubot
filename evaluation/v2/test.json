@@ -1,0 +1,1418 @@
+{
+  "documents": {
+    "maintain": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L49-L68",
+          "text": "Communicate your expectations\n\nRules can be nerve-wracking to write down. Sometimes you might feel like you're policing other people's behavior or killing all the fun.\n\nWritten and enforced fairly, however, good rules empower maintainers. They prevent you from getting dragged into doing things you don't want to do.\n\nMost people who come across your project don't know anything about you or your circumstances. They may assume you get paid to work on it, especially if it's something they regularly use and depend on. Maybe at one point you put a lot of time into your project, but now you're busy with a new job or family member.\n\nAll of this is perfectly okay! Just make sure other people know about it.\n\nIf maintaining your project is part-time or purely volunteered, be honest about how much time you have. This is not the same as how much time you think the project requires, or how much time others want you to spend.\n\nHere are a few rules that are worth writing down:\n\nHow a contribution is reviewed and accepted (Do they need tests? An issue template?)\nThe types of contributions you'll accept (Do you only want help with a certain part of your code?)\nWhen it's appropriate to follow up (for example, \"You can expect a response from a maintainer within 7 days. If you haven't heard anything by then, feel free to ping the thread.\")\nHow much time you spend on the project (for example, \"We only spend about 5 hours per week on this project\")\n\nJekyll, CocoaPods, and Homebrew are several examples of projects with ground rules for maintainers and contributors."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L70-L86",
+          "text": "Keep communication public\n\nDon't forget to document your interactions, too. Wherever you can, keep communication about your project public. If somebody tries to contact you privately to discuss a feature request or support need, politely direct them to a public communication channel, such as a mailing list or issue tracker.\n\nIf you meet with other maintainers, or make a major decision in private, document these conversations in public, even if it's just posting your notes.\n\nThat way, anybody who joins your community will have access to the same information as someone who's been there for years.\n\nLearning to say no\n\nYou've written things down. Ideally, everybody would read your documentation, but in reality, you'll have to remind others that this knowledge exists.\n\nHaving everything written down, however, helps depersonalize situations when you do need to enforce your rules.\n\nSaying no isn't fun, but \"Your contribution doesn't match this project's criteria\" feels less personal than \"I don't like your contribution\".\n\nSaying no applies to many situations you'll come across as a maintainer: feature requests that don't fit the scope, someone derailing a discussion, doing unnecessary work for others."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L106-L117",
+          "text": "Don't leave an unwanted contribution open because you feel guilty or want to be nice. Over time, your unanswered issues and PRs will make working on your project feel that much more stressful and intimidating.\n\nIt's better to immediately close the contributions you know you don't want to accept. If your project already suffers from a large backlog, @steveklabnik has suggestions for how to triage issues efficiently.\n\nSecondly, ignoring contributions sends a negative signal to your community. Contributing to a project can be intimidating, especially if it's someone's first time. Even if you don't accept their contribution, acknowledge the person behind it and thank them for their interest. It's a big compliment!\n\nIf you don't want to accept a contribution:\n\nThank them for their contribution\nExplain why it doesn't fit into the scope of the project, and offer clear suggestions for improvement, if you're able. Be kind, but firm.\nLink to relevant documentation, if you have it. If you notice repeated requests for things you don't want to accept, add them into your documentation to avoid repeating yourself.\nClose the request"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L131-L142",
+          "text": "Be proactive\n\nTo reduce the volume of unwanted contributions in the first place, explain your project's process for submitting and accepting contributions in your contributing guide.\n\nIf you're receiving too many low-quality contributions, require that contributors do a bit of work beforehand, for example:\n\nFill out an issue or PR template/checklist\nOpen an issue before submitting a PR\n\nIf they don't follow your rules, close the issue immediately and point to your documentation.\n\nWhile this approach may feel unkind at first, being proactive is actually good for both parties. It reduces the chance that someone will put many wasted hours of work into a pull request that you aren't going to accept. And it makes your workload easier to manage."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L154-L172",
+          "text": "Embrace mentorship\n\nMaybe someone in your community regularly submits contributions that don't meet your project's standards. It can be frustrating for both parties to repeatedly go through rejections.\n\nIf you see that someone is enthusiastic about your project, but needs a bit of polish, be patient. Explain clearly in each situation why their contributions don't meet the expectations of the project. Try pointing them to an easier or less ambiguous task, like an issue marked \"good first issue,\" to get their feet wet. If you have time, consider mentoring them through their first contribution, or find someone else in your community who might be willing to mentor them.\n\nLeverage your community\n\nYou don't have to do everything yourself. Your project's community exists for a reason! Even if you don't yet have an active contributor community, if you have a lot of users, put them to work.\n\nShare the workload\n\nIf you're looking for others to pitch in, start by asking around.\n\nOne way to gain new contributors is to explicitly label issues that are simple enough for beginners to tackle. GitHub will then surface these issues in various places on the platform, increasing their visibility.\n\nWhen you see new contributors making repeated contributions, recognize their work by offering more responsibility. Document how others can grow into leadership roles if they wish.\n\nEncouraging others to share ownership of the project can greatly reduce your own workload, as @lmccart discovered on her project, p5.js."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L190-L206",
+          "text": "Let others build the solutions they need\n\nIf a potential contributor has a different opinion on what your project should do, you may want to gently encourage them to work on their own fork.\n\nForking a project doesn't have to be a bad thing. Being able to copy and modify projects is one of the best things about open source. Encouraging your community members to work on their own fork can provide the creative outlet they need, without conflicting with your project's vision.\n\nThe same applies to a user who really wants a solution that you simply don't have the bandwidth to build. Offering APIs and customization hooks can help others meet their own needs, without having to modify the source directly. @orta found that encouraging plugins for CocoaPods led to \"some of the most interesting ideas\":\n\nIt's almost inevitable that once a project becomes big, maintainers have to become a lot more conservative about how they introduce new code. You become good at saying \"no\", but a lot of people have legitimate needs. So, instead you end up converting your tool into a platform."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L212-L220",
+          "text": "Require tests and other checks to improve the quality of your code\n\nOne of the most important ways you can automate your project is by adding tests.\n\nTests help contributors feel confident that they won't break anything. They also make it easier for you to review and accept contributions quickly. The more responsive you are, the more engaged your community can be.\n\nSet up automatic tests that will run on all incoming contributions, and ensure that your tests can easily be run locally by contributors. Require that all code contributions pass your tests before they can be submitted. You'll help set a minimum standard of quality for all submissions. Required status checks on GitHub can help ensure no change gets merged without your tests passing.\n\nIf you add tests, make sure to explain how they work in your CONTRIBUTING file."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/best-practices.md?plain=1#L230-L248",
+          "text": "Use tools to automate basic maintenance tasks\n\nThe good news about maintaining a popular project is that other maintainers have probably faced similar issues and built a solution for them.\n\nThere are a variety of tools available to help automate some aspects of maintenance work. A few examples:\n\nsemantic-release automates your releases\nmention-bot mentions potential reviewers for pull requests\nDanger helps automate code review\nno-response closes issues where the author hasn't responded to a request for more information\ndependabot checks your dependency files every day for outdated requirements and opens individual pull requests for any it finds\n\nFor bug reports and other common contributions, GitHub has Issue Templates and Pull Request Templates, which you can create to streamline the communication you receive. @TalAter made a Choose Your Own Adventure guide to help you write your issue and PR templates.\n\nTo manage your email notifications, you can set up email filters to organize by priority.\n\nIf you want to get a little more advanced, style guides and linters can standardize project contributions and make them easier to review and accept.\n\nHowever, if your standards are too complicated, they can increase the barriers to contribution. Make sure you're only adding enough rules to make everyone's lives easier."
+        }
+      ]
+    },
+    "access": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L77-L88",
+          "text": "Make docs accessible by default\n\nDocumentation is often the first \"UI\" users touch. Make sure everyone can read it.\n\nStructure and semantics\n\nUse a logical heading hierarchy and don't skip levels (#, ##, ###, ####, #####, and ######).\nUse unique, descriptive link text (\"Read the contributing guide\" instead of \"click here\").\nUse plain language, avoiding jargon and expanding any abbreviation the first time it is used.\nUse real lists over manually typed numbering.\nKeep help and navigation in consistent locations across pages so users can find them predictably.\nAvoid conveying meaning only through position or styling (\"see the red text on the right\")."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L90-L99",
+          "text": "Images, diagrams and videos\n\nProvide meaningful alternative text (often shortened to \"alt text\") for images (refer to the W3C's alt Decision Tree).\nInstead of using images of text, use real text whenever possible.\nFor complex images (like architecture diagrams), include an additional text alternative nearby (bullets or a short explanation).\nIf you publish demos, tutorials, talks, or release videos:\nProvide captions (prefer human-edited when possible).\nProvide a transcript.\nAvoid auto-playing audio and video.\nDescribe important on-screen actions verbally."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L101-L111",
+          "text": "Tables\n\nUse tables only for tabular data, not for layout.\nProvide header cells to associate column and row headers with data cells.\nProvide a caption or summary describing the table's purpose.\n\nCode blocks\n\nKeep lines reasonably short (wrapping helps readability).\nDon't rely on color highlighting alone to indicate meaning.\nExplain inline what the code does and what success looks like."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L117-L122",
+          "text": "Keyboard support\n\nEverything interactive should be reachable and usable with keyboard only.\nEnsure a visible focus indicator (don't remove focus outlines unless you replace them).\nMaintain a logical tab order that matches the visual layout.\nDon't trap focus inside components unless you intentionally manage focus (like modal dialogs) and provide a way out."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L130-L145",
+          "text": "Names, labels, instructions\n\nEvery form control needs an associated label.\nProvide clear error messages, indicate which field has the error, and programmatically associate the message with the field (like aria-describedby).\nFor required fields, explain requirements in text (not only an asterisk).\n\nColor and contrast\n\nDon't use color as the only method to convey meaning (\"errors are red\").\nEnsure adequate contrast for text, icons, and UI controls (refer to WebAIM's Contrast Checker).\n\nMotion and animation\n\nAvoid flashing content and rapid animations.\nAvoid parallax effects and auto-advancing carousels, or make them optional and controllable.\nAvoid unnecessary animation if the operating system indicates the user has requested reduced or zero motion."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L147-L152",
+          "text": "Dynamic content\n\nWhen content updates without a page load, ensure assistive tech users are informed:\n\nUse appropriate ARIA live regions sparingly for announcements.\nManage focus when opening/closing dialogs, menus, and drawers."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L160-L166",
+          "text": "Mobile considerations\n\nMake touch targets at least 24×24 CSS pixels.\nProvide single-pointer alternatives for multipoint or path-based gestures (pinch, swipe).\nOffer alternatives for drag-and-drop operations (buttons, menus).\nDon't restrict content to a single display orientation, unless the content being displayed needs to use a specific orientation.\nProvide alternatives for features triggered by device motion (like shake to undo)."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L168-L190",
+          "text": "Make tools accessible\n\nCommand line tools and dashboards can be highly accessible when designed thoughtfully.\n\nCLI Tools\n\nCommand line apps can be highly accessible when they're predictable and scriptable.\n\nSupport --help with clear usage examples.\nProvide machine-readable output options (like --json) for users who can't easily parse tables.\nAvoid relying solely on ANSI color to convey success/failure; include text labels and exit codes.\nWrite error messages that:\nExplain what happened,\nShow how to fix it, and\nLink to docs if needed.\nUse standard exit codes and ensure non-zero on failure.\n\nTerminals, logs, and dashboards\n\nPrefer plain language over jargon.\nAvoid abbreviations without explanation.\nUse consistent formatting for severity levels (ERROR, WARN, INFO) and include timestamps when useful.\nEnsure that \"status\" isn't communicated only with color."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/accessibility-best-practices-for-your-project.md?plain=1#L244-L263",
+          "text": "Test accessibility continuously\n\nAutomated tools catch regressions, but manual testing builds real confidence.\n\nAutomated checks (good at catching regressions)\n\nLinting for accessibility in UI code.\nAutomated scanning in CI for common WCAG failures (like the GitHub Accessibility Scanner).\nUnit/integration tests that assert roles/names for key components.\n\nManual testing (required for real confidence)\n\nKeyboard-only pass: can you successfully operate the main flows of your experience without a mouse?\nScreen reader spot check:\nmacOS: VoiceOver\nWindows: NVDA (common in open source), JAWS (enterprise)\nZoom and reflow: test at 200% and with narrow widths.\nHigh contrast / forced colors modes where applicable.\n\nTip: Add a lightweight \"Accessibility smoke test\" section to your release checklist."
+        }
+      ]
+    },
+    "legal": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L17-L27",
+          "text": "Why do people care so much about the legal side of open source?\n\nGlad you asked! When you make a creative work (such as writing, graphics, or code), that work is under exclusive copyright by default. That is, the law assumes that as the author of your work, you have a say in what others can do with it.\n\nIn general, that means nobody else can use, copy, distribute, or modify your work without being at risk of take-downs, shake-downs, or litigation.\n\nOpen source is an unusual circumstance, however, because the author expects that others will use, modify, and share the work. But because the legal default is still exclusive copyright, you need to explicitly give these permissions with a license.\n\nThese rules also apply when someone contributes to your project. Without a license or other agreement in place, any contributions are exclusively owned by their authors. That means nobody -- not even you -- can use, copy, distribute, or modify their contributions.\n\nFinally, your project may have dependencies with license requirements that you weren't aware of. Your project's community, or your employer's policies, may also require your project to use specific open source licenses. We'll cover these situations below."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L29-L37",
+          "text": "Are public GitHub projects open source?\n\nWhen you create a new project on GitHub, you have the option to make the repository private or public.\n\nMaking your GitHub project public is not the same as licensing your project. Public projects are covered by GitHub's Terms of Service, which allows others to view and fork your project, but your work otherwise comes with no permissions.\n\nIf you want others to use, distribute, modify, or contribute back to your project, you need to include an open source license. For example, someone cannot legally use any part of your GitHub project in their code, even if it's public, unless you explicitly give them the right to do so."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L55-L65",
+          "text": "Which open source license is appropriate for my project?\n\nIt's hard to go wrong with the MIT License if you're starting with a blank slate. It's short, easily understood, and allows anyone to do anything so long as they keep a copy of the license, including your copyright notice. You'll be able to release the project under a different license if you ever need to.\n\nOtherwise, picking the right open source license for your project depends on your objectives.\n\nYour project very likely has (or will have) dependencies, each of which will have its own open source license with terms you have to respect. For example, if you're open sourcing a Node.js project, you'll probably use libraries from the Node Package Manager (npm).\n\nDependencies with permissive licenses like MIT, Apache 2.0, ISC, and BSD allow you to license your project however you want.\n\nDependencies with copyleft licenses require closer attention. Including any library with a \"strong\" copyleft license like the GPLv2, GPLv3, or AGPLv3 requires you to choose an identical or compatible license for your project. Libraries with a \"limited\" or \"weak\" copyleft license like the MPL 2.0 and LGPL can be included in projects with any license, provided you follow the additional rules they specify."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L67-L69",
+          "text": "Dependencies with source-available licenses, such as the Business Source License BSL or the Server Side Public License SSPL, may appear to be under open source licenses but come with usage and business model restrictions. These restrictions may prevent your project from being considered Open Source as defined by the Open Source Initiative (OSI).\n\nProjects often rely on non-source code content, such as images, icons, videos, fonts, data files, or other materials, which are governed by their own licenses. As with traditional software dependencies, the licenses these materials range from Commercial to permissive to Copyleft. The Creative Commons, a non-profit organization, created a series of licenses popular for non-source content. Creative Commons licenses range from very permissive CC0 to Permissive CC-BY to copyleft CC-SA. They also can sometimes restrict commercial use by adding a non-commercial (NC) option to these licenses."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L70-L76",
+          "text": "You may also want to consider the communities you hope will use and contribute to your project:\n\nDo you want your project to be used as a dependency by other projects? Probably best to use the most popular license in your relevant community. For example, MIT is the most popular license for npm libraries.\nDo you want your project to appeal to large businesses? A large business may be comforted by an express patent license from all contributors. In this case, the Apache 2.0 has you (and them) covered.\nDo you want your project to appeal to contributors who do not want their contributions to be used in closed source software? GPLv3 or (if they also do not wish to contribute to closed source services) AGPLv3 will go over well.\n\nYour company may have policies for open source project licensing. Some companies require your projects to bear a permissive license to permit integration with the company's proprietary products. Other policies enforce a strong copyleft license and an additional contributor agreement (see below) so only your company can use the project in closed source software. Organizations may also have certain standards, social responsibility goals, or transparency needs which could require a particular licensing strategy. Talk to your company's legal department for guidance."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L80-L88",
+          "text": "What if I want to change the license of my project?\n\nMost projects never need to change licenses. But occasionally circumstances change.\n\nFor example, as your project grows it adds dependencies or users, or your company changes strategies, any of which could require or want a different license. Also, if you neglected to license your project from the start, adding a license is effectively the same as changing licenses. There are three fundamental things to consider when adding or changing your project's license:\n\nIt's complicated. Determining license compatibility and compliance and who holds copyright can get complicated and confusing very quickly. Switching to a new but compatible license for new releases and contributions is different from relicensing all existing contributions. Involve your legal team at the first hint of any desire to change licenses. Even if you have or can obtain permission from your project's copyright holders for a license change, consider the impact of the change on your project's other users and contributors. Think of a license change as a \"governance event\" for your project that will more likely go smoothly with clear communications and consultation with your project's stakeholders. All the more reason to choose and use an appropriate license for your project from its inception!\n\nYour project's existing license. If your project's existing license is compatible with the license you want to change to, you could just start using the new license. That's because if license A is compatible with license B, you'll comply with the terms of A while complying with the terms of B (but not necessarily vice versa). So if you're currently using a permissive license (e.g., MIT), you could change to a license with more conditions, so long as you retain a copy of the MIT license and any associated copyright notices (i.e., continue to comply with the MIT license's minimal conditions). But if your current license is not permissive (e.g., copyleft, or you don't have a license) and you aren't the sole copyright holder, you couldn't just change your project's license to MIT. Essentially, with a permissive license the project's copyright holders have given permission in advance to change licenses."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L90-L92",
+          "text": "Your project's existing copyright holders. If you're the sole contributor to your project then either you or your company is the project's sole copyright holder. You can add or change to whatever license you or your company wants to. Otherwise there may be other copyright holders that you need agreement from in order to change licenses. Who are they? People who have commits in your project is a good place to start. But in some cases copyright will be held by those people's employers. In some cases people will have only made minimal contributions, but there's no hard and fast rule that contributions under some number of lines of code are not subject to copyright. What to do? It depends. For a relatively small and young project, it may be feasible to get all existing contributors to agree to a license change in an issue or pull request. For large and long-lived projects, you may have to seek out many contributors and even their heirs. Mozilla took years (2001-2006) to relicense Firefox, Thunderbird, and related software.\n\nAlternatively, you can have contributors pre-approve certain license changes via an additional contributor agreement (see below). This shifts the complexity of changing licenses a bit. You'll need more help from your lawyers up front, and you'll still want to clearly communicate with your project's stakeholders when executing a license change."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L94-L100",
+          "text": "Does my project need an additional contributor agreement?\n\nProbably not. For the vast majority of open source projects, an open source license implicitly serves as both the inbound (from contributors) and outbound (to other contributors and users) license. If your project is on GitHub, the GitHub Terms of Service make \"inbound=outbound\" the explicit default.\n\nAn additional contributor agreement -- often called a Contributor License Agreement (CLA) -- can create administrative work for project maintainers. How much work an agreement adds depends on the project and implementation. A simple agreement might require that contributors confirm, with a click, that they have the rights necessary to contribute under the project open source license. A more complicated agreement might require legal review and sign-off from contributors' employers.\n\nAlso, by adding \"paperwork\" that some believe is unnecessary, hard to understand, or unfair (when the agreement recipient gets more rights than contributors or the public do via the project's open source license), an additional contributor agreement may be perceived as unfriendly to the project's community."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L110-L118",
+          "text": "Some situations where you may want to consider an additional contributor agreement for your project include:\n\nYour lawyers want all contributors to expressly accept (sign, online or offline) contribution terms, perhaps because they feel the open source license itself is not enough (even though it is!). If this is the only concern, a contributor agreement that affirms the project's open source license should be enough. The jQuery Individual Contributor License Agreement is a good example of a lightweight additional contributor agreement.\nYou or your lawyers want developers to represent that each commit they make is authorized. A Developer Certificate of Origin requirement is how many projects achieve this. For example, the Node.js community uses the DCO instead of their prior CLA. A simple option to automate enforcement of the DCO on your repository is the DCO Probot.\nYour project uses an open source license that does not include an express patent grant (such as MIT), and you need a patent grant from all contributors, some of whom may work for companies with large patent portfolios that could be used to target you or the project's other contributors and users. The Apache Individual Contributor License Agreement is a commonly used additional contributor agreement that has a patent grant mirroring the one found in the Apache License 2.0.\nYour project is under a copyleft license, but you also need to distribute a proprietary version of the project. You'll need every contributor to assign copyright to you or grant you (but not the public) a permissive license. The MongoDB Contributor Agreement is an example of this type of agreement.\nYou think your project might need to change licenses over its lifetime and want contributors to agree in advance to such changes.\n\nIf you do need to use an additional contributor agreement with your project, consider using an integration such as CLA assistant to minimize contributor distraction."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L120-L126",
+          "text": "What does my company's legal team need to know?\n\nIf you're releasing an open source project as a company employee, first, your legal team should know that you're open sourcing a project.\n\nFor better or worse, consider letting them know even if it's a personal project. You probably have an \"employee IP agreement\" with your company that gives them some control of your projects, especially if they are at all related to the company's business or you use any company resources to develop the project. Your company should easily give you permission, and maybe already has through an employee-friendly IP agreement or a company policy. If not, you can negotiate (for example, explain that your project serves the company's professional learning and development objectives for you), or avoid working on your project until you find a better company.\n\nIf you're open sourcing a project for your company, then definitely let them know. Your legal team probably already has policies for what open source license (and maybe additional contributor agreement) to use based on the company's business requirements and expertise around ensuring your project complies with the licenses of its dependencies. If not, you and they are in luck! Your legal team should be eager to work with you to figure this stuff out. Some things to think about:"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/legal.md?plain=1#L128-L136",
+          "text": "Third party material: Does your project have dependencies created by others or otherwise include or use others' code? If these are open source, you'll need to comply with the materials' open source licenses. That starts with choosing a license that works with the third party open source licenses (see above). If your project modifies or distributes third party open source material, then your legal team will also want to know that you're meeting other conditions of the third party open source licenses such as retaining copyright notices. If your project uses others' code that doesn't have an open source license, you'll probably have to ask the third party maintainers to add an open source license, and if you can't get one, stop using their code in your project.\n\nTrade secrets: Consider whether there is anything in the project that the company does not want to make available to the general public. If so, you could open source the rest of your project, after extracting the material you want to keep private.\n\nPatents: Is your company applying for a patent of which open sourcing your project would constitute public disclosure? Sadly, you might be asked to wait (or maybe the company will reconsider the wisdom of the application). If you're expecting contributions to your project from employees of companies with large patent portfolios, your legal team may want you to use a license with an express patent grant from contributors (such as Apache 2.0 or GPLv3), or an additional contributor agreement (see above).\n\nTrademarks: Double check that your project's name does not conflict with any existing trademarks. If you use your own company trademarks in the project, check that it does not cause any conflicts. FOSSmarks is a practical guide to understanding trademarks in the context of free and open source projects.\n\nPrivacy: Does your project collect data on users? \"Phone home\" to company servers? Your legal team can help you comply with company policies and external regulations."
+        }
+      ]
+    },
+    "stateful": {
+      "lang": "en",
+      "pages": [
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L105-L126",
+          "text": "Minimum ready seconds\n\n.spec.minReadySeconds is an optional field that specifies the minimum number of seconds for which a newly\ncreated Pod should be running and ready without any of its containers crashing, for it to be considered available.\nThis is used to check progression of a rollout when using a Rolling Update strategy.\nThis field defaults to 0 (the Pod will be considered available as soon as it is ready). To learn more about when\na Pod is considered ready, see Container Probes.\n\nPod Identity\n\nStatefulSet Pods have a unique identity that consists of an ordinal, a\nstable network identity, and stable storage. The identity sticks to the Pod,\nregardless of which node it's (re)scheduled on.\n\nOrdinal Index\n\nFor a StatefulSet with N replicas, each Pod in the StatefulSet\nwill be assigned an integer ordinal, that is unique over the Set. By default,\npods will be assigned ordinals from 0 up through N-1. The StatefulSet controller\nwill also add a pod label with this index: apps.kubernetes.io/pod-index."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L128-L152",
+          "text": "Start ordinal\n\n.spec.ordinals is an optional field that allows you to configure the integer\nordinals assigned to each Pod. It defaults to nil. Within the field, you can\nconfigure the following options:\n\n.spec.ordinals.start: If the .spec.ordinals.start field is set, Pods will\nbe assigned ordinals from .spec.ordinals.start up through\n.spec.ordinals.start + .spec.replicas - 1.\n\nStable Network ID\n\nEach Pod in a StatefulSet derives its hostname from the name of the StatefulSet\nand the ordinal of the Pod. The pattern for the constructed hostname\nis $(statefulset name)-$(ordinal). The example above will create three Pods\nnamed web-0,web-1,web-2.\nA StatefulSet can use a Headless Service\nto control the domain of its Pods. The domain managed by this Service takes the form:\n$(service name).$(namespace).svc.cluster.local, where \"cluster.local\" is the\ncluster domain.\nAs each Pod is created, it gets a matching DNS subdomain, taking the form:\n$(podname).$(governing service domain), where the governing service is defined\nby the serviceName field on the StatefulSet."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L154-L164",
+          "text": "Depending on how DNS is configured in your cluster, you may not be able to look up the DNS\nname for a newly-run Pod immediately. This behavior can occur when other clients in the\ncluster have already sent queries for the hostname of the Pod before it was created.\nNegative caching (normal in DNS) means that the results of previous failed lookups are\nremembered and reused, even after the Pod is running, for at least a few seconds.\n\nIf you need to discover Pods promptly after they are created, you have a few options:\n\nQuery the Kubernetes API directly (for example, using a watch) rather than relying on DNS lookups.\nDecrease the time of caching in your Kubernetes DNS provider (typically this means editing the\nconfig map for CoreDNS, which currently caches for 30 seconds)."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L184-L200",
+          "text": "Stable Storage\n\nFor each VolumeClaimTemplate entry defined in a StatefulSet, each Pod receives one\nPersistentVolumeClaim. In the nginx example above, each Pod receives a single PersistentVolume\nwith a StorageClass of my-storage-class and 1 GiB of provisioned storage. If no StorageClass\nis specified, then the default StorageClass will be used. When a Pod is (re)scheduled\nonto a node, its volumeMounts mount the PersistentVolumes associated with its\nPersistentVolume Claims. Note that, the PersistentVolumes associated with the\nPods' PersistentVolume Claims are not deleted when the Pods, or StatefulSet are deleted.\nThis must be done manually.\n\nPod Name Label\n\nWhen the StatefulSet controller creates a Pod,\nit adds a label, statefulset.kubernetes.io/pod-name, that is set to the name of\nthe Pod. This label allows you to attach a Service to a specific Pod in\nthe StatefulSet."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L212-L234",
+          "text": "Deployment and Scaling Guarantees\n\nFor a StatefulSet with N replicas, when Pods are being deployed, they are created sequentially, in order from {0..N-1}.\nWhen Pods are being deleted, they are terminated in reverse order, from {N-1..0}.\nBefore a scaling operation is applied to a Pod, all of its predecessors must be Running and Ready. If .spec.minReadySeconds is set, predecessors must be available (Ready for at least minReadySeconds).\nBefore a Pod is terminated, all of its successors must be completely shutdown.\n\nThe StatefulSet should not specify a pod.Spec.TerminationGracePeriodSeconds of 0. This practice\nis unsafe and strongly discouraged. For further explanation, please refer to\nforce deleting StatefulSet Pods.\n\nWhen the nginx example above is created, three Pods will be deployed in the order\nweb-0, web-1, web-2. web-1 will not be deployed before web-0 is\nRunning and Ready, and web-2 will not be deployed until\nweb-1 is Running and Ready. If web-0 should fail, after web-1 is Running and Ready, but before\nweb-2 is launched, web-2 will not be launched until web-0 is successfully relaunched and\nbecomes Running and Ready.\n\nIf a user were to scale the deployed example by patching the StatefulSet such that\nreplicas=1, web-2 would be terminated first. web-1 would not be terminated until web-2\nis fully shutdown and deleted. If web-0 were to fail after web-2 has been terminated and\nis completely shutdown, but prior to web-1's termination, web-1 would not be terminated\nuntil web-0 is Running and Ready."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L236-L257",
+          "text": "Pod Management Policies\n\nStatefulSet allows you to relax its ordering guarantees while\npreserving its uniqueness and identity guarantees via its .spec.podManagementPolicy field.\n\nOrderedReady Pod Management\n\nOrderedReady pod management is the default for StatefulSets. It implements the behavior\ndescribed in Deployment and Scaling Guarantees.\n\nParallel Pod Management\n\nParallel pod management tells the StatefulSet controller to launch or\nterminate all Pods in parallel, and to not wait for Pods to become Running\nand Ready or completely terminated prior to launching or terminating another\nPod.\n\nFor scaling operations, this means all Pods are created or terminated simultaneously.\n\nFor rolling updates when .spec.updateStrategy.rollingUpdate.maxUnavailable\nis greater than 1, the StatefulSet controller terminates and creates up to maxUnavailable Pods\nsimultaneously (also known as \"bursting\"). This can speed up updates but may result in Pods becoming ready out of order, which might not be suitable for applications requiring strict ordering."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L283-L305",
+          "text": "Rolling Updates\n\nWhen a StatefulSet's .spec.updateStrategy.type is set to RollingUpdate, the\nStatefulSet controller will delete and recreate each Pod in the StatefulSet. It will proceed\nin the same order as Pod termination (from the largest ordinal to the smallest), updating\neach Pod one at a time.\n\nThe Kubernetes control plane waits until an updated Pod is Running and Ready prior\nto updating its predecessor. If you have set .spec.minReadySeconds (see\nMinimum Ready Seconds), the control plane additionally waits that\namount of time after the Pod turns ready, before moving on.\n\nPartitioned rolling updates\n\nThe RollingUpdate update strategy can be partitioned, by specifying a\n.spec.updateStrategy.rollingUpdate.partition. If a partition is specified, all Pods with an\nordinal that is greater than or equal to the partition will be updated when the StatefulSet's\n.spec.template is updated. All Pods with an ordinal that is less than the partition will not\nbe updated, and, even if they are deleted, they will be recreated at the previous version. If a\nStatefulSet's .spec.updateStrategy.rollingUpdate.partition is greater than its .spec.replicas,\nupdates to its .spec.template will not be propagated to its Pods.\nIn most cases you will not need to use a partition, but they are useful if you want to stage an\nupdate, roll out a canary, or perform a phased roll out."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L307-L319",
+          "text": "Maximum unavailable Pods\n\nYou can control the maximum number of Pods that can be unavailable during an update\nby specifying the .spec.updateStrategy.rollingUpdate.maxUnavailable field.\nThe value can be an absolute number (for example, 5) or a percentage of desired\nPods (for example, 10%). Absolute number is calculated from the percentage value\nby rounding it up. This field cannot be 0. The default setting is 1.\n\nThis field applies to all Pods in the range 0 to replicas - 1. If there is any\nunavailable Pod in the range 0 to replicas - 1, it will be counted towards\nmaxUnavailable."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/en/docs/concepts/workloads/controllers/statefulset.md?plain=1#L321-L339",
+          "text": "Forced rollback\n\nWhen using Rolling Updates with the default\nPod Management Policy (OrderedReady),\nit's possible to get into a broken state that requires manual intervention to repair.\n\nIf you update the Pod template to a configuration that never becomes Running and\nReady (for example, due to a bad binary or application-level configuration error),\nStatefulSet will stop the rollout and wait.\n\nIn this state, it's not enough to revert the Pod template to a good configuration.\nDue to a known issue,\nStatefulSet will continue to wait for the broken Pod to become Ready\n(which never happens) before it will attempt to revert it back to the working\nconfiguration.\n\nAfter reverting the template, you must also delete any Pods that StatefulSet had\nalready attempted to run with the bad configuration.\nStatefulSet will then begin to recreate the Pods using the reverted template."
+        }
+      ]
+    },
+    "leadership": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L17-L31",
+          "text": "مثال‌هایی از نقش‌های رسمی مورد استفاده در پروژه های متن باز، چه هستند؟\n\nبسیاری از پروژه‌ها، ساختار مشابهی را در حوزه‌ی نقش‌های مشارکتی و شناختی دنبال می‌کنند.\n\nمضمون و معنای این نقش‌ها، در واقع کاملا به شما بستگی دارد. در اینجا، چند نوع نقشی که ممکن است آن‌ها را تشخیص دهید، نام بردیم:\n\nنگهدارنده (Maintainer)\nمشارکت‌کننده (Contributor)\nکامیت کننده (Committer)\n\nدر برخی از پروژه‌ها، نگهدارندگان تنها افرادی در پروژه هستند که دسترسی کامیت دارند. در برخی دیگر از پروژه‌ها، فقط افرادی دسترسی دارند که در «README» به عنوان نگهدارنده ذکر شده‌اند.\n\nنگهدارنده لزوماً کسی نیست که برای پروژه‌ی شما کد می‌نویسد. بلکه می‌تواند کسی باشد که در تبلیغ پروژه‌ی شما کارهای زیادی انجام داده باشد یا مستنداتی را نوشته باشد که پروژه را برای دیگران قابل دسترسی‌تر کرده است. صرف نظر از کاری که آن‌ها در طی روز انجام می‌دهند، نگهدارنده کسی است که نسبت به مسیر و اجرای پروژه احساس مسئولیت می‌کند و متعهد به بهبود بخشیدن آن است.\n\nمشارکت‌کننده می‌تواند هر کسی باشد: کسی که مسئله یا درخواست «Pull»ی را مطرح می‌کند، یا افرادی باشند که به پروژه ارزش می‌بخشند (خواه این که مسائل مربوط به اولویت‌بندی درخواست‌ها، نوشتن کد یا سازماندهی رویدادها باشد) یا هر کسی باشد که درخواست «Pull»ی را ادغام (merge) بکند (جزئی‌ترین تعریف از مشارکت‌کننده)"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L41-L43",
+          "text": "اصطلاح «کامیت کننده»، ممکن است برای وجه تمایز دسترسی کامیت، که نوع خاصی از مسئولیت در مقابل سایر اشکال مشارکت است، استفاده شود.\n\nدر حالی که می‌توانید نقش‌ها را در پروژه‌ی خود به هر روشی که دوست دارید تعریف کنید، استفاده از تعاریف گسترده‌تر را برای تقویت اشکال بیشتری از مشارکت، مد نظر خود قرار دهید. شما می‌توانید از نقش‌های مدیریتی برای شناسایی رسمی افرادی که مشارکت برجسته‌ای به پروژه‌ی شما کرده‌اند، صرف نظر از مهارت‌های فنی آن‌ها استفاده کنید"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L53-L61",
+          "text": "چگونه به این نقش‌های مدیریتی، رسمیت ببخشیم؟\n\nرسمیت بخشیدن به نقش‌های مدیریتی، باعث می‌شود افراد احساس مالکیت کنند و به اعضای سایر اجتماع‌ها بگویند برای کمک به چه کسانی روی آورند.\n\nدر پروژه‌های کوچک‌تر، تعیین کردن مدیران می‌تواند به سادگی افزودن نام آن‌ها به فایل‌های «README» یا به یک فایل متنی «CONTRIBUTORS» باشد.\n\nبرای پروژه‌های بزرگ‌تر، اگر وب‌سایتی دارید، یک صفحه‌ی تیمی ایجاد کنید یا اسامی مدیران پروژه را در آنجا لیست کنید. به عنوان مثال، Postgres یک صفحه‌ی تیمی جامع و فراگیر با مشخصاتی کوتاه برای هر مشارکت‌کننده دارد.\n\nاگر پروژه‌ی شما دارای جامعه‌ی مشارکت‌کننده‌ی بسیار فعالی است، شما می‌توانید یک «تیم اصلی» از نگهدارنده‌ها، یا حتی کمیته‌های فرعی از افرادی که مالکیت حوزه‌های موضوعات مختلف را دارند (به عنوان مثال، امنیت، اولویت‌بندی درخواست‌ها یا هدایت اجتماع) تشکیل دهید. به جای اینکه به هر کسی، وظایف خاصی را محول کنید، بگذارید افراد خودشان، برای نقش‌هایی که بیشتر از همه هیجان زده‌اند سازمان یابند و داوطلب شوند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L70-L76",
+          "text": "تیم‌های مدیریت، ممکن است بخواهند کانالی مشخص (مانند IRC) ایجاد کنند یا به طور منظم برای بحث درمورد پروژه با هم ملاقات کنند (مانند Gitter یا Google Hangout). حتی می‌توانید آن جلسات را علنی برگزار کنید تا سایر افراد بتوانند گوش دهند. به عنوان مثال، Cucumber-ruby همچین کاری می‌کند\n\nپس از اینکه نقش‌های مدیریتی را ایجاد کردید، ثبت چگونگی نحوه‌ی دسترسی افراد به آن‌ها را فراموش نکنید! فرآیند روشن و واضحی را برای چگونگی کسی که می‌خواهد نگهدارنده شود یا به کمیته‌ای فرعی در پروژه شما بپیوندد، ایجاد کنید و آن را در «GOVERNANCE.md» خود بنویسید.\n\nابزارهایی مانند Vossibility، می‌تواند به شما کمک کند تا به طور عمومی افرادی که در پروژه مشارکت می‌کنند (یا نمی‌کنند) را ردیابی کنید. ثبت این اطلاعات، جلوی این ذهنیت اجتماع که نگهدارندگان گروهی هستند که تصمیمات خود را به صورت خصوصی اتخاذ می‌کنند، می‌گیرد\n\nدر آخر اینکه اگر پروژه‌ی شما در «GitHub» است، انتقال پروژه‌ی خود را از حساب شخصی خود به یک تشکل و اضافه کردن حداقل یک مدیر پشتیبان را مد نظر خود قرار دهید. تشکل‌های «GitHub»، مدیریت دسترسی‌ها و مراکز ذخیره‌سازی متعدد را آسان‌تر می‌کنند و پیشینه‌ی پروژه‌ی شما را از طریق مالکیت مشترک محافظت می‌کنند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L78-L84",
+          "text": "چه موقع باید به کسی اجازه‌ی دسترسی کامیت بدهیم؟\n\nبرخی از افراد فکر می‌کنند که شما باید به هر کسی که در پروژه مشارکت می‌کند، دسترسی کامیت بدهید. با انجام این کار، افراد بیشتری ترغیب به داشتن احساس مالکیت نسبت به پروژه‌ی شما، می‌شوند.\n\nاز طرف دیگر، به خصوص برای پروژه‌های بزرگتر و پیچیده‌تر، ممکن است بخواهید فقط به افرادی که تعهد خود را نشان داده و به اثبات رسانده‌اند، دسترسی کامیت بدهید. هیچ راه درستی برای انجام این کار وجود ندارد - هر جور که راحت‌تر هستید، عمل کنید!\n\nاگر پروژه‌ی شما در «GitHub» است، می توانید از شاخه‌های محافظت شده protected branches برای مدیریت افرادی که می‌توانند تحت شرایط خاصی در شاخه‌ای خاص عمل کنند، استفاده کنید"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L94-L108",
+          "text": "برخی از ساختارهای نظارتی متداول برای پروژه‌های متن باز چیست؟\n\nسه ساختار نظارتی متداول در ارتباط با پروژه‌های متن باز وجود دارد.\n\nBDFL مخفف \"Benevolent Dictator for Life\" یا «دیکتاتور خیرخواه جاویدان» است تحت این ساختار، یک نفر (معمولاً نویسنده‌ی اولیه‌ی پروژه) در مورد تمام تصمیمات مهم پروژه، حرف آخر را می‌زند. Python، نمونه‌ای موثق در این مورد است. پروژه‌های کوچک‌تر احتمالاً به طور پیش‌فرض به صورت BDFL هستند، زیرا فقط یک یا دو نگهدارنده وجود دارد. پروژه‌هایی که از یک شرکت منشأ گرفته شده باشند نیز ممکن است در طبقه‌بندی BDFL قرار گیرند\n\nMeritocracy: (شایسته سالاری) (توجه داشته باشید که اصطلاح شایسته سالاری برای برخی اجتماع‌ها، مفهومی منفی دارد و ساختار آن دارای پیشینه‌ی پیچیده‌ی اجتماعی و سیاسی.)است.) تحت ساختار «شایسته سالاری»، به مشارکت‌کنندگان فعال پروژه (کسانی که از خود «شایستگی» نشان می‌دهند) نقش تصمیم‌گیرندگی رسمی داده می‌شود. تصمیم‌‌ها، معمولاً براساس اجماع رای گرفته می‌شوند. مفهوم شایسته سالاری، نخستین بار توسط بنیاد «Apache»، به وجود آمد. تمامی پروژه‌های «Apache» بر اساس شایسته سالاری هستند. مشارکت‌ها فقط توسط افراد حقیقی صورت می‌گیرد؛ نه توسط یک شرکت.\n\nLiberal contribution: (مشارکت آزادنه) تحت مدل مشارکت آزادانه، افرادی که بیشترین کار را انجام می‌دهند به عنوان تأثیرگذارترین افراد شناخته می‌شوند، اما این مدل براساس کاری که اکنون انجام می‌دهند است و نه مشارکت‌های که در گذشته داشته‌اند. تصمیمات بزرگ‌ پروژه بر اساس فرآیندی در اجتماع به صورت اجماعی (بحث‌ در مورد مسائل اساسی) به جای رأی‌گیری تنها گرفته می‌شود، و تلاش می‌شود تا آنجا که ممکن است دیدگاه‌های بیشتری از اجتماع را شامل شود. از جمله پروژه‌هایی که از مدل مشارکت آزادانه استفاده کردند، می‌توان Node.js و Rust را نام برد.\n\nاز کدام مدل بهتر است استفاده کنید؟ به خودتان بستگی دارد! هر مدل، شامل نکات منفی و مثبتی می‌شود. اگرچه ممکن است این مدل‌ها در ابتدا کاملاً متفاوت به نظر برسند؛ اما هر سه مدل، بیشتری از آنچه که به نظر می رسد اشتراکاتی دارند:\n\nBDFL model template\nMeritocracy model template\nNode.js's liberal contribution policy"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L110-L116",
+          "text": "آیا هنگام راه‌اندازی پروژه‌ی خود به اسناد نظارتی نیاز دارم؟\n\nزمان مناسب و دقیقی برای نوشتن اسناد نظارتی پروژه وجود ندارد، اما هنگامی که شرایط اجتماع خود را دیدید و با جو آن آشنا گشتید، به ثبت رساندن اسناد بسیار ساده‌تر می‌شود. بهترین (و سخت‌ترین) بخش در مورد نظارت پروژه‌های متن باز این است که توسط خود اجتماع شکل می‌گیرد!\n\nهر چند برخی اسناد اولیه‌ی نظارتی به طور اجتناب ناپذیری در پروژه‌ی شما خواهد بود، ولی شروع به نوشتن آنچه می‌توانید بکنید. به عنوان مثال، شما می‌توانید حتی در زمان راه‌اندازی پروژه‌ی خود، انتظارات واضح و شفاف خودتان از رفتار یا فرآیند‌ مشارکت کاری را تعریف کنید.\n\nاگر شما عضوی از شرکتی هستید که پروژه‌ای متن باز راه‌اندازی می‌کند، بد نیست قبل از راه‌اندازی، بحثی درون‌سازمانی درباره نحوه‌ی نگهداری شرکت و تصمیم‌گیری در مورد پیشرفت پروژه داشته باشید. همچنین بهتر است در مورد مسیری که شرکت شما در رابطه با پروژه پیش خواهد گرفت، به صورت علنی صحبت دهید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L126-L136",
+          "text": "اگر کارمندان شاغل در شرکت شروع به ارائه‌ی خدمات کنند، چه می‌شود؟\n\nپروژه‌های متن باز موفق، توسط بسیاری از افراد و شرکت‌ها مورد استفاده قرار می‌گیرند و در نهایت ممکن است برخی از شرکت‌ها شروع به کسب درآمد از آن پروژه‌ها بکنند. به عنوان مثال، شرکتی ممکن است از کدهای پروژه به عنوان یک بخش سازنده‌ی محصولات خدمات تجاری استفاده کند.\n\nهنگامی که استفاده از پروژه بیشتر شود، افراد زیادی خواستار کسانی که در آن پروژه تخصص دارند می‌شوند؛ ممکن است شما یکی از آن‌ها باشید! و گاهی اوقات نیز به خاطر کاری که در پروژه‌ می‌کنید، حقوق دریافت کنید.\n\nبسیار مهم است که رفتاری عادی در قبال فعالیت‌های تجاری داشت؛ درست رفتاری مانند فعالیت‌های توسعه‌ای در پروژه‌های دیگر. البته نباید برخورد خاص و رفتار ویژه‌ای با توسعه‌دهندگانی که به آن‌ها پول داده می‌شود در برابر آن‌هایی که بدون دریافت پول به کارشان مشغول هستند، قائل شد. هر یک از مشارکت‌ها باید بر اساس شایستگی‌های فنی ارزیابی شود. با این حال، افرادی که مشغول به فعالیت‌های تجاری هستند، باید احساس راحتی داشته باشند و هنگام بحث و گفتگو در مورد پیشرفت یا ویژگی خاصی، در بیان موارد کاربردی و کارهایی که قبلا داشتند، باید احساس راحتی کنند.\n\nپروژه‌های «تجاری» هیچ فرقی با پروژه‌های «متن باز» ندارند. «تجاری» فقط به این معنی است که پول هم در کار است؛ به این معنی که نرم افزاری که در تجارت مورد استفاده قرار می‌گیرد، نرم‌افزاری در پروژه بوده است که در فعالیت تجاری پذیرفته شده است. (هنگامی که از یک نرم‌افزار «متن باز» به عنوان بخشی سازنده از محصولی «غیر متن باز» استفاده می‌شود، محصول نهایی همچنان نرم‌افزاری «دارای حقوق انحصاری» است، هرچند مانند «متن باز» ممکن است برای اهداف تجاری یا غیر تجاری استفاده شود.)\n\nمانند هر کس دیگری، توسعه‌دهندگانی که انگیزه‌های تجاری دارند از طریق کیفیت و کمیت مشارکت‌های خودشان است که در پروژه اهمیت می‌یابند و تاثیرگذار می‌شوند. بدیهی است که توسعه‌دهنده‌ای که برای کاری که می‌کند حقوق می‌گیرد، احتمالا بیشتر از شخصی که حقوق نمی‌گیرد، توانایی کار کردن دارد ولی اهمیتی ندارد، پرداخت حقوق فقط یکی از بسیار عامل‌های احتمالی است که می‌تواند بر میزان کاری که شخص می‌کند، تأثیر بگذارد. مشارکت‌ها رو معطوف به بحث‌های مربوط به پروژه بکنید، و نه معطوف به موضوعاتی خارج از پروژه."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/leadership-and-governance.md?plain=1#L138-L146",
+          "text": "آیا برای حمایت و پشتیبانی از پروژه‌ی خود به نهاد قانونی نیاز خواهم داشت؟\n\nشما برای پشتیبانی از پروژه‌ی متن باز خود احتیاج به نهاد قانونی نخواهید داشت، مگر اینکه با پول سر و کار داشته باشید.\n\nبه عنوان مثال، اگر می‌خواهید کسب و کاری ایجاد کنید، باید از طریق «C Corp» یا «LLC» (اگر در ایالات متحده مستقر هستید) اقدام کنید. اگر فقط کارهای پیمانکاری مربوط به پروژه متن باز خود را انجام می‌دهید، می‌توانید به عنوان یک مالک شخصی پول را بپذیرید یا یک «LLC» (اگر در ایالات متحده مستقر هستید) ایجاد کنید.\n\nاگر می‌خواهید کمک‌های مالی برای پروژه‌ی متن باز خود بپذیرید، می‌توانید بستری را برای کمک‌های مالی (مثلاً با استفاده از PayPal یا Stripe) ایجاد کنید، اما این مبلغ مشمول کسر مالیات می‌شود، مگر اینکه به عنوان یک سازمان غیرانتفاعی واجد شرایط باشید (اگر در ایالات متحده مستقر هستید).\n\nبسیاری از پروژه‌ها مایل به پذیرفتن مشکلات ناشی از ایجاد سازمانی غیرانتفاعی نیستند، بنابراین در عوض یک حامی مالی غیرانتفاعی پیدا می‌کنند. یک حامی مالی، معمولاً در ازای درصدی از کمک مالی، کمک‌های مالی را از طرف شما قبول می‌کند. Software Freedom Conservancy،Apache Foundation ،Eclipse Foundation ، Linux Foundation و Open Collective، نمونه‌هایی از سازمان‌ها هستند که به عنوان حامی‌های مالی در پروژه‌های متن باز فعالیت می‌کنند"
+        }
+      ]
+    },
+    "conduct": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L13-L19",
+          "text": "چرا به منشور اخلاقی نیاز داریم؟\n\nمنشور اخلاقی سندی است که انتظارات مربوط به رفتار را برای شرکت‌کنندگان پروژه تعیین میکند. تصویب و اجرای منشور اخلاقی می‌تواند به ایجاد جو اجتماعی مثبت و سازنده برای انجمن شما کمک کند.\n\nمنشور اخلاقی نه تنها از شرکت‌کنندگان پروژه بلکه از شما هم محافظت می‌کند. اگر شما از پروژه‌ای نگهداری می‌کنید، ممکن است متوجه شده باشید که نگرش‌های مخرب از طرف دیگر شرکت‌کنندگان باعث می‌شود در طول کار از کار خود خسته یا ناراضی شوید.\n\nمنشور اخلاقی این امکان را به شما می‌دهد تا رفتاری سالم و سازنده را در جامعه تسهیل کنید. داشتن نگرشی پیشگیرانه، احتمال اینکه شما یا دیگران از پروژه خسته شوید را کاهش می‌دهد و این امکان را برای شما فراهم می‌سازد تا وقتی کسی کاری را اشتباه انجام داد بتوانید با آن مقابله و جلوی آن را بگیرید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L21-L36",
+          "text": "ایجاد منشور اخلاقی\n\nسعی کنید هر چه زودتر منشور اخلاق را ایجاد کنید: در حالت ایده‌آل، هنگامی که پروژۀ خود را شروع می‌کنید.\n\nعلاوه بر ابلاغ انتظاراتی که دارید، منشور اخلاقی موارد زیر را شرح می‌دهد:\n\nمنشور اخلاقی در چه جاهایی اعمال می‌شود (فقط در مورد مشکلات و درخواست‌های pull، یا دیگر فعالیت‌های انجمن مانند رویدادها؟)\nمنشور اخلاقی برای چه کسانی اعمال می‌شود (اعضای انجمن و نگه‌دارندگان، در مورد حامیان مالی چطور؟)\nاگر کسی منشور اخلاقی را نقض کند چه اتفاقی می‌افتد؟\nچگونه می‌توان تخلفها را گزارش داد؟\n\nدر هر جا که می‌توانید، از دانش پیشین خود استفاده کنید. عهدنامۀ مشارکت‌کنندگان نوعی منشور اخلاقی جا افتاده و مقبول است که بیش از 40،000 پروژۀ متن باز از جمله «Kubernetes»، « «Rails و «Swift» از آن استفاده می‌کنند.\n\nمنشور اخلاقی Django و منشور اخلاقی Citizen نیز دو نمونۀ خوب دیگر هستند.\n\nفایل «منشور اخلاقی» را در فهرست اصلی پروژه قرار دهید و با لینک کردن آن با فایل‌های CONTRIBUTING یا README، آن را در دیدگاه انجمن خود قرار دهید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L47-L55",
+          "text": "شما باید قبل از وقوع هر گونه تخلفی ابتدا توضیح دهید که منشور اخلاقی شما چگونه عملیاتی می‌شود. چندین دلیل برای اینکار وجود دارد:\n\nنشان می‌دهد که شما جدی هستید و در صورت لزوم اقدام می‌کنید.\n\nانجمن‌تان نسبت به بررسی شدن شکایات، اطمینان بیشتری پیدا می‌کند.\n\nبه انجمن خود در صورت مرتکب شدن به تخلفی اطمینان خواهید داد که روند بازبینی منصفانه و شفاف خواهد بود.\n\nشما باید روشی ویژه‌ای (مانند آدرس ایمیل) برای مردم فراهم آورید تا بتوانند تخلفات ناشی از منشور اخلاقی را گزارش دهند و توضیح دهند که چه کسی مرتکب تخلفات شده است. می‌تواند یک نگهدارنده، گروهی از نگهدارنده‌ها یا یک کارگروه ویژۀ منشور اخلاقی باشد."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L57-L61",
+          "text": "فراموش نکنید که ممکن است کسی بخواهد در مورد شخصی که این گزارشات را دریافت می‌کند تخلفی را گزارش دهد. در این صورت، برای آن‌ها گزینه‌ای تعبیه کنید تا بتوانند تخلفات را به شخص دیگری گزارش دهند. برای ایده گرفتن، به کتابچۀ راهنمای اجرای «Django» مراجعه کنید (اگرچه ممکن است بنا به اندازه پروژۀ خود، نیازی به چنین کتابچۀ جامعی نداشته باشید)."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L63-L73",
+          "text": "عملیاتی کردن منشور اخلاقی\n\nگاهی اوقات علی‌رغم تلاشی که می‌کنید، شخصی کاری خلاف منشور اخلاقی انجام می‌دهد. روش‌های مختلفی برای پرداختن و عکس‌العمل نشان دادن به رفتار منفی و مضر در هنگام بروز آن وجود دارد.\n\nجمع‌آوری اطلاعات در مورد وضعیت\n\nبا هر یک از اعضای انجمن خود، رفتاری یکسان داشته باشید. اگر گزارشی منوط بر نقص منشور اخلاقی دریافت کردید، آن را جدی بگیرید و موضوع را بررسی کنید، حتی اگر با آن شخص رابطه‌ای نزدیک دارید. با این کار به انجمن خود نشان می‌دهید که برای دیدگاه آن‌ها ارزش قائل هستید و به قضاوت آن‌ها اعتماد دارید.\n\nآن عضو خطاکار انجمن ممکن است اولین بار نباشد که مرتکب به خطایی شده و به طور مداوم دیگران را ناراحت می‌کند، یا ممکن است اولین بار آن‌ها باشد. بسته به خطایی که مرتکب می‌شوند، اقدامات لازمی باید اجرا شود.\n\nقبل از عکس‌العمل نشان دادن، زمان کافی را برای فهمیدن کامل ماجرا صرف کنید. نظرات و گفتگوهای مربوط به گذشتۀ شخص را بررسی کنید تا آن‌ها را بهتر بشناسید و متوجه شوید چرا ممکن است چنین رفتاری از آن‌ها سر بزند. سعی کنید دیدگاه‌های دیگری را غیر از دیدگاه‌های خودتان دربارۀ این فرد و رفتار او جمع‌آوری کنید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L82-L92",
+          "text": "اقداماتی مناسب به کار ببرید\n\nپس از جمع آوری و بررسی اطلاعات کافی، باید تصمیم بگیرید که چه کاری انجام دهید. همانطور که به قدم بعدی می‌اندیشید، به یاد داشته باشید که هدف شما به عنوان ناظر، ایجاد محیطی امن، محترم و فضایی مشارکتی است. در نظر داشته باشید که تنها مسئلۀ چگونگی برخورد در آن موقعیت مهم نیست، بلکه چگونگی پاسخ و عکس‌العمل شما در آینده‌ی رفتار و انتظارات افراد حاضر در انجمن شما تأثیر می‌گذارد.\n\nوقتی کسی گزارشی منوط بر تخلف در منشور اخلاقی می‌دهد، رسیدگی به آن وظیفۀ شماست و نه خود او. گاهی اوقات، فرد گزارش‌دهنده با افشای این اطلاعات، آیندۀ شغلی، اعتبار یا ایمنی خود را ممکن است در معرض خطر بزرگی قرار دهد. وادار کردن آن‌ها به مقابله کردن با فرد مزاحم و خاطی می‌تواند فرد گزارش‌دهنده را در موقعیتی مخاطره‌آمیز قرار دهد. شما باید شخصا ارتباط مستقیم با فرد خاطی مورد نظر را مدیریت کنید، مگر اینکه فرد گزارش‌دهنده صریحاً خلاف آن را درخواست کند.\n\nچند روش وجود دارد که شما می‌توانید با استفاده از آن‌ها با موارد نقض منشور اخلاقی برخورد کنید:\n\nبه شخص مورد نظر ترجیحاً به طور مشخص‌ و واضح اخطار عمومی دهید و توضیح دهید که چگونه رفتار او بر دیگران تأثیر منفی می‌گذارد. اخطار به صورت عمومی به بقیۀ افراد انجمن این پیام را می‌رساند که منشور اخلاقی را جدی می‌گیرید. در مکالمه‌های خود خوش‌برخود باشید ولی جدی بمانید.\n\nبه طور خصوصی با شخص مورد نظر صحبت بکنید تا توضیح دهید که چگونه رفتار او بر دیگران تأثیر منفی می‌گذارد. اگر موقعیت طوری باشد که اطلاعات حساس شخصی فرد در میان باشد، بهتر است از کانال‌های ارتباطی خصوصی استفاده کنید. اگر با شخص به طور خصوصی صحبت می‌کنید، بهتر است کسانی را که برای اولین بار وضعیت را گزارش کرده‌اند مطلع کنید تا بدانند که اقدام کرده‌اید. قبل از پیگیری کردن گزارش مربوطه، از شخص گزارش‌دهنده رضایت بگیرید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L94-L100",
+          "text": "گاهی اوقات، نمی‌توان به نتیجه‌ای قطعی رسید. فرد مورد نظر ممکن است در مواجهه با او پرخاشگر یا خصمانه برخورد کند یا تغییری در رفتار خود ایجاد نکند. در این شرایط، ممکن است بخواهید اقدامات جدی‌تری را در نظر بگیرید. مثلا:\n\nفرد مورد نظر را از ادامۀ همکاری در پروژه تعلیق کنید، که از طریق منع موقت یا شرکت در هر جنبه‌ای از پروژه اعمال می‌شود\n\nفرد مورد نظر را به طور دائمی از ادامۀ همکاری در پروژه تعلیق کنید\n\nمنع کردن اعضا نباید امری ساده تلقی شود و باید نشان‌دهندۀ اختلاف دائمی در دیدگاه و آشتی‌ناپذیری تلقی شود. این اقدامات را فقط باید در مواقعی پیش بگیرید که مشخص باشد امکان دستیابی به نتیجه‌ای قطعی وجود ندارد."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/code-of-conduct.md?plain=1#L102-L110",
+          "text": "وظایف شما به عنوان یک نگهدارنده\n\nمنشور اخلاقی آیین‌نامه‌ای نیست که به صورت خودسرانه اجرا شود. شما مجری منشور اخلاقی هستید و مسئولیت پیروی از قوانین تعیین شده به وسیله‌ی منشور اخلاقی از وظایف شماست.\n\nشما به عنوان نگهدارنده، دستورالعمل‌هایی را برای انجمن خود تعیین می‌کنید و آن دستورالعمل‌ها را مطابق با قوانین مندرج در منشور اخلاقی اجرا می‌کنید. این به معنای جدی گرفتن هر گونه گزارش مربوطی به نقض منشور اخلاقی است. گزارش فرد گزارش‌دهنده باید کاملا جامع و منصفانه بررسی شود. اگر تشخیص دادید رفتاری که آن‌ها گزارش داده‌اند، نقض منشور اخلاقی نیست، این مسئله را به وضوح با آن‌ها در میان بگذارید و توضیح دهید که چرا در این زمینه اقدامی نمی‌کنید. عکس‌العملی که نشان می‌دهند به خودشان مربوط است: باید رفتاری که آن‌ها با آن روبرو بوده‌اند را تحمل کنند یا مشارکت‌شان در انجمن را متوقف سازند.\n\nگزارش رفتاری که در واقع منشور اخلاقی شما را نقض نمی‌کند، همچنان نشان‌دهندۀ مشکلی در انجمن شما است و شما باید این مشکل بالقوه را بررسی کرده و چاره‌ای برای آن پیدا کنید. که این ممکن است شامل بازنگری در منشور اخلاقی برای روشن ساختن رفتار قابل‌قبول یا صحبت با شخصی باشد که رفتار وی گزارش شده است و شما باید به فرد بگویید که اگرچه منشور اخلاقی را نقض نکرده‌اند، اما دارند در لبۀ آنچه که از آن‌ها انتظار می‌رود راه می‌روند و موجب ناراحتی در برخی از شرکت‌کنندگان شده‌اند.\n\nموضوع مهم این است که شما به عنوان یک نگهدارنده، باید استانداردهای رفتار قابل‌قبول را تعیین و عملیاتی کنید. شما توانایی شکل دادن به ارزش‌های اجتماعی پروژه را دارید و شرکت‌کنندگان انتظار دارند که شما این ارزش‌ها را به صورت منصفانه و یکسان اجرا کنید."
+        }
+      ]
+    },
+    "balance": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L28-L32",
+          "text": "انگیزه‌های خود را برای کار در متن‌باز شناسایی کنید\n\nزمانی را صرف کنید تا در مورد اینکه چه بخش‌هایی از نگهداری پروزه ها متن باز به شما انرژی می‌دهد، فکر کنید. درک انگیزه‌هایتان می‌تواند به شما کمک کند تا\nکارها را به گونه‌ای اولویت‌بندی کنید که شما را آماده چالش‌های جدید نگه دارد.\nخواه بازخورد مثبت کاربران باشد، لذت همکاری و معاشرت با جامعه متن باز یا رضایت از کدنویسی در هر صورت شناخت انگیزه می تواند به تمرکز شما کمک کند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L34-L48",
+          "text": "درباره عواملی که باعث از دست دادن تعادل و استرس شما می‌شوند تأمل کنید\n\nدرک اینکه چه عاملی باعث فرسودگی می‌شود، مهم است. در ادامه به برخی از دلایل رایج در میان نگهدارندگان متن‌باز اشاره شده است:\n\nکمبود بازخورد مثبت: کاربران در بیشتر موارد تنها نارضایتی خود را اطلاع میدهند اگر همه چیز خوب پیش برود، آن‌ها معمولاً سکوت می‌کنند. دیدن لیستی از مشکلات گزارش شده در حال رشد بدون, بازخورد مثبت می تواند دلسرد کننده باشد. اما باید توچه داشت که توسعه و نگهداری شما باعث پیشرفت پروژه میشود.\n\nناتوانی در 'نه' گفتن: بر عهده گرفتن مسئولیت های بیشتر از ظرفیت در یک پروژه منبع باز می تواند آسان باشد. چه از طرف کاربران باشد، چه مشارکت کنندگان یا سایر نگهبانان - ما همیشه نمی توانیم انتظارات همه را برآورده کنیم"
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L61-L80",
+          "text": "کار انفرادی : نگهدارنده بودن می تواند فوق العاده باعث تنهایی باشد. حتی اگر با گروهی از نگهدارندگان کار می کنید، چند سال گذشته برای تشکیل تیم های توزیع شده حضوری بسیار دشوار بوده است.\n\nنبود زمان و منابع کافی: این مورد به ویژه در مورد نگهدارندگان دواوطلب که باید زمان آزاد خود را فدای کار بر روی یک پروژه کنند، صادق است.\n\nتعارض منافع: منبع باز پر از گروه هایی با انگیزه های مختلف است که پیمایش در آنها ممکن است دشوار باشد. اگر برای کار منبع باز پول دریافت می کنید، علایق کارفرمای شما ممکن است گاهی در تضاد با جامعه باشد."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L89-L102",
+          "text": "مراقب علائم فرسودگی شغلی باشید\n\nآیا می توانید سرعت خود را برای 10 هفته حفظ کنید؟ 10 ماه؟ 10 سال؟\n\nابزارهایی وجود دارند که می توانند به شما کمک کنند تا روی سرعت فعلی خود فکر کنید و ببینید آیا اصلاحاتی وجود دارد که بتوانید انجام دهید.\nبرای نمونه ابزار\n\nBurnout Checklist\n\nساخته شده توسط\n\n@shaunagm.\n\nبرخی از نگهدارندگان نیز از فناوری پوشیدنی برای ردیابی معیارهایی مانند کیفیت خواب و تغییرات ضربان قلب (هر دو با استرس مرتبط هستند) استفاده می کنند."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L111-L117",
+          "text": "برای ادامه حفظ خود و جامعه خود به چه چیزی نیاز دارید؟\n\nجواب این سوال برای هر نگهدارنده متفاوت به نظر می رسد و بسته به فاز زندگی شما و سایر عوامل خارجی تغییر می کند. اما در ادامه چند موضوع ذکر میشود:\n\nبه جامعه تکیه کنید: تفویض اختیار و یافتن مشارکت کنندگان می تواند بار کاری را کاهش دهد. داشتن چندین نقطه تماس برای یک پروژه می تواند به شما کمک کند بدون نگرانی از کار دست بکشید. با سایر نگهدارندگان و جامعه گسترده‌تر در گروه‌هایی مانند Maintainer Community ارتباط برقرار کنید گروه مذکور می‌تواند منبع خوبی برای پشتیبانی و یادگیری همتایان باشد..\n\nهمچنین می‌توانید به دنبال راه‌هایی برای تعامل با جامعه کاربران باشید، بنابراین می‌توانید به طور منظم بازخورد شنیده و تأثیر کار منبع باز خود را درک کنید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L119",
+          "text": "Explore funding: فرقی ندارد که به دنبال مقداری پول پیتزا باشید یا می‌خواهید به صورت تمام وقت متن‌باز استفاده کنید، منابع زیادی برای کمک به شما وجود دارد! به عنوان اولین قدم، GitHub Sponsors را فعال کنید تا به دیگران اجازه دهید از کار منبع باز شما حمایت مالی کنند. اگر به فکر پرش به تمام وقت هستید، برای دور بعدی GitHub Accelerator اقدام کنید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L138-L150",
+          "text": "Rest and recharge: برای سرگرمی ها و علایق خود در خارج از منبع باز وقت بگذارید. آخر هفته ها را برای استراحت و تجدید قوا استراحت کنید – و GitHub status خود را طوری تنظیم کنید که در دسترس بودن شما را منعکس کند! یک خواب خوب شبانه می تواند تفاوت بزرگی در توانایی شما برای حفظ تلاش هایتان در طولانی مدت ایجاد کند.\n\nاگر جنبه های خاصی از پروژه خود را به خصوص لذت بخش می دانید، سعی کنید ساختار کار خود را طوری تنظیم کنید که بتوانید آن را در طول روز تجربه کنید.\n\nتغین حدود: شما نمی توانید به هر درخواستی بله بگویید. این می تواند به سادگی بگوید: \"در حال حاضر نمی توانم به آن برسم و در آینده برنامه ای ندارم\" یا فهرست کردن آنچه که علاقه مند به انجام و یا انجام ندادن آن در README هستید. برای مثال، می‌توانید بگویید: «من فقط پول رکوئست هایی را ادغام می‌کنم که دلایل ایجاد آنها را به وضوح ذکر کرده‌اند» یا «من فقط مسائل را در روزهای پنج‌شنبه از ساعت 6 تا 7 بعد از ظهر بررسی می‌کنم.» این انتظارات را برای دیگران ایجاد می‌کند و چیزی به شما می‌دهد تا برای کمک به کاهش تنش‌ها از سوی مشارکت‌کنندگان یا کاربران در زمان‌های دیگر، به آن اشاره کنید."
+        },
+        {
+          "source": "https://github.com/github/opensource.guide/blob/89d10cba4fac10de4713583183bda724f4ea2ce6/_articles/fa/maintaining-balance-for-open-source-maintainers.md?plain=1#L159-L177",
+          "text": "یاد بگیرید که در از بین بردن رفتار سمی و تعاملات منفی قاطع باشید. اشکالی ندارد اگر در چیزهایی که برایتان اهمیتی ندارید انرژی صرف نکنید.\n\nبه یاد داشته باشید، بوم شناسی شخصی یک تمرین مداوم است که با ادامه داشتن در سفر منبع باز شما تکامل می یابد. با اولویت دادن به خودمراقبتی و حفظ حس تعادل، می‌توانید به طور مؤثر و پایدار به جامعه منبع باز کمک کنید و از رفاه و موفقیت پروژه‌هایتان در درازمدت اطمینان حاصل کنید."
+        }
+      ]
+    },
+    "rollouts": {
+      "lang": "fa",
+      "pages": [
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L153-L168",
+          "text": "لیبل pod-template-hash\n\nاین لیبل را تغییر ندهید.\n\nلیبل pod-template-hash توسط کنترلر Deployment به هر ReplicaSetی که یک Deployment ایجاد می‌کند یا به دست می‌گیرد (adopt) اضافه می‌شود.\n\nاین لیبل تضمین می‌کند که ReplicaSetهای فرزند یک Deployment با هم هم‌پوشانی نداشته باشند. این لیبل با هش کردن PodTemplate مربوط به ReplicaSet تولید می‌شود، و از هش حاصل به‌عنوان مقدار لیبلی استفاده می‌شود که به selector مربوط به ReplicaSet، لیبل‌های template پاد،\nو هر پاد موجودی که آن ReplicaSet ممکن است داشته باشد اضافه می‌شود.\n\nبه‌روزرسانی یک Deployment\n\nیک rollout مربوط به Deployment تنها و تنها زمانی فعال می‌شود که template پاد مربوط به Deployment (یعنی .spec.template)\nتغییر کند، برای مثال اگر لیبل‌ها یا ایمیج‌های کانتینرهای template به‌روزرسانی شوند. سایر به‌روزرسانی‌ها، مانند scale کردن Deployment، rollout را فعال نمی‌کنند."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L334-L350",
+          "text": "Rollover (یا همان چندین به‌روزرسانی هم‌زمان)\n\nهر بار که یک Deployment جدید توسط کنترلر Deployment مشاهده شود، یک ReplicaSet ایجاد می‌شود تا پادهای مطلوب را بالا بیاورد.\nاگر Deployment به‌روزرسانی شود، ReplicaSet موجودی که پادهایی را کنترل می‌کند که لیبل‌های آن‌ها با .spec.selector تطبیق دارد ولی\ntemplate آن‌ها با .spec.template تطبیق ندارد، scale down می‌شود. در نهایت، ReplicaSet جدید تا .spec.replicas scale می‌شود و همه‌ی\nReplicaSetهای قدیمی تا 0 scale می‌شوند.\n\nاگر در حین پیشرفت یک rollout موجود، Deployment را به‌روزرسانی کنید، Deployment طبق آن به‌روزرسانی یک ReplicaSet جدید\nایجاد کرده و شروع به scale up کردن آن می‌کند، و ReplicaSetی را که پیش‌تر در حال scale up کردنش بود rollover می‌کند\n-- آن را به لیست ReplicaSetهای قدیمی خود اضافه کرده و شروع به scale down کردن آن می‌کند.\n\nبرای مثال، فرض کنید یک Deployment ایجاد می‌کنید تا 5 replica از nginx:1.14.2 بسازد،\nاما سپس Deployment را به‌روزرسانی می‌کنید تا 5 replica از nginx:1.16.1 بسازد، در حالی که فقط 3\nreplica از nginx:1.14.2 ایجاد شده بود. در آن حالت، Deployment بلافاصله شروع به از بین بردن\n3 پاد از نوع nginx:1.14.2 که ایجاد کرده بود می‌کند، و شروع به ایجاد\nپادهای nginx:1.16.1 می‌کند. منتظر ایجاد شدن 5 replica از nginx:1.14.2 نمی‌ماند\nپیش از تغییر مسیر."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L352-L361",
+          "text": "به‌روزرسانی label selector\n\nبه‌طورکلی به‌روزرسانی label selector توصیه نمی‌شود و پیشنهاد می‌شود selectorهای خود را از پیش برنامه‌ریزی کنید.\nlabel selector مربوط به یک Deployment پس از ایجاد تغییرناپذیر (immutable) است؛\nنمی‌توان آن را با kubectl patch، kubectl edit، kubectl apply، یا ابزارهایی مانند helm upgrade به‌روزرسانی کرد.\n\nاگر باید selector را تغییر دهید، باید Deployment را حذف کرده و دوباره ایجاد کنید.\nبه‌صورت پیش‌فرض، حذف Deployment، پادهای در حال اجرای آن را نیز حذف می‌کند و باعث downtime می‌شود؛ اگر نیاز دارید آن پادها\nهنگام بازسازی Deployment به کار خود ادامه دهند، از --cascade=orphan استفاده کنید\n(به پیامدهای زیر توجه کنید)."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L385-L390",
+          "text": "یک revision از Deployment زمانی ایجاد می‌شود که rollout مربوط به Deployment فعال شود. این یعنی\nrevision جدید تنها و تنها زمانی ایجاد می‌شود که template پاد مربوط به Deployment (.spec.template) تغییر کند،\nبرای مثال اگر لیبل‌ها یا ایمیج‌های کانتینرهای template را به‌روزرسانی کنید. سایر به‌روزرسانی‌ها، مانند scale کردن Deployment،\nیک revision از Deployment ایجاد نمی‌کنند، تا بتوانید هم‌زمان scaling دستی یا خودکار انجام دهید.\nاین یعنی وقتی به یک revision قدیمی‌تر rollback می‌کنید، فقط بخش template پاد مربوط به Deployment\nrollback می‌شود."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L867-L899",
+          "text": "Deployment در حال پیشرفت (Progressing)\n\nKubernetes وقتی یکی از کارهای زیر انجام شود یک Deployment را در حال پیشرفت (progressing) علامت‌گذاری می‌کند:\n\nDeployment یک ReplicaSet جدید ایجاد می‌کند.\nDeployment جدیدترین ReplicaSet خود را scale up می‌کند.\nDeployment ReplicaSet(های) قدیمی‌تر خود را scale down می‌کند.\nپادهای جدید آماده (ready) یا در دسترس می‌شوند (دست‌کم به مدت MinReadySeconds آماده بوده‌اند).\n\nوقتی rollout به حالت \"در حال پیشرفت\" می‌رسد، کنترلر Deployment یک condition با ویژگی‌های\nزیر به .status.conditions مربوط به Deployment اضافه می‌کند:\n\ntype: Progressing\nstatus: \"True\"\nreason: NewReplicaSetCreated | reason: FoundNewReplicaSet | reason: ReplicaSetUpdated\n\nمی‌توانید با استفاده از kubectl rollout status پیشرفت یک Deployment را زیر نظر بگیرید.\n\nDeployment کامل (Complete)\n\nKubernetes وقتی یک Deployment ویژگی‌های زیر را داشته باشد آن را کامل (complete) علامت‌گذاری می‌کند:\n\nهمه‌ی replicaهای مرتبط با Deployment به آخرین نسخه‌ای که مشخص کرده‌اید به‌روزرسانی شده‌اند، یعنی هر\nبه‌روزرسانی‌ای که درخواست داده‌اید کامل شده است.\nهمه‌ی replicaهای مرتبط با Deployment در دسترس‌اند.\nهیچ replica قدیمی‌ای برای Deployment در حال اجرا نیست.\n\nوقتی rollout \"کامل\" می‌شود، کنترلر Deployment یک condition با ویژگی‌های\nزیر را در .status.conditions مربوط به Deployment تنظیم می‌کند:\n\ntype: Progressing\nstatus: \"True\"\nreason: NewReplicaSetAvailable"
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L924-L939",
+          "text": "Deployment ناموفق (Failed)\n\nممکن است Deployment شما در حین تلاش برای deploy کردن جدیدترین ReplicaSet خود گیر کند بدون این‌که هرگز کامل شود. این می‌تواند\nبه دلیل برخی از عوامل زیر رخ دهد:\n\nسهمیه‌ی (quota) ناکافی\nشکست‌های readiness probe\nخطاهای image pull\nدسترسی‌های ناکافی\nLimit range ها\nپیکربندی نادرست runtime اپلیکیشن\n\nیکی از راه‌های تشخیص این وضعیت مشخص کردن یک پارامتر deadline در spec مربوط به Deployment است:\n(.spec.progressDeadlineSeconds). .spec.progressDeadlineSeconds نشان‌دهنده‌ی\nتعداد ثانیه‌هایی است که کنترلر Deployment صبر می‌کند پیش از این‌که در وضعیت Deployment اعلام کند\nپیشرفت Deployment متوقف شده است."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L1078-L1097",
+          "text": "سیاست پاکسازی (Clean up Policy)\n\nمی‌توانید فیلد .spec.revisionHistoryLimit را در یک Deployment تنظیم کنید تا مشخص کنید چند ReplicaSet قدیمی\nمربوط به این Deployment را می‌خواهید نگه دارید. باقی آن‌ها در پس‌زمینه garbage-collect خواهند شد. به‌صورت پیش‌فرض،\nاین مقدار 10 است.\n\nتنظیم صریح این فیلد به 0، باعث پاکسازی کل تاریخچه‌ی Deployment شما خواهد شد\nو در نتیجه آن Deployment امکان rollback نخواهد داشت.\n\nپاکسازی تنها پس از رسیدن Deployment به یک\nوضعیت کامل شروع می‌شود.\nاگر .spec.revisionHistoryLimit را روی 0 تنظیم کنید، هر rollout با این حال باعث ایجاد یک\nReplicaSet جدید می‌شود پیش از این‌که Kubernetes ReplicaSet قدیمی را حذف کند.\n\nحتی با یک محدودیت تاریخچه‌ی revision غیرصفر، ممکن است تعداد ReplicaSetهای شما بیشتر از محدودیتی باشد که\nتنظیم کرده‌اید. برای مثال، اگر پادها در حال crash loop باشند، و چندین رویداد rolling update\nدر طول زمان فعال شده باشند، ممکن است در نهایت تعداد ReplicaSetهای شما بیشتر از\n.spec.revisionHistoryLimit شود، چون Deployment هرگز به وضعیت کامل نمی‌رسد."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L1168-L1183",
+          "text": "Strategy\n\n.spec.strategy استراتژی مورد استفاده برای جایگزین کردن پادهای قدیمی با پادهای جدید را مشخص می‌کند.\n.spec.strategy.type می‌تواند \"Recreate\" یا \"RollingUpdate\" باشد. \"RollingUpdate\"\nمقدار پیش‌فرض است.\n\nبازسازی استقرار (Recreate Deployment)\n\nوقتی .spec.strategy.type==Recreate باشد، همه‌ی پادهای موجود پیش از ایجاد پادهای جدید از بین می‌روند.\n\nاین فقط برای ارتقاها (upgrade) خاتمه‌ی پاد پیش از ایجاد را تضمین می‌کند. اگر یک Deployment را ارتقا دهید، همه‌ی پادهای\nrevision قدیمی بلافاصله خاتمه می‌یابند. پیش از این‌که هیچ پادی از revision جدید ایجاد شود، منتظر حذف موفق می‌ماند. اگر یک پاد را به‌صورت دستی حذف کنید، چرخه‌ی عمر آن توسط ReplicaSet کنترل می‌شود و\nجایگزین آن بلافاصله ایجاد خواهد شد (حتی اگر پاد قدیمی هنوز در وضعیت Terminating باشد). اگر به تضمین\n\"حداکثر\" (at most) برای پادهای خود نیاز دارید، استفاده از یک\nStatefulSet را در نظر بگیرید."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L1186-L1202",
+          "text": "Rolling Update Deployment\n\nوقتی .spec.strategy.type==RollingUpdate باشد، Deployment به‌شکل rolling update Podها را به‌روزرسانی می‌کند\n(به‌تدریج ReplicaSetهای قدیمی را scale down و ReplicaSet جدید را scale up می‌کند). می‌توانید maxUnavailable و maxSurge را برای کنترل\nفرایند rolling update مشخص کنید.\n\nMax Unavailable\n\n.spec.strategy.rollingUpdate.maxUnavailable یک فیلد اختیاری است که حداکثر تعداد\nپادهایی را که می‌توانند در طول فرایند به‌روزرسانی غیرقابل‌دسترس باشند مشخص می‌کند. مقدار می‌تواند یک عدد مطلق (برای مثال، 5)\nیا درصدی از تعداد پادهای مطلوب باشد (برای مثال، 10%). عدد مطلق با گرد کردن به پایین از درصد محاسبه می‌شود. این مقدار\nاگر .spec.strategy.rollingUpdate.maxSurge برابر 0 باشد، نمی‌تواند 0 باشد. مقدار پیش‌فرض 25% است.\n\nبرای مثال، وقتی این مقدار روی 30% تنظیم شود، ReplicaSet قدیمی می‌تواند بلافاصله هنگام شروع rolling update\nتا 70% از پادهای مطلوب scale down شود. پس از آماده شدن پادهای جدید، ReplicaSet قدیمی می‌تواند بیشتر\nscale down شود، و به دنبال آن ReplicaSet جدید scale up می‌شود، تا اطمینان حاصل شود که تعداد کل پادهای در دسترس\nدر همه‌ی زمان‌ها در طول به‌روزرسانی دست‌کم 70% از پادهای مطلوب است."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L1204-L1214",
+          "text": "Max Surge\n\n.spec.strategy.rollingUpdate.maxSurge یک فیلد اختیاری است که حداکثر تعداد پادهایی\nرا که می‌توانند بیش از تعداد مطلوب پادها ایجاد شوند مشخص می‌کند. مقدار می‌تواند یک عدد مطلق (برای مثال، 5) یا\nدرصدی از تعداد پادهای مطلوب باشد (برای مثال، 10%). این مقدار در صورتی که maxUnavailable برابر 0 باشد نمی‌تواند 0 باشد. عدد مطلق\nبا گرد کردن به بالا از درصد محاسبه می‌شود. مقدار پیش‌فرض 25% است.\n\nبرای مثال، وقتی این مقدار روی 30% تنظیم شود، ReplicaSet جدید می‌تواند بلافاصله هنگام شروع rolling update\nscale up شود، به‌طوری که مجموع پادهای قدیمی و جدید از 130% تعداد مطلوب\nتجاوز نکند. پس از این‌که پادهای قدیمی حذف شدند، ReplicaSet جدید می‌تواند بیشتر scale up شود، تا اطمینان حاصل شود\nمجموع پادهایی که در هر لحظه از به‌روزرسانی در حال اجرا هستند حداکثر 130% از تعداد مطلوب است."
+        },
+        {
+          "source": "https://github.com/kubernetes/website/blob/78a6cd19166cf703ffea32d4a9920de7d3eae994/content/fa/docs/concepts/workloads/controllers/deployment.md?plain=1#L1315-L1328",
+          "text": "Progress Deadline Seconds\n\n.spec.progressDeadlineSeconds یک فیلد اختیاری است که تعداد ثانیه‌هایی را مشخص می‌کند که می‌خواهید\nپیش از این‌که سیستم گزارش دهد Deployment در پیشرفت شکست خورده - که به‌صورت یک condition با\ntype: Progressing، status: \"False\"، و reason: ProgressDeadlineExceeded در status منبع نمایان می‌شود - منتظر پیشرفت Deployment خود بمانید. کنترلر Deployment همچنان به تلاش دوباره برای انجام Deployment ادامه می‌دهد. مقدار پیش‌فرض این فیلد 600 است.\n\nاگر مشخص شود، این فیلد باید بزرگ‌تر از .spec.minReadySeconds باشد.\n\nMin Ready Seconds\n\n.spec.minReadySeconds یک فیلد اختیاری است که حداقل تعداد ثانیه‌هایی را مشخص می‌کند که یک پاد تازه\nایجادشده باید بدون این‌که هیچ‌یک از کانتینرهای آن دچار crash شود آماده (ready) بماند، تا در دسترس در نظر گرفته شود.\nمقدار پیش‌فرض آن 0 است (پاد به‌محض آماده شدن، در دسترس در نظر گرفته می‌شود). برای اطلاعات بیشتر درباره‌ی این‌که چه زمانی\nیک پاد آماده در نظر گرفته می‌شود، به Container Probes مراجعه کنید."
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "maintain-01",
+      "lang": "en",
+      "query": "What is the sample waiting period before contributors can ping a thread?",
+      "evidence": {
+        "maintain:1": "You can expect a response from a maintainer within 7 days. If you haven't heard anything by then, feel free to ping the thread."
+      },
+      "near_miss": "maintain:3"
+    },
+    {
+      "id": "maintain-02",
+      "lang": "en",
+      "query": "Which projects are named as examples of ground rules for both maintainers and contributors?",
+      "evidence": {
+        "maintain:1": "Jekyll, CocoaPods, and Homebrew are several examples of projects with ground rules for maintainers and contributors."
+      },
+      "near_miss": "maintain:6"
+    },
+    {
+      "id": "maintain-03",
+      "lang": "en",
+      "query": "We made a major project decision in a private meeting. How can latecomers catch up?",
+      "evidence": {
+        "maintain:2": "If you meet with other maintainers, or make a major decision in private, document these conversations in public, even if it's just posting your notes."
+      },
+      "near_miss": "maintain:1"
+    },
+    {
+      "id": "maintain-04",
+      "lang": "en",
+      "query": "How can citing our criteria make a rejection less personal, and what should I do before closing the request?",
+      "evidence": {
+        "maintain:2": "Saying no isn't fun, but \"Your contribution doesn't match this project's criteria\" feels less personal than \"I don't like your contribution\".",
+        "maintain:3": "Even if you don't accept their contribution, acknowledge the person behind it and thank them for their interest."
+      },
+      "near_miss": "maintain:4"
+    },
+    {
+      "id": "maintain-05",
+      "lang": "en",
+      "query": "People keep requesting the same out-of-scope change. How do I avoid writing the explanation each time?",
+      "evidence": {
+        "maintain:3": "If you notice repeated requests for things you don't want to accept, add them into your documentation to avoid repeating yourself."
+      },
+      "near_miss": "maintain:2"
+    },
+    {
+      "id": "maintain-06",
+      "lang": "en",
+      "query": "What could I ask authors to open first to avoid wasting hours on PRs I won't accept?",
+      "evidence": {
+        "maintain:4": "Fill out an issue or PR template/checklist Open an issue before submitting a PR"
+      },
+      "near_miss": "maintain:3"
+    },
+    {
+      "id": "maintain-07",
+      "lang": "en",
+      "query": "A volunteer keeps trying and falling short. How can I match them with someone to guide them?",
+      "evidence": {
+        "maintain:5": "If you have time, consider mentoring them through their first contribution, or find someone else in your community who might be willing to mentor them."
+      },
+      "near_miss": "maintain:4"
+    },
+    {
+      "id": "maintain-08",
+      "lang": "en",
+      "query": "How can users extend a tool without touching its source or making the maintainer write every feature?",
+      "evidence": {
+        "maintain:6": "Offering APIs and customization hooks can help others meet their own needs, without having to modify the source directly."
+      },
+      "near_miss": "maintain:5"
+    },
+    {
+      "id": "maintain-09",
+      "lang": "en",
+      "query": "What GitHub mechanism can stop a merge if the test suite fails?",
+      "evidence": {
+        "maintain:7": "Required status checks on GitHub can help ensure no change gets merged without your tests passing."
+      },
+      "near_miss": "maintain:8"
+    },
+    {
+      "id": "maintain-10",
+      "lang": "en",
+      "query": "Where do I explain how tests work and which bot can notify possible reviewers?",
+      "evidence": {
+        "maintain:7": "If you add tests, make sure to explain how they work in your CONTRIBUTING file.",
+        "maintain:8": "mention-bot mentions potential reviewers for pull requests"
+      },
+      "near_miss": "maintain:4"
+    },
+    {
+      "id": "maintain-11",
+      "lang": "en",
+      "query": "Tool to close issues if the reporter never supplies requested details",
+      "evidence": {
+        "maintain:8": "no-response closes issues where the author hasn't responded to a request for more information"
+      },
+      "near_miss": "maintain:3"
+    },
+    {
+      "id": "maintain-12",
+      "lang": "fa",
+      "query": "در نمونهٔ p5.js چه چیزی به کاهش فشار کار نگهدارنده کمک کرد؟",
+      "evidence": {
+        "maintain:5": "Encouraging others to share ownership of the project can greatly reduce your own workload, as @lmccart discovered on her project, p5.js."
+      },
+      "near_miss": "maintain:6"
+    },
+    {
+      "id": "maintain-13",
+      "lang": "fa",
+      "query": "کدام ابزار وابستگی‌های قدیمی را بررسی می‌کند و برای هر کدام یک درخواست ادغام جدا باز می‌کند؟",
+      "evidence": {
+        "maintain:8": "dependabot checks your dependency files every day for outdated requirements and opens individual pull requests for any it finds"
+      },
+      "near_miss": "maintain:7"
+    },
+    {
+      "id": "maintain-14",
+      "lang": "en",
+      "query": "How long does no-response wait before it closes a stale issue by default?",
+      "evidence": {},
+      "near_miss": "maintain:8",
+      "unanswerable_reason": "The example names no-response but never specifies its inactivity timeout."
+    },
+    {
+      "id": "maintain-15",
+      "lang": "en",
+      "query": "What exact Jekyll command runs every test locally?",
+      "evidence": {},
+      "near_miss": "maintain:7",
+      "unanswerable_reason": "The guide recommends local tests but provides no runnable Jekyll command."
+    },
+    {
+      "id": "access-01",
+      "lang": "en",
+      "query": "What link wording is recommended instead of “click here” for the contribution guide?",
+      "evidence": {
+        "access:1": "Use unique, descriptive link text (\"Read the contributing guide\" instead of \"click here\")."
+      },
+      "near_miss": "access:2"
+    },
+    {
+      "id": "access-02",
+      "lang": "en",
+      "query": "An architecture diagram has alt text. What else should I put next to it?",
+      "evidence": {
+        "access:2": "For complex images (like architecture diagrams), include an additional text alternative nearby (bullets or a short explanation)."
+      },
+      "near_miss": "access:3"
+    },
+    {
+      "id": "access-03",
+      "lang": "en",
+      "query": "How do I make the on-screen steps in a release video understandable to people who can't see them?",
+      "evidence": {
+        "access:2": "Describe important on-screen actions verbally."
+      },
+      "near_miss": "access:5"
+    },
+    {
+      "id": "access-04",
+      "lang": "en",
+      "query": "How should I associate each data cell with its row and column in a documentation table?",
+      "evidence": {
+        "access:3": "Provide header cells to associate column and row headers with data cells."
+      },
+      "near_miss": "access:1"
+    },
+    {
+      "id": "access-05",
+      "lang": "en",
+      "query": "How should docs explain a successful code example, and how should a CLI signal failure without color?",
+      "evidence": {
+        "access:3": "Explain inline what the code does and what success looks like.",
+        "access:8": "Avoid relying solely on ANSI color to convey success/failure; include text labels and exit codes."
+      },
+      "near_miss": "access:5"
+    },
+    {
+      "id": "access-06",
+      "lang": "en",
+      "query": "When is trapping focus inside a component acceptable?",
+      "evidence": {
+        "access:4": "Don't trap focus inside components unless you intentionally manage focus (like modal dialogs) and provide a way out."
+      },
+      "near_miss": "access:6"
+    },
+    {
+      "id": "access-07",
+      "lang": "en",
+      "query": "Which attribute can connect a form error to the control it belongs to?",
+      "evidence": {
+        "access:5": "Provide clear error messages, indicate which field has the error, and programmatically associate the message with the field (like aria-describedby)."
+      },
+      "near_miss": "access:6"
+    },
+    {
+      "id": "access-08",
+      "lang": "en",
+      "query": "Should a carousel still animate if the OS requests reduced motion?",
+      "evidence": {
+        "access:5": "Avoid unnecessary animation if the operating system indicates the user has requested reduced or zero motion."
+      },
+      "near_miss": "access:7"
+    },
+    {
+      "id": "access-09",
+      "lang": "en",
+      "query": "How can screen reader users hear an update that doesn't reload the page?",
+      "evidence": {
+        "access:6": "Dynamic content When content updates without a page load, ensure assistive tech users are informed: Use appropriate ARIA live regions sparingly for announcements."
+      },
+      "near_miss": "access:5"
+    },
+    {
+      "id": "access-10",
+      "lang": "en",
+      "query": "Minimum tap target dimensions on mobile",
+      "evidence": {
+        "access:7": "Mobile considerations Make touch targets at least 24×24 CSS pixels."
+      },
+      "near_miss": "access:4"
+    },
+    {
+      "id": "access-11",
+      "lang": "en",
+      "query": "What output could replace hard-to-read CLI tables and what screen readers should I try on Windows?",
+      "evidence": {
+        "access:8": "Provide machine-readable output options (like --json) for users who can't easily parse tables.",
+        "access:9": "Windows: NVDA (common in open source), JAWS (enterprise)"
+      },
+      "near_miss": "access:3"
+    },
+    {
+      "id": "access-12",
+      "lang": "fa",
+      "query": "در موبایل برای کاربری که نمی‌تواند بگیرد و بکشد چه جایگزین‌هایی پیشنهاد شده است؟",
+      "evidence": {
+        "access:7": "Offer alternatives for drag-and-drop operations (buttons, menus)."
+      },
+      "near_miss": "access:5"
+    },
+    {
+      "id": "access-13",
+      "lang": "fa",
+      "query": "برای آزمون دستی بازچینی متن در پنجرهٔ باریک، صفحه را تا چند درصد بزرگ کنم؟",
+      "evidence": {
+        "access:9": "Zoom and reflow: test at 200% and with narrow widths."
+      },
+      "near_miss": "access:1"
+    },
+    {
+      "id": "access-14",
+      "lang": "en",
+      "query": "What contrast ratio does WCAG AA require for normal-sized text?",
+      "evidence": {},
+      "near_miss": "access:5",
+      "unanswerable_reason": "A contrast checker is linked, but no numeric WCAG AA ratio for small text is provided."
+    },
+    {
+      "id": "access-15",
+      "lang": "en",
+      "query": "Do the demo captions have to be in WebVTT or SRT format?",
+      "evidence": {},
+      "near_miss": "access:2",
+      "unanswerable_reason": "The guide recommends captions and transcripts without choosing a subtitle container."
+    },
+    {
+      "id": "legal-01",
+      "lang": "en",
+      "query": "Without any license or agreement, who owns a volunteer's patch?",
+      "evidence": {
+        "legal:1": "Without a license or other agreement in place, any contributions are exclusively owned by their authors."
+      },
+      "near_miss": "legal:8"
+    },
+    {
+      "id": "legal-02",
+      "lang": "en",
+      "query": "What does GitHub let me do with a public repository that has no license?",
+      "evidence": {
+        "legal:2": "Public projects are covered by GitHub's Terms of Service, which allows others to view and fork your project, but your work otherwise comes with no permissions."
+      },
+      "near_miss": "legal:1"
+    },
+    {
+      "id": "legal-03",
+      "lang": "en",
+      "query": "Which two licenses are cited as weak copyleft rather than strong copyleft?",
+      "evidence": {
+        "legal:3": "Libraries with a \"limited\" or \"weak\" copyleft license like the MPL 2.0 and LGPL can be included in projects with any license, provided you follow the additional rules they specify."
+      },
+      "near_miss": "legal:5"
+    },
+    {
+      "id": "legal-04",
+      "lang": "en",
+      "query": "For a GPLv3 dependency and a Creative Commons image, what license compatibility and commercial-use restrictions should I check?",
+      "evidence": {
+        "legal:3": "Including any library with a \"strong\" copyleft license like the GPLv2, GPLv3, or AGPLv3 requires you to choose an identical or compatible license for your project.",
+        "legal:4": "They also can sometimes restrict commercial use by adding a non-commercial (NC) option to these licenses."
+      },
+      "near_miss": "legal:11"
+    },
+    {
+      "id": "legal-05",
+      "lang": "en",
+      "query": "Why might a project with an SSPL dependency not qualify as open source under the OSI definition?",
+      "evidence": {
+        "legal:4": "Server Side Public License SSPL, may appear to be under open source licenses but come with usage and business model restrictions. These restrictions may prevent your project from being considered Open Source as defined by the Open Source Initiative (OSI)."
+      },
+      "near_miss": "legal:3"
+    },
+    {
+      "id": "legal-06",
+      "lang": "en",
+      "query": "Which license does the guide suggest for contributors opposed to closed-source hosted services?",
+      "evidence": {
+        "legal:5": "GPLv3 or (if they also do not wish to contribute to closed source services) AGPLv3 will go over well."
+      },
+      "near_miss": "legal:9"
+    },
+    {
+      "id": "legal-07",
+      "lang": "en",
+      "query": "Is switching licenses for future releases the same as relicensing past contributions?",
+      "evidence": {
+        "legal:6": "Switching to a new but compatible license for new releases and contributions is different from relicensing all existing contributions."
+      },
+      "near_miss": "legal:7"
+    },
+    {
+      "id": "legal-08",
+      "lang": "en",
+      "query": "Whose permission beyond the original authors might be needed to relicense a very old project?",
+      "evidence": {
+        "legal:7": "For large and long-lived projects, you may have to seek out many contributors and even their heirs."
+      },
+      "near_miss": "legal:6"
+    },
+    {
+      "id": "legal-09",
+      "lang": "en",
+      "query": "What is GitHub's default relationship between inbound and outbound licenses?",
+      "evidence": {
+        "legal:8": "If your project is on GitHub, the GitHub Terms of Service make \"inbound=outbound\" the explicit default."
+      },
+      "near_miss": "legal:2"
+    },
+    {
+      "id": "legal-10",
+      "lang": "en",
+      "query": "What overhead can a CLA add, and which integration could reduce distraction for contributors?",
+      "evidence": {
+        "legal:8": "An additional contributor agreement -- often called a Contributor License Agreement (CLA) -- can create administrative work for project maintainers.",
+        "legal:9": "If you do need to use an additional contributor agreement with your project, consider using an integration such as CLA assistant to minimize contributor distraction."
+      },
+      "near_miss": "legal:7"
+    },
+    {
+      "id": "legal-11",
+      "lang": "en",
+      "query": "What replaced the Node.js CLA and which bot could enforce it?",
+      "evidence": {
+        "legal:9": "For example, the Node.js community uses the DCO instead of their prior CLA. A simple option to automate enforcement of the DCO on your repository is the DCO Probot."
+      },
+      "near_miss": "legal:8"
+    },
+    {
+      "id": "legal-12",
+      "lang": "fa",
+      "query": "چرا برای انتشار پروژهٔ شخصی‌ام هم شاید لازم باشد تیم حقوقی شرکتم را در جریان بگذارم؟",
+      "evidence": {
+        "legal:10": "You probably have an \"employee IP agreement\" with your company that gives them some control of your projects, especially if they are at all related to the company's business or you use any company resources to develop the project."
+      },
+      "near_miss": "legal:7"
+    },
+    {
+      "id": "legal-13",
+      "lang": "fa",
+      "query": "راهنمای پیشنهادی برای شناخت علائم تجاری در پروژه‌های متن‌باز چه نام دارد؟",
+      "evidence": {
+        "legal:11": "FOSSmarks is a practical guide to understanding trademarks in the context of free and open source projects."
+      },
+      "near_miss": "legal:4"
+    },
+    {
+      "id": "legal-14",
+      "lang": "en",
+      "query": "What did Mozilla pay its lawyers to relicense Thunderbird?",
+      "evidence": {},
+      "near_miss": "legal:7",
+      "unanswerable_reason": "The history describes the duration of Mozilla's relicensing effort, not its legal budget."
+    },
+    {
+      "id": "legal-15",
+      "lang": "en",
+      "query": "Which form should I use to register copyright for a computer program in the US?",
+      "evidence": {},
+      "near_miss": "legal:1",
+      "unanswerable_reason": "No instructions for filing a copyright registration are provided."
+    },
+    {
+      "id": "stateful-01",
+      "lang": "en",
+      "query": "Which label stores a StatefulSet Pod's ordinal rather than its name?",
+      "evidence": {
+        "stateful:1": "The StatefulSet controller will also add a pod label with this index: apps.kubernetes.io/pod-index."
+      },
+      "near_miss": "stateful:4"
+    },
+    {
+      "id": "stateful-02",
+      "lang": "en",
+      "query": "What ordinal range is assigned by default and how do I make my StatefulSet start at a different number?",
+      "evidence": {
+        "stateful:1": "By default, pods will be assigned ordinals from 0 up through N-1.",
+        "stateful:2": "If the .spec.ordinals.start field is set, Pods will be assigned ordinals from .spec.ordinals.start up through .spec.ordinals.start + .spec.replicas - 1."
+      },
+      "near_miss": "stateful:5"
+    },
+    {
+      "id": "stateful-03",
+      "lang": "en",
+      "query": "How is a StatefulSet Pod's DNS subdomain built from its name and its service?",
+      "evidence": {
+        "stateful:2": "As each Pod is created, it gets a matching DNS subdomain, taking the form: $(podname).$(governing service domain), where the governing service is defined by the serviceName field on the StatefulSet."
+      },
+      "near_miss": "stateful:4"
+    },
+    {
+      "id": "stateful-04",
+      "lang": "en",
+      "query": "The Pod is running but its hostname still doesn't resolve after an earlier failed lookup. Why?",
+      "evidence": {
+        "stateful:3": "Negative caching (normal in DNS) means that the results of previous failed lookups are remembered and reused, even after the Pod is running, for at least a few seconds."
+      },
+      "near_miss": "stateful:2"
+    },
+    {
+      "id": "stateful-05",
+      "lang": "en",
+      "query": "How can I discover new StatefulSet Pods promptly without reducing DNS cache times?",
+      "evidence": {
+        "stateful:3": "If you need to discover Pods promptly after they are created, you have a few options: Query the Kubernetes API directly (for example, using a watch) rather than relying on DNS lookups."
+      },
+      "near_miss": "stateful:6"
+    },
+    {
+      "id": "stateful-06",
+      "lang": "en",
+      "query": "How many PVCs does each Pod get per VolumeClaimTemplate entry?",
+      "evidence": {
+        "stateful:4": "Stable Storage For each VolumeClaimTemplate entry defined in a StatefulSet, each Pod receives one PersistentVolumeClaim."
+      },
+      "near_miss": "stateful:1"
+    },
+    {
+      "id": "stateful-07",
+      "lang": "en",
+      "query": "In the nginx StatefulSet example, which Pod is removed first when scaling from three replicas to one?",
+      "evidence": {
+        "stateful:5": "If a user were to scale the deployed example by patching the StatefulSet such that replicas=1, web-2 would be terminated first."
+      },
+      "near_miss": "stateful:7"
+    },
+    {
+      "id": "stateful-08",
+      "lang": "en",
+      "query": "Can I relax StatefulSet ordering without giving up identity guarantees? Which field controls this?",
+      "evidence": {
+        "stateful:6": "Pod Management Policies StatefulSet allows you to relax its ordering guarantees while preserving its uniqueness and identity guarantees via its .spec.podManagementPolicy field."
+      },
+      "near_miss": "stateful:5"
+    },
+    {
+      "id": "stateful-09",
+      "lang": "en",
+      "query": "When can several StatefulSet Pods update at once, and how is a percentage maxUnavailable rounded?",
+      "evidence": {
+        "stateful:6": "For rolling updates when .spec.updateStrategy.rollingUpdate.maxUnavailable is greater than 1, the StatefulSet controller terminates and creates up to maxUnavailable Pods simultaneously (also known as \"bursting\").",
+        "stateful:8": "Absolute number is calculated from the percentage value by rounding it up."
+      },
+      "near_miss": "rollouts:9"
+    },
+    {
+      "id": "stateful-10",
+      "lang": "en",
+      "query": "If a Pod below the rolling update partition is deleted, does its replacement take the new template?",
+      "evidence": {
+        "stateful:7": "All Pods with an ordinal that is less than the partition will not be updated, and, even if they are deleted, they will be recreated at the previous version."
+      },
+      "near_miss": "stateful:9"
+    },
+    {
+      "id": "stateful-11",
+      "lang": "en",
+      "query": "StatefulSet stuck on a broken image after I reverted the template. What step am I missing?",
+      "evidence": {
+        "stateful:9": "After reverting the template, you must also delete any Pods that StatefulSet had already attempted to run with the bad configuration."
+      },
+      "near_miss": "stateful:7"
+    },
+    {
+      "id": "stateful-12",
+      "lang": "fa",
+      "query": "با کدام برچسب می‌توانم یک سرویس را فقط به یک پاد مشخص از StatefulSet وصل کنم؟",
+      "evidence": {
+        "stateful:4": "Pod Name Label When the StatefulSet controller creates a Pod, it adds a label, statefulset.kubernetes.io/pod-name, that is set to the name of the Pod."
+      },
+      "near_miss": "stateful:1"
+    },
+    {
+      "id": "stateful-13",
+      "lang": "fa",
+      "query": "آیا maxUnavailable در به‌روزرسانی StatefulSet می‌تواند صفر باشد و مقدار پیش‌فرض آن چیست؟",
+      "evidence": {
+        "stateful:8": "This field cannot be 0. The default setting is 1."
+      },
+      "near_miss": "rollouts:9"
+    },
+    {
+      "id": "stateful-14",
+      "lang": "en",
+      "query": "Which CSI driver provisions the example's my-storage-class volume?",
+      "evidence": {},
+      "near_miss": "stateful:4",
+      "unanswerable_reason": "The example names a storage class and capacity, but not its provisioner or driver."
+    },
+    {
+      "id": "stateful-15",
+      "lang": "en",
+      "query": "What's the exact kubectl command to reload CoreDNS after changing its cache duration?",
+      "evidence": {},
+      "near_miss": "stateful:3",
+      "unanswerable_reason": "The page suggests editing the CoreDNS config map but gives no command for reloading it."
+    },
+    {
+      "id": "leadership-01",
+      "lang": "fa",
+      "query": "کسی که مستندات می‌نویسد ولی کد نمی‌زند هم می‌تواند نگهدارنده باشد؟",
+      "evidence": {
+        "leadership:1": "نگهدارنده لزوماً کسی نیست که برای پروژه‌ی شما کد می‌نویسد."
+      },
+      "near_miss": "leadership:2"
+    },
+    {
+      "id": "leadership-02",
+      "lang": "fa",
+      "query": "عنوان Committer چه مسئولیت خاصی را از بقیهٔ شکل‌های مشارکت جدا می‌کند؟",
+      "evidence": {
+        "leadership:2": "اصطلاح «کامیت کننده»، ممکن است برای وجه تمایز دسترسی کامیت، که نوع خاصی از مسئولیت در مقابل سایر اشکال مشارکت است، استفاده شود."
+      },
+      "near_miss": "leadership:1"
+    },
+    {
+      "id": "leadership-03",
+      "lang": "fa",
+      "query": "پروژهٔ Postgres برای معرفی اعضای تیم چه چیزی روی وب‌سایتش گذاشته است؟",
+      "evidence": {
+        "leadership:3": "به عنوان مثال، Postgres یک صفحه‌ی تیمی جامع و فراگیر با مشخصاتی کوتاه برای هر مشارکت‌کننده دارد."
+      },
+      "near_miss": "leadership:4"
+    },
+    {
+      "id": "leadership-04",
+      "lang": "fa",
+      "query": "در پروژهٔ کوچک اسامی مدیران و روش پیوستن به کمیتهٔ فرعی را در کدام فایل‌ها ثبت کنیم؟",
+      "evidence": {
+        "leadership:3": "در پروژه‌های کوچک‌تر، تعیین کردن مدیران می‌تواند به سادگی افزودن نام آن‌ها به فایل‌های «README» یا به یک فایل متنی «CONTRIBUTORS» باشد.",
+        "leadership:4": "فرآیند روشن و واضحی را برای چگونگی کسی که می‌خواهد نگهدارنده شود یا به کمیته‌ای فرعی در پروژه شما بپیوندد، ایجاد کنید و آن را در «GOVERNANCE.md» خود بنویسید."
+      },
+      "near_miss": "leadership:7"
+    },
+    {
+      "id": "leadership-05",
+      "lang": "fa",
+      "query": "نام ابزار پیشنهادی برای پیگیری عمومی مشارکت افراد چیست؟",
+      "evidence": {
+        "leadership:4": "ابزارهایی مانند Vossibility، می‌تواند به شما کمک کند تا به طور عمومی افرادی که در پروژه مشارکت می‌کنند (یا نمی‌کنند) را ردیابی کنید."
+      },
+      "near_miss": "leadership:5"
+    },
+    {
+      "id": "leadership-06",
+      "lang": "fa",
+      "query": "چطور می‌شود دسترسی کامیت را فقط برای یک شاخه به شرایط مشخصی محدود کرد؟",
+      "evidence": {
+        "leadership:5": "اگر پروژه‌ی شما در «GitHub» است، می توانید از شاخه‌های محافظت شده protected branches برای مدیریت افرادی که می‌توانند تحت شرایط خاصی در شاخه‌ای خاص عمل کنند، استفاده کنید"
+      },
+      "near_miss": "leadership:4"
+    },
+    {
+      "id": "leadership-07",
+      "lang": "fa",
+      "query": "در الگوی BDFL حرف آخر دربارهٔ تصمیمات مهم با چه کسی است؟",
+      "evidence": {
+        "leadership:6": "BDFL مخفف \"Benevolent Dictator for Life\" یا «دیکتاتور خیرخواه جاویدان» است تحت این ساختار، یک نفر (معمولاً نویسنده‌ی اولیه‌ی پروژه) در مورد تمام تصمیمات مهم پروژه، حرف آخر را می‌زند."
+      },
+      "near_miss": "leadership:3"
+    },
+    {
+      "id": "leadership-08",
+      "lang": "fa",
+      "query": "در مدل مشارکت آزاد، سابقهٔ فرد مهم‌تر است یا کاری که الان انجام می‌دهد؟",
+      "evidence": {
+        "leadership:6": "تأثیرگذارترین افراد شناخته می‌شوند، اما این مدل براساس کاری که اکنون انجام می‌دهند است و نه مشارکت‌های که در گذشته داشته‌اند."
+      },
+      "near_miss": "leadership:5"
+    },
+    {
+      "id": "leadership-09",
+      "lang": "fa",
+      "query": "شرکتی که قصد انتشار پروژه را دارد، قبل از راه‌اندازی دربارهٔ چه موارد مدیریتی باید داخل شرکت به توافق برسد؟",
+      "evidence": {
+        "leadership:7": "اگر شما عضوی از شرکتی هستید که پروژه‌ای متن باز راه‌اندازی می‌کند، بد نیست قبل از راه‌اندازی، بحثی درون‌سازمانی درباره نحوه‌ی نگهداری شرکت و تصمیم‌گیری در مورد پیشرفت پروژه داشته باشید."
+      },
+      "near_miss": "leadership:4"
+    },
+    {
+      "id": "leadership-10",
+      "lang": "fa",
+      "query": "کدام بنیاد با مدل شایسته‌سالاری معرفی شده و تغییرات توسعه‌دهندگان حقوق‌بگیر را بر چه مبنایی باید سنجید؟",
+      "evidence": {
+        "leadership:6": "مفهوم شایسته سالاری، نخستین بار توسط بنیاد «Apache»، به وجود آمد.",
+        "leadership:8": "هر یک از مشارکت‌ها باید بر اساس شایستگی‌های فنی ارزیابی شود."
+      },
+      "near_miss": "leadership:1"
+    },
+    {
+      "id": "leadership-11",
+      "lang": "fa",
+      "query": "برای دریافت کمک مالی بدون تأسیس مؤسسهٔ غیرانتفاعی چه راهی هست؟",
+      "evidence": {
+        "leadership:9": "بسیاری از پروژه‌ها مایل به پذیرفتن مشکلات ناشی از ایجاد سازمانی غیرانتفاعی نیستند، بنابراین در عوض یک حامی مالی غیرانتفاعی پیدا می‌کنند."
+      },
+      "near_miss": "balance:6"
+    },
+    {
+      "id": "leadership-12",
+      "lang": "en",
+      "query": "What responsibilities could be delegated to subcommittees in a very active project?",
+      "evidence": {
+        "leadership:3": "کمیته‌های فرعی از افرادی که مالکیت حوزه‌های موضوعات مختلف را دارند (به عنوان مثال، امنیت، اولویت‌بندی درخواست‌ها یا هدایت اجتماع)"
+      },
+      "near_miss": "leadership:2"
+    },
+    {
+      "id": "leadership-13",
+      "lang": "en",
+      "query": "Which two payment services are mentioned as ways to collect project donations?",
+      "evidence": {
+        "leadership:9": "می‌توانید بستری را برای کمک‌های مالی (مثلاً با استفاده از PayPal یا Stripe) ایجاد کنید"
+      },
+      "near_miss": "leadership:8"
+    },
+    {
+      "id": "leadership-14",
+      "lang": "fa",
+      "query": "در پروژه‌های آپاچی حداقل چند رأی برای تصویب یک تغییر لازم است؟",
+      "evidence": {},
+      "near_miss": "leadership:6",
+      "unanswerable_reason": "Apache is given as an example, with no fixed ballot threshold for making decisions."
+    },
+    {
+      "id": "leadership-15",
+      "lang": "fa",
+      "query": "Open Collective دقیقاً چند درصد از کمک مالی را برمی‌دارد؟",
+      "evidence": {},
+      "near_miss": "leadership:9",
+      "unanswerable_reason": "The fee is described as a share of donations but no rate is quoted for Open Collective."
+    },
+    {
+      "id": "conduct-01",
+      "lang": "fa",
+      "query": "اجرای منشور اخلاقی چه کمکی به خود نگهدارنده می‌کند تا از کار دل‌زده نشود؟",
+      "evidence": {
+        "conduct:1": "داشتن نگرشی پیشگیرانه، احتمال اینکه شما یا دیگران از پروژه خسته شوید را کاهش می‌دهد"
+      },
+      "near_miss": "conduct:3"
+    },
+    {
+      "id": "conduct-02",
+      "lang": "fa",
+      "query": "بهترین زمان برای ایجاد منشور رفتاری چه موقع است؟",
+      "evidence": {
+        "conduct:2": "ایجاد منشور اخلاقی سعی کنید هر چه زودتر منشور اخلاق را ایجاد کنید: در حالت ایده‌آل، هنگامی که پروژۀ خود را شروع می‌کنید."
+      },
+      "near_miss": "conduct:3"
+    },
+    {
+      "id": "conduct-03",
+      "lang": "fa",
+      "query": "آیا هنگام نوشتن منشور باید تکلیف رویدادهای انجمن و حامیان مالی را هم روشن کنیم؟",
+      "evidence": {
+        "conduct:2": "منشور اخلاقی در چه جاهایی اعمال می‌شود (فقط در مورد مشکلات و درخواست‌های pull، یا دیگر فعالیت‌های انجمن مانند رویدادها؟) منشور اخلاقی برای چه کسانی اعمال می‌شود (اعضای انجمن و نگه‌دارندگان، در مورد حامیان مالی چطور؟)"
+      },
+      "near_miss": "conduct:1"
+    },
+    {
+      "id": "conduct-04",
+      "lang": "fa",
+      "query": "چرا باید شیوهٔ اجرای منشور را قبل از اولین شکایت به اعضا توضیح دهیم؟",
+      "evidence": {
+        "conduct:3": "به انجمن خود در صورت مرتکب شدن به تخلفی اطمینان خواهید داد که روند بازبینی منصفانه و شفاف خواهد بود."
+      },
+      "near_miss": "leadership:7"
+    },
+    {
+      "id": "conduct-05",
+      "lang": "fa",
+      "query": "چه کسانی می‌توانند مسئول دریافت گزارش تخلف باشند و اگر شکایت از خود مسئول بود چه کنیم؟",
+      "evidence": {
+        "conduct:3": "می‌تواند یک نگهدارنده، گروهی از نگهدارنده‌ها یا یک کارگروه ویژۀ منشور اخلاقی باشد.",
+        "conduct:4": "در این صورت، برای آن‌ها گزینه‌ای تعبیه کنید تا بتوانند تخلفات را به شخص دیگری گزارش دهند."
+      },
+      "near_miss": "conduct:5"
+    },
+    {
+      "id": "conduct-06",
+      "lang": "fa",
+      "query": "برای الگو گرفتن از شیوهٔ اجرای منشور، راهنما به کتابچهٔ کدام پروژه اشاره می‌کند؟",
+      "evidence": {
+        "conduct:4": "برای ایده گرفتن، به کتابچۀ راهنمای اجرای «Django» مراجعه کنید (اگرچه ممکن است بنا به اندازه پروژۀ خود، نیازی به چنین کتابچۀ جامعی نداشته باشید)."
+      },
+      "near_miss": "conduct:2"
+    },
+    {
+      "id": "conduct-07",
+      "lang": "fa",
+      "query": "اگر گزارش تخلف علیه دوستم باشد، رابطهٔ شخصی باید چه تأثیری در بررسی داشته باشد؟",
+      "evidence": {
+        "conduct:5": "اگر گزارشی منوط بر نقص منشور اخلاقی دریافت کردید، آن را جدی بگیرید و موضوع را بررسی کنید، حتی اگر با آن شخص رابطه‌ای نزدیک دارید."
+      },
+      "near_miss": "conduct:3"
+    },
+    {
+      "id": "conduct-08",
+      "lang": "fa",
+      "query": "پیش از واکنش، کدام سوابق را بخوانم و چه کسی باید مستقیماً با فرد خاطی صحبت کند؟",
+      "evidence": {
+        "conduct:5": "نظرات و گفتگوهای مربوط به گذشتۀ شخص را بررسی کنید تا آن‌ها را بهتر بشناسید و متوجه شوید چرا ممکن است چنین رفتاری از آن‌ها سر بزند.",
+        "conduct:6": "شما باید شخصا ارتباط مستقیم با فرد خاطی مورد نظر را مدیریت کنید، مگر اینکه فرد گزارش‌دهنده صریحاً خلاف آن را درخواست کند."
+      },
+      "near_miss": "conduct:8"
+    },
+    {
+      "id": "conduct-09",
+      "lang": "fa",
+      "query": "اگر اطلاعات شخصی حساسی در میان است اخطار را علنی بدهم یا خصوصی؟",
+      "evidence": {
+        "conduct:6": "اگر موقعیت طوری باشد که اطلاعات حساس شخصی فرد در میان باشد، بهتر است از کانال‌های ارتباطی خصوصی استفاده کنید."
+      },
+      "near_miss": "conduct:4"
+    },
+    {
+      "id": "conduct-10",
+      "lang": "fa",
+      "query": "بعد از بی‌نتیجه ماندن تذکر به یک عضو، چه دو نوع تعلیقی مطرح شده است؟",
+      "evidence": {
+        "conduct:7": "فرد مورد نظر را از ادامۀ همکاری در پروژه تعلیق کنید، که از طریق منع موقت یا شرکت در هر جنبه‌ای از پروژه اعمال می‌شود فرد مورد نظر را به طور دائمی از ادامۀ همکاری در پروژه تعلیق کنید"
+      },
+      "near_miss": "conduct:6"
+    },
+    {
+      "id": "conduct-11",
+      "lang": "fa",
+      "query": "اگر گزارش را بررسی کردم و نقض منشور نبود، به شاکی چه بگویم؟",
+      "evidence": {
+        "conduct:8": "اگر تشخیص دادید رفتاری که آن‌ها گزارش داده‌اند، نقض منشور اخلاقی نیست، این مسئله را به وضوح با آن‌ها در میان بگذارید و توضیح دهید که چرا در این زمینه اقدامی نمی‌کنید."
+      },
+      "near_miss": "conduct:5"
+    },
+    {
+      "id": "conduct-12",
+      "lang": "en",
+      "query": "Whose consent should a moderator get before following up on a report?",
+      "evidence": {
+        "conduct:6": "قبل از پیگیری کردن گزارش مربوطه، از شخص گزارش‌دهنده رضایت بگیرید."
+      },
+      "near_miss": "conduct:5"
+    },
+    {
+      "id": "conduct-13",
+      "lang": "en",
+      "query": "Could a troubling report that technically breaks no rules justify revising the conduct policy?",
+      "evidence": {
+        "conduct:8": "بازنگری در منشور اخلاقی برای روشن ساختن رفتار قابل‌قبول"
+      },
+      "near_miss": "conduct:7"
+    },
+    {
+      "id": "conduct-14",
+      "lang": "fa",
+      "query": "مهلت الزامی پاسخ به گزارش نقض منشور چند ساعت است؟",
+      "evidence": {},
+      "near_miss": "conduct:3",
+      "unanswerable_reason": "A dedicated reporting channel is discussed, but no mandatory response deadline is given."
+    },
+    {
+      "id": "conduct-15",
+      "lang": "fa",
+      "query": "اعتراض به محرومیت دائمی را باید به کدام هیئت تجدیدنظر فرستاد؟",
+      "evidence": {},
+      "near_miss": "conduct:7",
+      "unanswerable_reason": "The suspension options do not specify an appeals process or a review panel."
+    },
+    {
+      "id": "balance-01",
+      "lang": "fa",
+      "query": "شناخت بخش‌های انرژی‌بخش نگهداری چه کمکی به اولویت‌بندی کارها می‌کند؟",
+      "evidence": {
+        "balance:1": "درک انگیزه‌هایتان می‌تواند به شما کمک کند تا کارها را به گونه‌ای اولویت‌بندی کنید که شما را آماده چالش‌های جدید نگه دارد."
+      },
+      "near_miss": "balance:7"
+    },
+    {
+      "id": "balance-02",
+      "lang": "fa",
+      "query": "چرا ممکن است فهرست بلند شکایت‌ها تصویر دقیقی از رضایت همهٔ کاربران نباشد؟",
+      "evidence": {
+        "balance:2": "کاربران در بیشتر موارد تنها نارضایتی خود را اطلاع میدهند اگر همه چیز خوب پیش برود، آن‌ها معمولاً سکوت می‌کنند."
+      },
+      "near_miss": "balance:5"
+    },
+    {
+      "id": "balance-03",
+      "lang": "fa",
+      "query": "چرا کار حقوق‌بگیر برای پروژهٔ متن‌باز ممکن است باعث تضاد منافع شود؟",
+      "evidence": {
+        "balance:3": "اگر برای کار منبع باز پول دریافت می کنید، علایق کارفرمای شما ممکن است گاهی در تضاد با جامعه باشد."
+      },
+      "near_miss": "balance:6"
+    },
+    {
+      "id": "balance-04",
+      "lang": "fa",
+      "query": "چطور حتی یک نفر در تیم توزیع‌شدهٔ نگهدارندگان هم ممکن است احساس تنهایی کند؟",
+      "evidence": {
+        "balance:3": "کار انفرادی : نگهدارنده بودن می تواند فوق العاده باعث تنهایی باشد. حتی اگر با گروهی از نگهدارندگان کار می کنید، چند سال گذشته برای تشکیل تیم های توزیع شده حضوری بسیار دشوار بوده است."
+      },
+      "near_miss": "balance:2"
+    },
+    {
+      "id": "balance-05",
+      "lang": "fa",
+      "query": "برای سنجش اینکه سرعت کار فعلی‌ام پایدار است، چه سه بازه‌ای را در نظر بگیرم؟",
+      "evidence": {
+        "balance:4": "آیا می توانید سرعت خود را برای 10 هفته حفظ کنید؟ 10 ماه؟ 10 سال؟"
+      },
+      "near_miss": "balance:7"
+    },
+    {
+      "id": "balance-06",
+      "lang": "fa",
+      "query": "چه نشانه‌های مرتبط با استرس را با وسایل پوشیدنی رصد می‌کنند؟",
+      "evidence": {
+        "balance:4": "برخی از نگهدارندگان نیز از فناوری پوشیدنی برای ردیابی معیارهایی مانند کیفیت خواب و تغییرات ضربان قلب (هر دو با استرس مرتبط هستند) استفاده می کنند."
+      },
+      "near_miss": "balance:1"
+    },
+    {
+      "id": "balance-07",
+      "lang": "fa",
+      "query": "اگر تنها راه تماس کاربران با پروژه من باشم، چه تغییری کمک می‌کند با خیال راحت مرخصی بگیرم؟",
+      "evidence": {
+        "balance:5": "داشتن چندین نقطه تماس برای یک پروژه می تواند به شما کمک کند بدون نگرانی از کار دست بکشید."
+      },
+      "near_miss": "balance:7"
+    },
+    {
+      "id": "balance-08",
+      "lang": "fa",
+      "query": "کمبود بازخورد مثبت چه اثری روی نگهدارنده دارد و برای شنیدن منظم نظر کاربران چه کند؟",
+      "evidence": {
+        "balance:2": "دیدن لیستی از مشکلات گزارش شده در حال رشد بدون, بازخورد مثبت می تواند دلسرد کننده باشد.",
+        "balance:5": "همچنین می‌توانید به دنبال راه‌هایی برای تعامل با جامعه کاربران باشید، بنابراین می‌توانید به طور منظم بازخورد شنیده و تأثیر کار منبع باز خود را درک کنید."
+      },
+      "near_miss": "balance:1"
+    },
+    {
+      "id": "balance-09",
+      "lang": "fa",
+      "query": "برای تبدیل کار متن‌باز به شغل تمام‌وقت، شرکت در کدام برنامه پیشنهاد شده است؟",
+      "evidence": {
+        "balance:6": "اگر به فکر پرش به تمام وقت هستید، برای دور بعدی GitHub Accelerator اقدام کنید."
+      },
+      "near_miss": "leadership:9"
+    },
+    {
+      "id": "balance-10",
+      "lang": "fa",
+      "query": "برای حمایت همتایان کجا عضو شوم و آخر هفته در دسترس نبودنم را چطور نشان بدهم؟",
+      "evidence": {
+        "balance:5": "با سایر نگهدارندگان و جامعه گسترده‌تر در گروه‌هایی مانند Maintainer Community ارتباط برقرار کنید گروه مذکور می‌تواند منبع خوبی برای پشتیبانی و یادگیری همتایان باشد..",
+        "balance:7": "آخر هفته ها را برای استراحت و تجدید قوا استراحت کنید – و GitHub status خود را طوری تنظیم کنید که در دسترس بودن شما را منعکس کند!"
+      },
+      "near_miss": "balance:8"
+    },
+    {
+      "id": "balance-11",
+      "lang": "fa",
+      "query": "در مثال تعیین حد و مرز، چه زمانی در هفته برای رسیدگی به issueها کنار گذاشته شده است؟",
+      "evidence": {
+        "balance:7": "«من فقط مسائل را در روزهای پنج‌شنبه از ساعت 6 تا 7 بعد از ظهر بررسی می‌کنم.»"
+      },
+      "near_miss": "balance:1"
+    },
+    {
+      "id": "balance-12",
+      "lang": "en",
+      "query": "Who created the suggested Burnout Checklist?",
+      "evidence": {
+        "balance:4": "برای نمونه ابزار Burnout Checklist ساخته شده توسط @shaunagm."
+      },
+      "near_miss": "balance:1"
+    },
+    {
+      "id": "balance-13",
+      "lang": "en",
+      "query": "Is personal ecology a one-time fix or a continuing practice for open source maintainers?",
+      "evidence": {
+        "balance:8": "به یاد داشته باشید، بوم شناسی شخصی یک تمرین مداوم است که با ادامه داشتن در سفر منبع باز شما تکامل می یابد."
+      },
+      "near_miss": "balance:1"
+    },
+    {
+      "id": "balance-14",
+      "lang": "fa",
+      "query": "در چک‌لیست فرسودگی چه امتیازی نشانهٔ خطر است؟",
+      "evidence": {},
+      "near_miss": "balance:4",
+      "unanswerable_reason": "The checklist is linked, but the page gives no score or clinical cutoff for burnout."
+    },
+    {
+      "id": "balance-15",
+      "lang": "fa",
+      "query": "برای ثبت‌نام در GitHub Accelerator پروژه باید حداقل چند ستاره داشته باشد؟",
+      "evidence": {},
+      "near_miss": "balance:6",
+      "unanswerable_reason": "The funding advice points to an accelerator, without giving its application requirements."
+    },
+    {
+      "id": "rollouts-01",
+      "lang": "fa",
+      "query": "چرا کنترلر Deployment برچسب pod-template-hash را به ReplicaSetها اضافه می‌کند؟",
+      "evidence": {
+        "rollouts:1": "این لیبل تضمین می‌کند که ReplicaSetهای فرزند یک Deployment با هم هم‌پوشانی نداشته باشند."
+      },
+      "near_miss": "rollouts:3"
+    },
+    {
+      "id": "rollouts-02",
+      "lang": "fa",
+      "query": "اگر پیش از تکمیل ۵ پاد نسخهٔ اول، ایمیج nginx را دوباره تغییر بدهم کنترلر منتظر تمام شدن rollout قبلی می‌ماند؟",
+      "evidence": {
+        "rollouts:2": "منتظر ایجاد شدن 5 replica از nginx:1.14.2 نمی‌ماند پیش از تغییر مسیر."
+      },
+      "near_miss": "rollouts:9"
+    },
+    {
+      "id": "rollouts-03",
+      "lang": "fa",
+      "query": "موقع بازسازی Deployment برای تغییر selector با چه گزینه‌ای پادهای فعلی را روشن نگه دارم؟",
+      "evidence": {
+        "rollouts:3": "اگر نیاز دارید آن پادها هنگام بازسازی Deployment به کار خود ادامه دهند، از --cascade=orphan استفاده کنید"
+      },
+      "near_miss": "rollouts:8"
+    },
+    {
+      "id": "rollouts-04",
+      "lang": "fa",
+      "query": "آیا rollback کردن یک Deployment تعداد replicaها را هم به مقدار قبلی برمی‌گرداند؟",
+      "evidence": {
+        "rollouts:4": "این یعنی وقتی به یک revision قدیمی‌تر rollback می‌کنید، فقط بخش template پاد مربوط به Deployment rollback می‌شود."
+      },
+      "near_miss": "stateful:9"
+    },
+    {
+      "id": "rollouts-05",
+      "lang": "fa",
+      "query": "کدام reason در شرط Progressing نشان می‌دهد rollout یک Deployment کامل شده است؟",
+      "evidence": {
+        "rollouts:5": "وقتی rollout \"کامل\" می‌شود، کنترلر Deployment یک condition با ویژگی‌های زیر را در .status.conditions مربوط به Deployment تنظیم می‌کند: type: Progressing status: \"True\" reason: NewReplicaSetAvailable"
+      },
+      "near_miss": "rollouts:11"
+    },
+    {
+      "id": "rollouts-06",
+      "lang": "fa",
+      "query": "به جز کمبود سهمیه چه خطاهایی هنگام آماده شدن یا دریافت ایمیج می‌تواند استقرار را متوقف کند؟",
+      "evidence": {
+        "rollouts:6": "سهمیه‌ی (quota) ناکافی شکست‌های readiness probe خطاهای image pull دسترسی‌های ناکافی Limit range ها پیکربندی نادرست runtime اپلیکیشن"
+      },
+      "near_miss": "rollouts:5"
+    },
+    {
+      "id": "rollouts-07",
+      "lang": "fa",
+      "query": "چرا وقتی پادها مدام کرش می‌کنند تعداد ReplicaSetها می‌تواند از revisionHistoryLimit بیشتر شود؟",
+      "evidence": {
+        "rollouts:7": "ممکن است در نهایت تعداد ReplicaSetهای شما بیشتر از .spec.revisionHistoryLimit شود، چون Deployment هرگز به وضعیت کامل نمی‌رسد."
+      },
+      "near_miss": "rollouts:4"
+    },
+    {
+      "id": "rollouts-08",
+      "lang": "fa",
+      "query": "آیا با استراتژی Recreate در صورت حذف دستی پاد هم کنترلر قبل از ساخت جایگزین منتظر پایان پاد قبلی می‌ماند؟",
+      "evidence": {
+        "rollouts:8": "اگر یک پاد را به‌صورت دستی حذف کنید، چرخه‌ی عمر آن توسط ReplicaSet کنترل می‌شود و جایگزین آن بلافاصله ایجاد خواهد شد (حتی اگر پاد قدیمی هنوز در وضعیت Terminating باشد)."
+      },
+      "near_miss": "rollouts:2"
+    },
+    {
+      "id": "rollouts-09",
+      "lang": "fa",
+      "query": "در به‌روزرسانی تدریجی Deployment، درصد maxSurge و maxUnavailable در کدام جهت گرد می‌شوند؟",
+      "evidence": {
+        "rollouts:9": "عدد مطلق با گرد کردن به پایین از درصد محاسبه می‌شود.",
+        "rollouts:10": "عدد مطلق با گرد کردن به بالا از درصد محاسبه می‌شود."
+      },
+      "near_miss": "stateful:8"
+    },
+    {
+      "id": "rollouts-10",
+      "lang": "fa",
+      "query": "وضعیت و دلیل شرط Progressing را هنگام موفقیت و عبور از مهلت پیشرفت Deployment مقایسه کن.",
+      "evidence": {
+        "rollouts:5": "وقتی rollout \"کامل\" می‌شود، کنترلر Deployment یک condition با ویژگی‌های زیر را در .status.conditions مربوط به Deployment تنظیم می‌کند: type: Progressing status: \"True\" reason: NewReplicaSetAvailable",
+        "rollouts:11": "یک condition با type: Progressing، status: \"False\"، و reason: ProgressDeadlineExceeded در status منبع نمایان می‌شود"
+      },
+      "near_miss": "rollouts:6"
+    },
+    {
+      "id": "rollouts-11",
+      "lang": "fa",
+      "query": "نسبت progressDeadlineSeconds به minReadySeconds چه شرطی دارد؟",
+      "evidence": {
+        "rollouts:11": "اگر مشخص شود، این فیلد باید بزرگ‌تر از .spec.minReadySeconds باشد."
+      },
+      "near_miss": "stateful:1"
+    },
+    {
+      "id": "rollouts-12",
+      "lang": "en",
+      "query": "Can I change an existing Deployment's label selector with helm upgrade?",
+      "evidence": {
+        "rollouts:3": "label selector مربوط به یک Deployment پس از ایجاد تغییرناپذیر (immutable) است؛ نمی‌توان آن را با kubectl patch، kubectl edit، kubectl apply، یا ابزارهایی مانند helm upgrade به‌روزرسانی کرد."
+      },
+      "near_miss": "rollouts:1"
+    },
+    {
+      "id": "rollouts-13",
+      "lang": "en",
+      "query": "In the Deployment example with 30% maxSurge, what ceiling applies to old and new Pods combined?",
+      "evidence": {
+        "rollouts:10": "مجموع پادهای قدیمی و جدید از 130% تعداد مطلوب تجاوز نکند."
+      },
+      "near_miss": "rollouts:9"
+    },
+    {
+      "id": "rollouts-14",
+      "lang": "fa",
+      "query": "برگشت Deployment به revision شمارهٔ ۲ چند دقیقه طول می‌کشد؟",
+      "evidence": {},
+      "near_miss": "rollouts:4",
+      "unanswerable_reason": "Rolling back is described without a completion time estimate."
+    },
+    {
+      "id": "rollouts-15",
+      "lang": "fa",
+      "query": "برای تولید مقدار pod-template-hash از چه الگوریتم هشی استفاده می‌شود؟",
+      "evidence": {},
+      "near_miss": "rollouts:1",
+      "unanswerable_reason": "The text describes the PodTemplate hash's purpose, not the algorithm used to calculate it."
+    }
+  ]
+}
