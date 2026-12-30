@@ -5,7 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from apps.chat.retrieval import RetrievedChunk, _rrf_fuse, hybrid_retrieve, keyword_search
-from tests.test_search import make_ready_document
+from tests.factories import make_ready_document
 
 pytestmark = pytest.mark.django_db
 

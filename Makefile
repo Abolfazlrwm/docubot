@@ -40,7 +40,7 @@ schema: ## Validate the OpenAPI schema (fails on any warning, like CI)
 
 .PHONY: audit
 audit: ## Scan dependencies for known vulnerabilities (pip-audit)
-	$(COMPOSE) exec web sh -c "pip install -q pip-audit && pip-audit -r requirements.txt"
+	$(COMPOSE) exec web sh -c "pip install -q pip-audit && pip-audit -r requirements.lock --require-hashes"
 
 .PHONY: check
 check: lint schema test ## Everything CI runs on the code (lint, schema, tests)

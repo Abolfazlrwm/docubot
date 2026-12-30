@@ -1,15 +1,3 @@
-"""Embedding provider abstraction.
-
-Implementations:
-- FakeEmbeddingProvider: deterministic hashed bag-of-words vectors, no network
-  (tests and offline demos: related texts land close together).
-- LocalEmbeddingProvider: fastembed ONNX models, loaded once per process.
-- OpenAICompatibleEmbeddingProvider: any OpenAI-style /embeddings HTTP endpoint.
-
-The active provider is chosen by the EMBEDDING_PROVIDER setting via
-get_embedding_provider(); callers embed through embed_texts() which batches.
-"""
-
 import hashlib
 import math
 import re
@@ -24,8 +12,6 @@ from apps.common.exceptions import PermanentProcessingError, TransientProcessing
 
 
 class EmbeddingProvider(ABC):
-    """Common interface for text embedding backends."""
-
     dimensions: int
 
     @abstractmethod
@@ -140,6 +126,31 @@ class LocalEmbeddingProvider(EmbeddingProvider):
         return _run_model(method, [text], self.dimensions)[0]
 
 
+# pgvector stores single-precision values, even when a provider returns doubles.
+_FLOAT32_MAX = 3.4028234663852886e38
+
+
+def _validate_vectors(vectors: list[list[float]], count: int, dimensions: int) -> None:
+    if len(vectors) != count:
+        raise PermanentProcessingError(
+            f"Embedding service returned {len(vectors)} vectors for {count} texts."
+        )
+    for index, vector in enumerate(vectors):
+        if not isinstance(vector, list):
+            raise PermanentProcessingError(f"Embedding {index} is not a vector.")
+        if len(vector) != dimensions:
+            raise PermanentProcessingError(
+                f"Embedding {index} has {len(vector)} dimensions, expected {dimensions}."
+            )
+        if not all(
+            isinstance(value, int | float)
+            and not isinstance(value, bool)
+            and abs(value) <= _FLOAT32_MAX
+            for value in vector
+        ):
+            raise PermanentProcessingError(f"Embedding {index} contains an invalid value.")
+
+
 def _run_model(method, texts: list[str], dimensions: int) -> list[list[float]]:
     try:
         vectors = [_as_list(vector) for vector in method(texts)]
@@ -147,10 +158,7 @@ def _run_model(method, texts: list[str], dimensions: int) -> list[list[float]]:
         raise PermanentProcessingError(f"Embedding input was rejected: {exc}") from exc
     except Exception as exc:  # ONNX runtime and IO failures are worth a retry
         raise TransientProcessingError(f"Embedding inference failed: {exc}") from exc
-    if vectors and len(vectors[0]) != dimensions:
-        raise PermanentProcessingError(
-            f"Embedding model returned {len(vectors[0])} dimensions, expected {dimensions}."
-        )
+    _validate_vectors(vectors, len(texts), dimensions)
     return vectors
 
 
@@ -221,15 +229,7 @@ class OpenAICompatibleEmbeddingProvider(EmbeddingProvider):
                 f"Embedding request rejected (HTTP {response.status_code}): {response.text[:200]}"
             )
         vectors = self._parse_vectors(response)
-        if len(vectors) != len(texts):
-            raise PermanentProcessingError(
-                f"Embedding service returned {len(vectors)} vectors for {len(texts)} texts."
-            )
-        if vectors and len(vectors[0]) != self.dimensions:
-            raise PermanentProcessingError(
-                f"Embedding service returned {len(vectors[0])} dimensions, "
-                f"expected {self.dimensions}."
-            )
+        _validate_vectors(vectors, len(texts), self.dimensions)
         return vectors
 
     @staticmethod
@@ -241,13 +241,25 @@ class OpenAICompatibleEmbeddingProvider(EmbeddingProvider):
             raise PermanentProcessingError(
                 "Embedding service returned a non-JSON response body."
             ) from exc
-        try:
-            items = sorted(data["data"], key=lambda item: item["index"])
-            return [item["embedding"] for item in items]
-        except (KeyError, TypeError, IndexError):
-            raise PermanentProcessingError(
-                "Embedding service returned an unexpected response shape."
-            ) from None
+        items = data.get("data") if isinstance(data, dict) else None
+        invalid_shape = "Embedding service returned an unexpected response shape."
+        if not isinstance(items, list):
+            raise PermanentProcessingError(invalid_shape)
+
+        ordered = {}
+        for item in items:
+            if not isinstance(item, dict) or "index" not in item or "embedding" not in item:
+                raise PermanentProcessingError(invalid_shape)
+            index = item["index"]
+            if (
+                not isinstance(index, int)
+                or isinstance(index, bool)
+                or not 0 <= index < len(items)
+                or index in ordered
+            ):
+                raise PermanentProcessingError("Embedding service returned invalid indices.")
+            ordered[index] = item["embedding"]
+        return [ordered[index] for index in range(len(items))]
 
 
 def get_embedding_provider() -> EmbeddingProvider:

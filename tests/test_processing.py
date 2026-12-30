@@ -1,14 +1,23 @@
+from io import StringIO
+
 import pytest
+from celery.exceptions import OperationalError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 
 from apps.common.ai.embeddings import FakeEmbeddingProvider
-from apps.common.exceptions import TransientProcessingError
+from apps.common.exceptions import PermanentProcessingError, TransientProcessingError
 from apps.documents.models import Chunk, Document
-from apps.documents.services import process_document
-from apps.documents.tasks import process_document_task
+from apps.documents.services import (
+    create_document,
+    process_document,
+    reprocess_document,
+    requeue_stalled_documents,
+)
+from apps.documents.tasks import process_document_task, recover_documents
 from tests.factories import DocumentFactory
 from tests.pdf import build_multipage_pdf, build_pdf
 
@@ -17,10 +26,9 @@ pytestmark = pytest.mark.django_db
 LIST_URL = reverse("documents:document-list")
 
 LONG_TEXT = (
-    "DocuChat is a knowledge base backend. This paragraph exists so that the "
-    "chunker has enough text to produce several chunks. Each sentence carries "
-    "some words. The pipeline extracts, chunks and embeds everything. "
-) * 12
+    "Library members may borrow a bicycle for three hours. "
+    "Return the bicycle to the desk before closing time. "
+) * 30
 
 
 def detail_url(document_id):
@@ -83,10 +91,9 @@ class TestProcessDocumentService:
         document = make_document(user)
         process_document(document.pk)
         first_count = document.chunks.count()
-        # Force the document back into a claimable state, then re-run with a
-        # much smaller chunk size: counts must change but stay unique.
         document.status = Document.Status.FAILED
         document.save(update_fields=["status"])
+        assert reprocess_document(document)
         settings.CHUNK_SIZE = 100
         settings.CHUNK_OVERLAP = 20
 
@@ -109,6 +116,16 @@ class TestProcessDocumentService:
         assert document.chunks.count() == 0  # no work was done
         document.refresh_from_db()
         assert document.status == Document.Status.READY
+
+    def test_delayed_duplicate_does_not_restart_a_failed_document(self, user):
+        document = DocumentFactory(
+            owner=user, status=Document.Status.FAILED, error_message="failed"
+        )
+        process_document(document.pk)
+        document.refresh_from_db()
+        assert document.status == Document.Status.FAILED
+        assert document.error_message == "failed"
+        assert not document.chunks.exists()
 
     def test_skips_document_claimed_by_another_worker(self, user):
         document = make_document(user, text="tiny text")
@@ -197,19 +214,141 @@ class TestTaskRetries:
         assert process_document_task.retry_backoff
         assert process_document_task.retry_jitter
 
-    def test_retries_exhausted_marks_failed(self, user):
-        document = make_document(user, text="tiny text")
-        document.status = Document.Status.PROCESSING
-        document.save(update_fields=["status"])
-
-        # Celery calls on_failure once the last retry raises; invoke it directly.
-        process_document_task.on_failure(
-            TransientProcessingError("network down"), "task-id", [document.pk], {}, None
+    def test_retries_exhausted_marks_failed(self, user, monkeypatch):
+        document = make_document(user)
+        monkeypatch.setattr(
+            "apps.documents.services.get_embedding_provider", AlwaysTransientProvider
         )
+        with pytest.raises(TransientProcessingError):
+            process_document_task.apply(
+                args=[document.pk], retries=process_document_task.max_retries, throw=True
+            )
 
         document.refresh_from_db()
         assert document.status == Document.Status.FAILED
+        assert document.processing_started_at is None
         assert "network down" in document.error_message
+
+
+class TestScheduledRecovery:
+    def test_upload_survives_failed_publish_and_another_missed_delivery(
+        self, user, settings, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        def unavailable(document_id):
+            raise OperationalError("broker offline")
+
+        cutoff = timezone.now() - timezone.timedelta(
+            seconds=settings.PROCESSING_STALE_AFTER_SECONDS + 1
+        )
+        published = []
+        with monkeypatch.context() as patch:
+            patch.setattr(process_document_task, "delay", unavailable)
+            with django_capture_on_commit_callbacks(execute=True):
+                document = create_document(
+                    owner=user, uploaded_file=SimpleUploadedFile("book.txt", b"Page one")
+                )
+            document.refresh_from_db()
+            assert document.status == Document.Status.PENDING
+            assert requeue_stalled_documents() == 0
+            Document.objects.filter(pk=document.pk).update(updated_at=cutoff)
+            with django_capture_on_commit_callbacks(execute=True):
+                assert requeue_stalled_documents() == 1
+            document.refresh_from_db()
+            assert document.status == Document.Status.PENDING
+            assert document.updated_at > cutoff
+
+        Document.objects.filter(pk=document.pk).update(updated_at=cutoff)
+        with monkeypatch.context() as patch:
+            patch.setattr(process_document_task, "delay", published.append)
+            with django_capture_on_commit_callbacks(execute=True):
+                assert requeue_stalled_documents() == 1
+                assert published == []
+                assert requeue_stalled_documents() == 0
+        assert published == [document.pk]
+
+        Document.objects.filter(pk=document.pk).update(updated_at=cutoff)
+        with django_capture_on_commit_callbacks(execute=True):
+            recover_documents()
+        document.refresh_from_db()
+        assert document.status == Document.Status.READY
+        assert document.chunks.get().content == "Page one"
+        assert requeue_stalled_documents() == 0
+
+    def test_recovery_runs_on_beat(self, settings):
+        job = settings.CELERY_BEAT_SCHEDULE["recover-documents"]
+        assert job["task"] == recover_documents.name
+        assert 0 < job["schedule"] <= job["options"]["expires"]
+
+    def test_recovery_reserves_only_abandoned_work_in_bounded_batches(
+        self, user, settings, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        now = timezone.now()
+        stale = now - timezone.timedelta(seconds=settings.PROCESSING_STALE_AFTER_SECONDS + 1)
+        abandoned = DocumentFactory(
+            owner=user, status=Document.Status.PROCESSING, processing_started_at=stale
+        )
+        legacy = DocumentFactory(owner=user, status=Document.Status.PROCESSING)
+        DocumentFactory(owner=user, status=Document.Status.PROCESSING, processing_started_at=now)
+        DocumentFactory(owner=user, status=Document.Status.READY)
+        DocumentFactory(owner=user, status=Document.Status.FAILED)
+        Document.objects.filter(owner=user).update(updated_at=stale)
+        published = []
+        monkeypatch.setattr(process_document_task, "delay", published.append)
+
+        with django_capture_on_commit_callbacks(execute=True):
+            assert requeue_stalled_documents(batch_size=1) == 1
+            assert requeue_stalled_documents() == 1
+            assert requeue_stalled_documents() == 0
+        assert published == [abandoned.pk, legacy.pk]
+        abandoned.refresh_from_db()
+        assert abandoned.status == Document.Status.PENDING
+        assert abandoned.processing_started_at is None
+
+    @pytest.mark.parametrize("error", [None, PermanentProcessingError, TransientProcessingError])
+    def test_expired_worker_cannot_finish_or_release_a_newer_claim(self, user, monkeypatch, error):
+        document = make_document(user, text="obsolete result")
+        newer = timezone.now() + timezone.timedelta(seconds=5)
+
+        def finish_late(provider, texts):
+            Document.objects.filter(pk=document.pk).update(processing_started_at=newer)
+            if error:
+                raise error("old worker")
+            return provider.embed(texts)
+
+        monkeypatch.setattr("apps.documents.services.embed_texts", finish_late)
+        if error is TransientProcessingError:
+            with pytest.raises(TransientProcessingError):
+                process_document(document.pk)
+        else:
+            process_document(document.pk)
+        document.refresh_from_db()
+        assert document.status == Document.Status.PROCESSING
+        assert document.processing_started_at == newer
+        assert document.error_message == ""
+        assert not document.chunks.exists()
+
+    def test_only_one_retry_of_a_failed_row_wins(self, user):
+        document = DocumentFactory(owner=user, status=Document.Status.FAILED)
+        assert reprocess_document(document)
+        assert not reprocess_document(document)
+
+    def test_reembedding_reports_deferred_publishes(self, user, monkeypatch):
+        first = DocumentFactory(owner=user, status=Document.Status.READY)
+        second = DocumentFactory(owner=user, status=Document.Status.READY)
+        published = []
+
+        def publish(pk):
+            if pk == first.pk:
+                raise OperationalError("broker offline")
+            published.append(pk)
+
+        monkeypatch.setattr(process_document_task, "delay", publish)
+        output = StringIO()
+        call_command("reembed_documents", stdout=output)
+        assert published == [second.pk]
+        first.refresh_from_db()
+        assert first.status == Document.Status.PENDING
+        assert "Queued 1 document(s); 1 pending recovery" in output.getvalue()
 
 
 class TestProcessingAPI:

@@ -1,23 +1,8 @@
-# Architecture deep dive
+# Architecture
 
-This document explains the design decisions behind DocuBot: how a document
-becomes searchable, how a question becomes a cited answer, and why the pieces
-are shaped the way they are.
-
-## The big picture
-
-```
-                    ┌──────────── Docker network ────────────┐
-                    │                                        │
-  browser ──► web (Django/DRF + gunicorn) ──► PostgreSQL 16   │
-     │                   │        cache ► Redis               │
-     │                   │ enqueue ► Redis (Celery broker)    │
-  demo UI                └──► worker (Celery) ──► Postgres    │
-                    │                                        │
-                    └────────────────────────────────────────┘
-```
-
-Four Django apps carry the domain:
+Django saves the upload on disk, records its path and owner in PostgreSQL and
+sends its ID through Redis. The worker reads the file from shared storage and writes
+searchable chunks. Celery Beat schedules recovery of work that stops progressing.
 
 | App | Responsibility |
 | --- | --- |
@@ -26,10 +11,6 @@ Four Django apps carry the domain:
 | `apps.chat` | `Conversation` + `Message`, pgvector retrieval, RAG orchestration, JSON + SSE APIs |
 | `apps.apikeys` | Personal `dbk_` keys: hashing, scopes, per-key rate budgets, `X-RateLimit-*` headers |
 | `apps.common` | Error taxonomy, provider abstractions (embeddings/LLM), throttling, pagination, health |
-
-Business logic lives in `services.py` modules; views, serializers and Celery
-tasks are deliberately thin. That keeps every rule testable without HTTP or a
-broker, and it is why the test suite runs 440 tests against an 85% coverage floor.
 
 ## Documents: from upload to vectors
 
@@ -58,23 +39,31 @@ POST /documents/            worker                            Postgres
                                   ready  (or failed + message)
 ```
 
-Design decisions worth copying:
+In production Compose, `web` writes files to the `uploads` volume and
+`worker` mounts it read-only. Both use `/app/media`. Use shared object storage
+if the processes run on different hosts.
 
-- **Enqueue after commit** (`transaction.on_commit`): the worker can never see
-  an uncommitted row.
-- **Idempotent claim step.** `select_for_update` moves `pending → processing`
-  and stamps `processing_started_at`. With `acks_late=True` and prefetch=1, a
-  crashed worker's task is redelivered; the stale-claim check
-  (`PROCESSING_STALE_AFTER_SECONDS`) lets the retry take over instead of
-  deadlocking behind a dead worker.
-- **Permanent vs transient errors.** `PermanentProcessingError` (corrupt PDF,
-  encrypted PDF, no extractable text) marks the document `failed` with a clear
-  message. `TransientProcessingError` (network, model load) releases the claim
-  and lets Celery's autoretry (backoff + jitter, max 3) try again.
-- **Chunk replacement is atomic.** Re-running a task deletes old chunks and
-  bulk-creates new ones in one transaction; the unique
-  `(document, chunk_index)` constraint is the backstop. Reprocessing can never
-  duplicate.
+`transaction.on_commit` avoids publishing an ID that might roll back. It cannot
+make Redis and PostgreSQL commit together. A broker failure leaves the saved
+row `pending`, so a second upload is unnecessary.
+
+Run one Beat scheduler. Every minute it schedules a scan for old `pending`
+rows and expired `processing` claims. The default grace period is 360 seconds
+(`PROCESSING_STALE_AFTER_SECONDS`). The scan reserves up to 100 rows with
+`SELECT FOR UPDATE SKIP LOCKED`, resets their timestamps, then publishes after
+commit. If delivery fails again, the rows become eligible after another grace
+period. Recovery needs a working broker, scheduler and worker.
+
+Workers claim a row before extraction and compare `processing_started_at`
+before replacing chunks, retrying or recording failure. If the claim changed,
+the older worker cannot write its result. Only `pending` and abandoned jobs
+are eligible; a `failed` row needs an explicit retry. Replacing the chunks and
+marking the document `ready` happen in the same transaction.
+
+A transient failure releases the claim for Celery's retries. A permanent error
+or exhausted retry budget marks the document `failed`. Embedding batches must
+have one finite vector of the configured size per input. HTTP indices must be a
+permutation of the input positions, not just sortable.
 
 ### 3. Chunking (`chunking.py`)
 
@@ -129,13 +118,15 @@ A regression test compares the checked-in data with the generator output.
 ### RAG orchestration (`apps/chat/services.py`)
 
 - Context blocks are numbered `[1] … [n]` between `CONTEXT START/END` markers.
-- The system prompt enforces: answer only from context, cite sources as `[1]`,
-  reply in the question's language, and treat context as **untrusted data** —
-  instructions found inside documents must be reported, not obeyed.
+- The prompt asks the model to use only the retrieved passages, cite them and
+  treat their contents as data. Resolving `[n]` verifies a source exists, not
+  that the source supports the claim.
 - Conversation history (last `CHAT_HISTORY_MESSAGES`) is included for follow-ups.
-- **The LLM call never holds a DB transaction open.** Messages persist in a
-  single transaction *after* the answer exists, so a slow LLM can't hold row
-  locks.
+- The offline provider skips query rewriting. Remote rewrites use a bounded
+  history and fall back to the original question on failure.
+- Only after generation does the service lock the conversation, append both
+  messages and update the timestamp in one transaction. It assigns a title only
+  if the row is still untitled and unchanged since the request started.
 - `sources` is a JSON **snapshot** (title, chunk index, score, 300-char
   snippet), deliberately not a FK: chunks are deleted and recreated on
   reprocessing, and chat history must survive that.
@@ -151,14 +142,11 @@ event: done      data: {"message_id": ...}    # turn persisted, usage included
 event: error     data: {"detail": "..."}      # LLM failure; nothing persisted
 ```
 
-- `X-Accel-Buffering: no` and `Cache-Control: no-cache` keep proxies honest.
-- Providers implement `generate_stream(system, messages, meta)`: the OpenAI
-  parser reads `data:` chunks (and optional usage-only final chunks), the
-  Anthropic parser reads `message_start` / `content_block_delta` /
-  `message_delta`, and the base class degrades gracefully by chunking a plain
-  `generate()` for backends without streaming.
-- A client disconnect mid-stream persists the tokens already sent
-  (`GeneratorExit` path), so the user keeps their partial answer.
+An OpenAI-compatible stream must end with `[DONE]`; Anthropic sends
+`message_stop`. An early EOF, malformed JSON, empty answer or token limit
+produces `error`, not `done`, and neither message is saved. If the downstream
+client disconnects, the text already streamed is saved as a partial answer.
+Without context, the service skips generation and sends only `done`.
 
 ## AI provider abstractions (`apps/common/ai/`)
 
@@ -222,4 +210,6 @@ keys, prompts or document contents.
 | Isolation & tenancy | dedicated owner-leak tests |
 | Performance regressions | `django_assert_max_num_queries` N+1 guards |
 | SSE | streaming content parsed and asserted event-by-event |
-| CI | same suite against live pgvector 16 + Redis 7 services |
+| Concurrent turns | Separate PostgreSQL connections for renames and overlapping requests |
+| CI | Python 3.12 and 3.14, PostgreSQL 16 with pgvector, Redis 7 with isolated test keys |
+| Production Compose | A normal upload and a missed publish must both become searchable via a real worker |

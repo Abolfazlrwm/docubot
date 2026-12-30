@@ -18,6 +18,8 @@ services:
       # report unhealthy.
       SECURE_SSL_REDIRECT: "0"
     env_file: .env
+    volumes:
+      - uploads:/app/media
     ports:
       # Host-level TLS proxies can reach localhost; avoid exposing plain HTTP publicly.
       - "127.0.0.1:8000:8000"
@@ -35,6 +37,7 @@ services:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
     env_file: .env
     volumes:
+      - uploads:/app/media:ro
       - model_cache:/home/appuser/.cache/fastembed
     depends_on:
       db:
@@ -48,6 +51,19 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
+
+  beat:
+    build: .
+    command: celery -A config beat -l info --schedule=/tmp/docubot-beat
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
+    env_file: .env
+    depends_on:
+      worker:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      disable: true
 
   db:
     image: pgvector/pgvector:pg16
@@ -75,4 +91,5 @@ services:
 
 volumes:
   pgdata:
+  uploads:
   model_cache:

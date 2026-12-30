@@ -1,12 +1,19 @@
 """Tests for the public health endpoint."""
 
 import pytest
+from django.core.cache import cache
 from django.urls import reverse
 from rest_framework import status
 
 pytestmark = pytest.mark.django_db
 
 HEALTH_URL = reverse("health")
+
+
+def test_cache_does_not_use_the_broker_or_result_database(settings):
+    location = settings.CACHES["default"]["LOCATION"]
+    assert location not in (settings.CELERY_BROKER_URL, settings.CELERY_RESULT_BACKEND)
+    assert cache.make_key("probe").startswith("pytest:")
 
 
 def test_health_is_public(api):

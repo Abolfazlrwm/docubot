@@ -13,32 +13,9 @@ from apps.chat.services import (
     extract_citations,
     stream_answer,
 )
-from apps.common.ai.embeddings import FakeEmbeddingProvider
-from apps.documents.models import Chunk, Document
+from tests.factories import make_ready_document
 
 pytestmark = pytest.mark.django_db
-
-
-def make_ready_document(owner, title="Doc", chunks_data=None, page=1):
-    document = Document.objects.create(
-        owner=owner,
-        title=title,
-        file="test.txt",
-        original_filename="test.txt",
-        content_type="text/plain",
-        size_bytes=sum(len(c) for c in chunks_data),
-        status=Document.Status.READY,
-    )
-    provider = FakeEmbeddingProvider(dimensions=384)
-    for i, content in enumerate(chunks_data):
-        Chunk.objects.create(
-            document=document,
-            chunk_index=i,
-            page=page,
-            content=content,
-            embedding=provider.embed([content])[0],
-        )
-    return document
 
 
 class TestExtractCitations:

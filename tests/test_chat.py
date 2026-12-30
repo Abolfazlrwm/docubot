@@ -9,33 +9,13 @@ from django.utils import timezone
 from rest_framework import status
 
 from apps.chat.models import Conversation, Message
-from apps.common.ai.embeddings import FakeEmbeddingProvider
-from apps.documents.models import Chunk, Document
+from tests.factories import make_ready_document
 
 User = get_user_model()
 
 pytestmark = pytest.mark.django_db
 
 CONVERSATIONS_URL = reverse("chat:conversation-list")
-
-
-def make_ready_document(owner, title="Doc", chunks_data=None):
-    if chunks_data is None:
-        chunks_data = ["Default content."]
-    document = Document.objects.create(
-        owner=owner,
-        title=title,
-        file="test.txt",
-        original_filename="test.txt",
-        content_type="text/plain",
-        size_bytes=sum(len(c) for c in chunks_data),
-        status=Document.Status.READY,
-    )
-    provider = FakeEmbeddingProvider(dimensions=384)
-    for i, content in enumerate(chunks_data):
-        embedding = provider.embed([content])[0]
-        Chunk.objects.create(document=document, chunk_index=i, content=content, embedding=embedding)
-    return document
 
 
 def conversation_detail_url(pk):
@@ -330,23 +310,18 @@ class TestMessageCreate:
     def test_document_ids_filter(self, auth_api, user):
         conv = Conversation.objects.create(owner=user)
         doc1 = make_ready_document(user, "Doc 1", ["apple"])
-        make_ready_document(user, "Doc 2", ["banana"])
+        make_ready_document(user, "Doc 2", ["apple banana"])
 
         response = auth_api.post(
-            conversation_messages_url(conv.pk), {"content": "fruit", "document_ids": [doc1.id]}
+            conversation_messages_url(conv.pk), {"content": "apple", "document_ids": [doc1.id]}
         )
 
         assert response.status_code == status.HTTP_201_CREATED
-        # Only doc1 should be searched
-        if response.data["sources"]:
-            assert all(s["document_id"] == doc1.id for s in response.data["sources"])
+        assert [source["document_id"] for source in response.data["sources"]] == [doc1.pk]
 
     def test_llm_transient_error_returns_503(self, auth_api, user, monkeypatch):
         conv = Conversation.objects.create(owner=user)
         make_ready_document(user, "Doc", ["content about apples"])
-
-        class TransientProvider(FakeEmbeddingProvider):
-            pass
 
         from apps.common.ai.llm import FakeLLMProvider, LLMTransientError
 

@@ -5,40 +5,13 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 
-from apps.common.ai.embeddings import FakeEmbeddingProvider
-from apps.documents.models import Chunk, Document
+from tests.factories import make_ready_document
 
 User = get_user_model()
 
 pytestmark = pytest.mark.django_db
 
 SEARCH_URL = reverse("chat:search")
-
-
-def make_ready_document(owner, title="Doc", chunks_data=None):
-    """Create a READY document with embedded chunks."""
-    if chunks_data is None:
-        chunks_data = ["Default chunk content."]
-
-    document = Document.objects.create(
-        owner=owner,
-        title=title,
-        file="test.txt",
-        original_filename="test.txt",
-        content_type="text/plain",
-        size_bytes=sum(len(c) for c in chunks_data),
-        status=Document.Status.READY,
-    )
-    provider = FakeEmbeddingProvider(dimensions=384)
-    for i, content in enumerate(chunks_data):
-        embedding = provider.embed([content])[0]
-        Chunk.objects.create(
-            document=document,
-            chunk_index=i,
-            content=content,
-            embedding=embedding,
-        )
-    return document
 
 
 class TestSearchAuthentication:

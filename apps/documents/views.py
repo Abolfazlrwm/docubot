@@ -24,7 +24,7 @@ class DocumentViewSet(
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
-    """Documents owned by the authenticated user. No update actions in this phase."""
+    """Owners can upload, list, delete and retry their own documents."""
 
     # Used only for schema generation and router introspection; every real
     # request goes through get_queryset(), which scopes by owner.
@@ -66,11 +66,10 @@ class DocumentViewSet(
     @action(detail=True, methods=["post"])
     def reprocess(self, request, *args, **kwargs):
         document = self.get_object()
-        if document.status != Document.Status.FAILED:
+        if not services.reprocess_document(document):
             return Response(
                 {"detail": "Only failed documents can be reprocessed."},
                 status=status.HTTP_409_CONFLICT,
             )
-        services.reprocess_document(document)
         document = self.get_queryset().get(pk=document.pk)
         return Response(self.get_serializer(document).data)

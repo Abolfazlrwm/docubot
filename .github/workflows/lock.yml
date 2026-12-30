@@ -1,0 +1,44 @@
+name: Dependency lock
+
+on:
+  pull_request:
+    paths:
+      - requirements.txt
+      - requirements.lock
+      - .github/workflows/lock.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lock:
+    name: Resolve Python dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Resolve from the current pins or upgrade on a manual run
+        run: |
+          python -m pip install uv==0.14.0
+          flags=()
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            flags+=(--upgrade)
+          fi
+          uv pip compile requirements.txt --python-version 3.12 --universal \
+            --generate-hashes --no-header --no-annotate "${flags[@]}" \
+            --output-file requirements.lock
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-lock
+          path: requirements.lock
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check for drift
+        if: github.event_name == 'pull_request'
+        run: |
+          git ls-files --error-unmatch requirements.lock
+          git diff --exit-code --stat -- requirements.lock

@@ -1,8 +1,5 @@
 # Contributing to DocuBot
 
-Thanks for your interest in improving DocuBot! This document explains how to get
-a development environment running and the conventions the codebase follows.
-
 ## Development setup
 
 ```bash
@@ -17,7 +14,9 @@ http://localhost:8000/api/docs/. The demo UI lives at http://localhost:8000/demo
 
 ### Running the checks locally
 
-Every pull request runs this exact sequence in CI — please run it before pushing:
+Tests use Redis database 15 in the development stack. Outside Compose, set
+`TEST_REDIS_URL` to a dedicated test database. Each test uses its own key
+prefix so it never needs to flush a Redis database.
 
 ```bash
 docker compose exec web ruff check .
@@ -30,6 +29,14 @@ docker compose exec web pytest          # coverage must stay >= 85%
 `make check` runs the same sequence, `make audit` scans dependencies with
 `pip-audit`. CI additionally runs the suite on Python 3.12 and 3.14, builds and
 boots the Docker image, and runs CodeQL.
+
+### Updating Python dependencies
+
+Edit the direct requirements in `requirements.txt`. The Dependency lock workflow
+resolves them with `uv` for Python 3.12 and up. Download the `python-lock`
+artifact, review the version changes and commit `requirements.lock` on the PR.
+Run the workflow manually to refresh pins within the existing ranges. `uv` is
+only needed to resolve the lock; installation uses pip.
 
 ### Git hooks
 
@@ -82,7 +89,8 @@ shows it in brackets. Send your own id from a proxy or client to correlate.
 2. Make your change with focused commits.
 3. Add or update tests; keep coverage at or above the gate.
 4. Update `README.md` / `docs/ARCHITECTURE.md` when behaviour changes.
-5. Open a pull request describing *what* and *why*. CI must be green.
+5. Describe the change, the reason for it and any rollout risk. Link the
+   relevant CI result or say which checks are still pending.
 
 ## Reporting bugs
 

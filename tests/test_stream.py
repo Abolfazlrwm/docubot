@@ -7,47 +7,24 @@ import pytest
 from django.urls import reverse
 from rest_framework import status
 
-from apps.chat.models import Message
-from apps.chat.services import NO_CONTEXT_ANSWER
+from apps.chat.models import Conversation, Message
+from apps.chat.services import NO_CONTEXT_ANSWER, stream_answer
 from apps.common.ai.llm import (
     AnthropicLLMProvider,
     FakeLLMProvider,
     LLMPermanentError,
+    LLMProvider,
+    LLMResult,
     LLMTransientError,
     OpenAICompatibleLLMProvider,
 )
-from tests.factories import DocumentFactory
+from tests.factories import make_ready_document
 
 pytestmark = pytest.mark.django_db
 
 
 def stream_url(conversation_pk: int) -> str:
     return reverse("chat:conversation-messages-stream", args=[conversation_pk])
-
-
-def make_ready_document(owner, title="Doc", chunks_data=None):
-    from apps.common.ai.embeddings import FakeEmbeddingProvider
-    from apps.documents.models import Chunk, Document
-
-    chunks_data = chunks_data if chunks_data is not None else ["The capital of France is Paris."]
-    document = Document.objects.create(
-        owner=owner,
-        title=title,
-        file="test.txt",
-        original_filename="test.txt",
-        content_type="text/plain",
-        size_bytes=sum(len(c) for c in chunks_data),
-        status=Document.Status.READY,
-    )
-    provider = FakeEmbeddingProvider(dimensions=384)
-    for index, content in enumerate(chunks_data):
-        Chunk.objects.create(
-            document=document,
-            chunk_index=index,
-            content=content,
-            embedding=provider.embed([content])[0],
-        )
-    return document
 
 
 def read_sse(response) -> list[tuple[str, dict]]:
@@ -80,17 +57,12 @@ class TestStreamEndpoint:
     """POST /conversations/{id}/messages/stream/"""
 
     def test_requires_authentication(self, api, user):
-        conversation = make_ready_document(user) and None
-        from apps.chat.models import Conversation
-
         conversation = Conversation.objects.create(owner=user)
         response = api.post(stream_url(conversation.pk), {"content": "Paris?"})
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     def test_other_users_conversation_returns_404(self, auth_api, user):
         from django.contrib.auth import get_user_model
-
-        from apps.chat.models import Conversation
 
         other = get_user_model().objects.create_user(
             username="other", email="other@example.com", password="pass"
@@ -101,8 +73,6 @@ class TestStreamEndpoint:
 
     def test_streams_sources_then_deltas_then_done(self, auth_api, user, monkeypatch):
         make_ready_document(user, "Doc", ["The capital of France is Paris."])
-        from apps.chat.models import Conversation
-
         conversation = Conversation.objects.create(owner=user)
         provider = patch_provider(monkeypatch, FakeLLMProvider())
 
@@ -143,8 +113,6 @@ class TestStreamEndpoint:
 
     def test_no_context_streams_single_done_event(self, auth_api, user, monkeypatch):
         make_ready_document(user, "Doc", ["unrelated content"])
-        from apps.chat.models import Conversation
-
         conversation = Conversation.objects.create(owner=user)
         provider = patch_provider(monkeypatch, FakeLLMProvider())
 
@@ -161,8 +129,6 @@ class TestStreamEndpoint:
 
     def test_llm_error_yields_error_event_and_persists_nothing(self, auth_api, user, monkeypatch):
         make_ready_document(user, "Doc", ["The capital of France is Paris."])
-        from apps.chat.models import Conversation
-
         conversation = Conversation.objects.create(owner=user)
 
         class FailingProvider(FakeLLMProvider):
@@ -185,8 +151,6 @@ class TestStreamEndpoint:
     def test_stream_is_throttled_by_chat_scope(self, auth_api, user, settings, monkeypatch):
         settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["chat"] = "1/min"
         make_ready_document(user, "Doc", ["The capital of France is Paris."])
-        from apps.chat.models import Conversation
-
         conversation = Conversation.objects.create(owner=user)
         patch_provider(monkeypatch, FakeLLMProvider())
 
@@ -200,9 +164,25 @@ class TestStreamEndpoint:
         assert first.status_code == status.HTTP_200_OK
         assert second.status_code == status.HTTP_429_TOO_MANY_REQUESTS
 
-    def test_validates_payload(self, auth_api, user):
-        from apps.chat.models import Conversation
+    def test_client_disconnect_keeps_only_the_text_sent(self, user, settings):
+        settings.STREAM_CHUNK_SIZE = 5
+        make_ready_document(user, "Doc", ["Paris is the capital of France."])
+        conversation = Conversation.objects.create(owner=user)
+        stream = stream_answer(user, conversation, "Paris", mode="keyword")
+        assert next(stream).startswith("event: sources")
+        delta = next(stream)
+        assert delta.startswith("event: delta")
+        sent = json.loads(delta.split("data: ", 1)[1])["text"]
+        Conversation.objects.filter(pk=conversation.pk).update(title="My notes")
+        stream.close()
 
+        question, answer = conversation.messages.order_by("pk")
+        assert question.content == "Paris"
+        assert answer.content == sent
+        conversation.refresh_from_db()
+        assert conversation.title == "My notes"
+
+    def test_validates_payload(self, auth_api, user):
         conversation = Conversation.objects.create(owner=user)
         response = auth_api.post(stream_url(conversation.pk), {})
         assert response.status_code == status.HTTP_400_BAD_REQUEST
@@ -224,17 +204,13 @@ class TestProviderStreaming:
         assert meta["completion_tokens"] > 0
 
     def test_base_provider_streams_non_streaming_backends(self):
-        class LegacyProvider(FakeLLMProvider):
-            """A provider that only implements generate()."""
+        class PlainProvider(LLMProvider):
+            def generate(self, system, messages):
+                return LLMResult(text="Yes.", model="plain", prompt_tokens=5, completion_tokens=1)
 
-            generate_stream = None  # sentinel: must fall back to the base class
-
-        provider = LegacyProvider()
-        meta = {"model": "", "prompt_tokens": None, "completion_tokens": None}
-        # Call through the ABC explicitly, bypassing the deleted attribute.
-        deltas = list(FakeLLMProvider.generate_stream(provider, "sys", [], meta))
-        assert "".join(deltas)
-        assert meta["model"] == "fake-llm"
+        meta = {}
+        assert "".join(PlainProvider().generate_stream("sys", [], meta)) == "Yes."
+        assert meta == {"model": "plain", "prompt_tokens": 5, "completion_tokens": 1}
 
     def _openai_provider(self, handler) -> OpenAICompatibleLLMProvider:
         return OpenAICompatibleLLMProvider(
@@ -288,6 +264,7 @@ class TestProviderStreaming:
             'event: content_block_delta\ndata: {"type":"content_block_delta",'
             '"delta":{"type":"text_delta","text":"Hi"}}\n\n'
             'event: message_delta\ndata: {"type":"message_delta","usage":{"output_tokens":1}}\n\n'
+            'event: message_stop\ndata: {"type":"message_stop"}\n\n'
         )
 
         def handler(request):
@@ -378,6 +355,7 @@ class TestInBandStreamErrors:
     def test_non_object_json_lines_are_ignored(self):
         provider = self._openai(
             'data: [1, 2]\n\ndata: "text"\n\ndata: {"choices":[{"delta":{"content":"ok"}}]}\n\n'
+            "data: [DONE]\n\n"
         )
 
         assert list(provider.generate_stream("sys", [{"role": "user", "content": "q"}], {})) == [
@@ -387,8 +365,6 @@ class TestInBandStreamErrors:
     def test_mid_stream_error_reaches_client_and_persists_nothing(
         self, auth_api, user, monkeypatch
     ):
-        from apps.chat.models import Conversation
-
         make_ready_document(user, "Doc", ["The capital of France is Paris."])
         conversation = Conversation.objects.create(owner=user)
         patch_provider(
@@ -408,17 +384,52 @@ class TestInBandStreamErrors:
         assert "done" not in names
         assert conversation.messages.count() == 0
 
+    @pytest.mark.parametrize("backend", ["openai", "anthropic"])
+    def test_upstream_eof_is_not_a_completed_answer(self, backend, auth_api, user, monkeypatch):
+        if backend == "openai":
+            provider = self._openai('data: {"choices":[{"delta":{"content":"Par"}}]}\n\n')
+        else:
+            provider = self._anthropic(
+                'data: {"type":"content_block_delta",'
+                '"delta":{"type":"text_delta","text":"Par"}}\n\n'
+            )
+        make_ready_document(user, "Atlas", ["Paris is in France."])
+        conversation = Conversation.objects.create(owner=user)
+        patch_provider(monkeypatch, provider)
+        response = auth_api.post(
+            stream_url(conversation.pk), {"content": "Paris", "mode": "keyword"}
+        )
+        events = read_sse(response)
+        assert [name for name, _ in events] == ["sources", "delta", "error"]
+        assert events[1][1]["text"] == "Par"
+        assert not conversation.messages.exists()
+        conversation.refresh_from_db()
+        assert not conversation.title
 
-class TestDocumentFactorySanity:
-    """Guard the shared factory helper used by the streaming tests."""
+    @pytest.mark.parametrize(
+        "body",
+        [
+            "data: [DONE]\n\n",
+            'data: {"choices":[{"delta":{"content":"partial"}}]}\n\ndata: {bad\n\ndata: [DONE]\n\n',
+            'data: {"choices":[{"delta":{"content":"part"},"finish_reason":"length"}]}\n\n'
+            "data: [DONE]\n\n",
+        ],
+    )
+    def test_empty_malformed_and_length_limited_answers_are_not_complete(self, body):
+        with pytest.raises(LLMTransientError):
+            list(self._openai(body).generate_stream("sys", [], {}))
 
-    def test_ready_document_is_searchable(self, user):
-        document = make_ready_document(user, "Fact", ["Paris is the capital of France."])
-        document.refresh_from_db()
-        assert document.status == "ready"
-        assert document.chunks.count() == 1
+    def test_token_limit_is_not_a_successful_anthropic_stop(self):
+        provider = self._anthropic(
+            'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Par"}}\n\n'
+            'data: {"type":"message_delta","delta":{"stop_reason":"max_tokens"}}\n\n'
+            'data: {"type":"message_stop"}\n\n'
+        )
+        with pytest.raises(LLMTransientError):
+            list(provider.generate_stream("sys", [], {}))
 
-
-def test_document_factory_import_still_works():
-    """DocumentFactory stays importable for other suites."""
-    assert DocumentFactory is not None
+    def test_multiline_frame_and_keepalive(self):
+        provider = self._openai(
+            ': ping\n\ndata: {"choices":\ndata: [{"delta":{"content":"yes"}}]}\n\ndata: [DONE]\n\n'
+        )
+        assert list(provider.generate_stream("sys", [], {})) == ["yes"]
