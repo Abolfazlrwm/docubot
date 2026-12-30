@@ -68,7 +68,7 @@ def test_extract_pdf_over_a_safety_limit_is_permanent(monkeypatch):
 def test_extract_whitespace_only_txt_is_permanent():
     document = make_document(b"   \n\t  ", "empty.txt")
 
-    with pytest.raises(PermanentProcessingError, match="scanned PDFs"):
+    with pytest.raises(PermanentProcessingError, match="no readable text"):
         extract_text(document)
 
 

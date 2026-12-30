@@ -69,8 +69,7 @@ class Chunk(models.Model):
         related_name="chunks",
     )
     chunk_index = models.PositiveIntegerField()
-    # 1-based source page (PDF page number; TXT files get 1). Null marks chunks
-    # created before page tracking existed — old rows keep working untouched.
+    # Physical PDF page, manual DOCX page, or 1 for text. Older chunks can be null.
     page = models.PositiveIntegerField(null=True, blank=True)
     content = models.TextField()
     embedding = VectorField(dimensions=settings.EMBEDDING_DIMENSIONS)

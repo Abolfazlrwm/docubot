@@ -16,13 +16,21 @@ searchable chunks. Celery Beat schedules recovery of work that stops progressing
 
 ### 1. Upload & validation (`apps/documents/validators.py`)
 
-- Extension allow-list (`.pdf`, `.txt`) — cheap, checked first.
-- Size cap (`MAX_UPLOAD_SIZE`).
-- **Content** checks, because extensions and content types are client-controlled:
-  PDFs must start with the `%PDF-` magic bytes, TXT must decode as UTF-8.
-- `strip_unsafe_basename` removes any path component; `document_upload_to` then
-  stores the file under `documents/<user_id>/<uuid>_<name>`, so paths are
-  unpredictable and there is no download endpoint that would expose them.
+The server checks the file size and extension before reading the content. It
+requires a PDF header, UTF-8 for TXT and Markdown, or a DOCX package with a
+Word document part. It does not rely on the client's MIME type. Files are
+stored under `documents/<user_id>/<uuid>_<name>`.
+
+For [DOCX](../apps/documents/docx.py), upload validation reads the manifest
+and checks the main part's expanded size. The worker repeats those checks and
+parses the body. Neither process unpacks the archive to disk or follows links.
+Packages are limited to 2048 parts, the manifest to 256 KiB, and each XML tree
+to 250,000 elements and 128 levels. DTDs are rejected.
+
+Text runs stay together across formatting changes. A manual page break starts
+a new logical page. A paragraph with `pageBreakBefore` also starts a page if
+text precedes it. Cached layout markers are ignored. Blank pages still count
+when assigning citations. Text and Markdown have one logical page.
 
 ### 2. The async pipeline (`services.py` + `tasks.py`)
 
@@ -32,7 +40,7 @@ POST /documents/            worker                            Postgres
       ├─ validate + store      │                                  │
       ├─ Document(pending)     │                                  │
       └─ on_commit ── delay ─► claim: pending→processing          │
-                               ├─ extract text (pypdf / UTF-8)    │
+                               ├─ extract text by format          │
                                ├─ chunk (1000c, 200 overlap)      │
                                ├─ embed (batches of 32)           │
                                └─ delete old chunks + bulk_create ─► Chunk(vector 384)

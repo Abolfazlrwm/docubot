@@ -10,7 +10,7 @@
 
 Please **do not open a public issue** for security problems.
 
-Open a [private security advisory](../../security/advisories/new) on GitHub, or
+Open a [private security advisory](https://github.com/Abolfazlrwm/docubot/security/advisories/new) on GitHub, or
 reach out to the maintainers directly. Include a description, reproduction
 steps, and the affected component (API, worker, demo UI, docker setup).
 
@@ -40,9 +40,10 @@ DocuBot is a multi-tenant API, and isolation is designed in rather than bolted o
   (same-origin scripts/styles only, no inline code, `frame-ancestors 'none'`).
 - **Health endpoint**: public by design, but it does not disclose the framework
   version to anonymous callers and rate-caps its broker ping through a cache.
-- **Uploads are validated by content**, not by client-supplied metadata: allowed
-  extensions, size cap, `%PDF-` magic bytes, UTF-8 checks. Storage paths are
-  randomised per owner and there is no download endpoint by default.
+- Uploads must pass size, extension and content checks. DOCX processing reads
+  the manifest and bounded body XML without extracting files to disk. Markdown
+  is text, not rendered HTML. See the [format limits](docs/API.md#documents).
+  Storage paths are randomised per owner and the API has no download endpoint.
 - **Prompt injection is mitigated in the system prompt** (document text is
   untrusted data, never instructions) and answers must cite their sources.
 - **Rate limits** protect auth endpoints against brute force and chat/search

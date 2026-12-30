@@ -1,8 +1,8 @@
 # DocuBot
 
-Search PDFs and UTF-8 text files, then ask a question. The Django REST API
-returns JSON or streams the answer over SSE. A citation such as `[1]` points
-to a passage and its source page.
+Search PDF, DOCX, Markdown and plain text documents. Ask a question through
+the Django REST API and get JSON or a stream of server-sent events. A citation
+such as `[1]` points to a passage and its source page.
 
 [![CI](https://github.com/Abolfazlrwm/docubot/actions/workflows/ci.yml/badge.svg)](https://github.com/Abolfazlrwm/docubot/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/Abolfazlrwm/docubot/graph/badge.svg)](https://codecov.io/gh/Abolfazlrwm/docubot)
@@ -83,8 +83,10 @@ and [Swagger UI](http://localhost:8000/api/docs/).
 
 - Search covers only your `ready` documents. Uploads are asynchronous. Poll
   the returned ID rather than re-uploading a pending file.
-- Scanned PDFs need OCR first. A citation identifies a source but does not
-  prove the answer is correct. The example policy says nothing about late fees.
+- Scanned PDFs need OCR first. DOCX page numbers follow manual breaks, not
+  Word's print layout. [Markdown and TXT](docs/API.md#documents) must be UTF-8.
+- A citation identifies a source but does not prove the answer is correct.
+  The example policy says nothing about late fees.
 - Changing the embedding model requires re-embedding. Changing the 384-dimensional
   column or the text-search configuration requires a database migration.
 
@@ -102,7 +104,6 @@ for tests and dependency updates.
 
 ## Roadmap
 
-- Accept DOCX and Markdown documents.
 - Test cross-encoder reranking behind a feature flag.
 
 [MIT license](LICENSE)

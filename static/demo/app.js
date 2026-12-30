@@ -1,7 +1,3 @@
-/* DocuBot demo app — vanilla JS, no build step.
-   Talks to the same API the OpenAPI schema documents: JWT auth, document
-   upload/polling, and SSE-streamed RAG answers with numbered citations. */
-
 "use strict";
 
 const API = "/api/v1";
@@ -14,8 +10,6 @@ const el = (tag, className, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-
-/* ============ tiny helpers ============ */
 
 function toast(message, kind = "info", ms = 3800) {
   const box = el("div", `toast ${kind}`);
@@ -46,8 +40,6 @@ function renderAnswer(text) {
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
 }
-
-/* ============ auth state ============ */
 
 let tokens = null;
 try {
@@ -120,8 +112,6 @@ async function apiAllPages(path, maxPages = 50) {
   return items;
 }
 
-/* ============ app state ============ */
-
 const state = {
   conversations: [],
   activeConversation: null,
@@ -132,9 +122,8 @@ const state = {
   busy: false,
 };
 
-/* ============ screens ============ */
-
 function showAuth() {
+  if (!$("library-overlay").hidden) closeLibrary();
   $("auth-screen").hidden = false;
   $("app").hidden = true;
 }
@@ -150,8 +139,6 @@ function showApp(username) {
   if (!state.healthTimer) state.healthTimer = setInterval(checkHealth, 30000);
 }
 
-/* ============ health dot ============ */
-
 async function checkHealth() {
   const dot = $("health-dot");
   try {
@@ -164,8 +151,6 @@ async function checkHealth() {
     dot.title = "API unreachable";
   }
 }
-
-/* ============ conversations ============ */
 
 async function loadConversations() {
   const body = await apiJson("/conversations/");
@@ -222,8 +207,6 @@ async function openConversation(conversation) {
   }
 }
 
-/* ============ message rendering ============ */
-
 function scrollMessages() {
   const box = $("messages");
   box.scrollTop = box.scrollHeight;
@@ -270,20 +253,18 @@ function appendMessage(role, content, { sources = [], model = "", promptTokens =
   return bubble;
 }
 
-/* ============ answer feedback (thumbs up/down) ============ */
-
 function buildFeedbackButtons(messageId, initialRating = null) {
   const row = el("span", "feedback-row");
   row.dataset.messageId = messageId;
   let current = initialRating;
 
   const buttons = {
-    up: el("button", "feedback-btn", "👍"),
-    down: el("button", "feedback-btn", "👎"),
+    up: el("button", "feedback-btn", "Helpful"),
+    down: el("button", "feedback-btn", "Not helpful"),
   };
   for (const [value, button] of Object.entries(buttons)) {
     button.type = "button";
-    button.title = value === "up" ? "Helpful answer" : "Not helpful";
+    button.setAttribute("aria-pressed", String(current === value));
     if (current === value) button.classList.add("active", value);
     button.addEventListener("click", () => rate(value));
     row.appendChild(button);
@@ -307,6 +288,7 @@ function buildFeedbackButtons(messageId, initialRating = null) {
       if (!response.ok) return;
       current = clearing ? null : value;
       for (const [v, b] of Object.entries(buttons)) {
+        b.setAttribute("aria-pressed", String(current === v));
         b.classList.toggle("active", current === v);
         b.classList.toggle(v, current === v);
       }
@@ -317,8 +299,6 @@ function buildFeedbackButtons(messageId, initialRating = null) {
 
   return row;
 }
-
-/* ============ ask (SSE streaming) ============ */
 
 async function ask(question) {
   if (state.busy || !state.activeConversation) return;
@@ -419,15 +399,13 @@ async function ask(question) {
         }
       } else if (name === "error") {
         bubble.classList.remove("streaming");
-        bubble.innerHTML = `<span class="error-text">⚠ ${escapeHtml(payload.detail || "The answer failed.")}</span>`;
+        bubble.innerHTML = `<span class="error-text">${escapeHtml(payload.detail || "The answer failed.")}</span>`;
       }
     }
   } catch (error) {
-    if (error.name === "AbortError") {
-      bubble.classList.remove("streaming");
-    } else {
-      bubble.classList.remove("streaming");
-      bubble.innerHTML = `<span class="error-text">⚠ ${escapeHtml(error.message)}</span>`;
+    bubble.classList.remove("streaming");
+    if (error.name !== "AbortError") {
+      bubble.innerHTML = `<span class="error-text">${escapeHtml(error.message)}</span>`;
     }
   } finally {
     state.busy = false;
@@ -436,8 +414,6 @@ async function ask(question) {
     loadConversations().catch(() => {});
   }
 }
-
-/* ============ documents ============ */
 
 async function loadDocuments() {
   const body = await apiJson("/documents/?page_size=50");
@@ -450,7 +426,7 @@ function renderDocuments() {
   const list = $("document-list");
   list.replaceChildren();
   if (!state.documents.length) {
-    list.appendChild(el("p", "", "No documents yet — upload your first PDF or TXT above."));
+    list.appendChild(el("p", "", "No documents yet."));
     return;
   }
   for (const document of state.documents) {
@@ -461,7 +437,7 @@ function renderDocuments() {
       el("div", "meta", `${humanSize(document.size_bytes)} · ${document.chunk_count} chunks`),
     );
     if (document.error_message) {
-      left.appendChild(el("div", "meta", `⚠ ${document.error_message}`));
+      left.appendChild(el("div", "meta", document.error_message));
     }
     card.appendChild(left);
 
@@ -470,13 +446,11 @@ function renderDocuments() {
     right.appendChild(badge);
 
     if (document.status === "failed") {
-      const retry = el("button", "icon-btn", "↻");
-      retry.title = "Reprocess";
+      const retry = el("button", "text-btn", "Retry");
       retry.addEventListener("click", () => reprocessDocument(document));
       right.appendChild(retry);
     }
-    const remove = el("button", "icon-btn", "🗑");
-    remove.title = "Delete";
+    const remove = el("button", "text-btn danger", "Delete");
     remove.addEventListener("click", () => deleteDocument(document));
     right.appendChild(remove);
     card.appendChild(right);
@@ -490,25 +464,41 @@ function scheduleDocumentPolling() {
   if (active) state.pollTimer = setInterval(() => loadDocuments().catch(() => {}), 2500);
 }
 
+function closeLibrary() {
+  $("library-overlay").hidden = true;
+  $("upload-progress").hidden = true;
+  $("upload-progress").textContent = "";
+  $("app").inert = false;
+  $("toggle-library").focus();
+}
+
 async function uploadFiles(files) {
+  if (!files.length) return;
   const progress = $("upload-progress");
+  const failures = [];
+  progress.hidden = false;
+  progress.className = "upload-progress";
   for (const file of files) {
-    progress.hidden = false;
-    progress.className = "upload-progress";
     progress.textContent = `Uploading ${file.name}…`;
     const form = new FormData();
     form.append("file", file);
     try {
       await apiJson("/documents/", { method: "POST", body: form });
-      progress.className = "upload-progress done";
-      progress.textContent = `✓ ${file.name} uploaded — processing in the background`;
-      await loadDocuments();
     } catch (error) {
-      progress.className = "upload-progress error";
-      progress.textContent = `✗ ${file.name}: ${error.message}`;
+      failures.push(`${file.name}: ${error.message}`);
     }
   }
-  setTimeout(() => (progress.hidden = true), 3000);
+
+  const accepted = files.length - failures.length;
+  progress.classList.add(failures.length ? "error" : "done");
+  progress.textContent = [`Uploaded ${accepted} of ${files.length}.`, ...failures].join("\n");
+  if (accepted) {
+    try {
+      await loadDocuments();
+    } catch {
+      toast("Uploads saved. Reopen the library to refresh the list.", "error");
+    }
+  }
 }
 
 async function deleteDocument(document) {
@@ -527,8 +517,6 @@ async function reprocessDocument(document) {
     toast(error.message, "error");
   }
 }
-
-/* ============ auth flows ============ */
 
 async function handleAuth(endpoint, payload, form) {
   const errorBox = $("auth-error");
@@ -578,8 +566,6 @@ async function logout() {
   $("chat-title").textContent = "Pick or create a conversation";
   showAuth();
 }
-
-/* ============ conversation actions: rename / export / delete ============ */
 
 function activeConversationObject() {
   return state.conversations.find((c) => c.id === state.activeConversation) || null;
@@ -641,10 +627,7 @@ async function deleteConversation() {
   toast("Conversation deleted", "success");
 }
 
-/* ============ wiring ============ */
-
 document.addEventListener("DOMContentLoaded", () => {
-  // tabs
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach((t) => {
@@ -673,10 +656,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("export-conversation").addEventListener("click", exportConversation);
   $("delete-conversation").addEventListener("click", deleteConversation);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !$("library-overlay").hidden) $("library-overlay").hidden = true;
+    if (event.key === "Escape" && !$("library-overlay").hidden) closeLibrary();
   });
 
-  // chat
   $("new-conversation").addEventListener("click", createConversation);
   $("ask-form").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -684,17 +666,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (question) ask(question);
   });
 
-  // library drawer
   $("toggle-library").addEventListener("click", async () => {
     $("library-overlay").hidden = false;
-    await loadDocuments().catch(() => {});
+    $("app").inert = true;
+    $("file-input").focus();
+    await loadDocuments().catch((error) => toast(error.message, "error"));
   });
-  $("close-library").addEventListener("click", () => ($("library-overlay").hidden = true));
+  $("close-library").addEventListener("click", closeLibrary);
   $("library-overlay").addEventListener("click", (event) => {
-    if (event.target === $("library-overlay")) $("library-overlay").hidden = true;
+    if (event.target === $("library-overlay")) closeLibrary();
   });
 
-  // uploads: click + drag & drop
   $("file-input").addEventListener("change", (event) => {
     uploadFiles([...event.target.files]);
     event.target.value = "";
@@ -716,7 +698,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }),
   );
 
-  // restore session
   if (tokens) {
     apiJson("/auth/me/")
       .then((me) => showApp(me.username))

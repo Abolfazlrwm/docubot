@@ -1,5 +1,6 @@
 """The demo page ships a strict CSP, and its markup/JS must stay compatible with it."""
 
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from apps.common.demo import DEMO_CONTENT_SECURITY_POLICY
+from apps.documents.validators import ALLOWED_EXTENSIONS
 
 pytestmark = pytest.mark.django_db
 
@@ -24,6 +26,15 @@ def test_demo_page_sends_security_headers(client, url_name):
     assert "script-src 'self'" in response["Content-Security-Policy"]
     assert "frame-ancestors 'none'" in response["Content-Security-Policy"]
     assert "camera=()" in response["Permissions-Policy"]
+
+
+def test_demo_uses_the_upload_and_query_limits(client, settings):
+    settings.MAX_UPLOAD_SIZE = 512
+    settings.QUERY_MAX_LENGTH = 450
+    html = client.get(reverse("demo")).content.decode()
+    assert f'accept="{",".join(sorted(ALLOWED_EXTENSIONS))}"' in html
+    assert "512 bytes per file" in " ".join(unescape(html).split())
+    assert 'maxlength="450"' in html
 
 
 class InlineCodeFinder(HTMLParser):

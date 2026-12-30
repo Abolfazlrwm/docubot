@@ -3,11 +3,14 @@
 import contextlib
 import io
 import re
+from pathlib import Path
 
+from django.conf import settings
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from apps.common.exceptions import PermanentProcessingError
+from apps.documents.docx import read_docx
 
 _SPACES = re.compile(r"[ \t\f\v]+")
 _SPACES_AROUND_NEWLINES = re.compile(r" *\n *")
@@ -35,28 +38,24 @@ def extract_text(document) -> str:
 
 
 def extract_pages(document) -> list[tuple[int, str]]:
-    """Return ``(page_number, text)`` pairs: one per non-blank PDF page, one for TXT.
-
-    Page boundaries are what citations and deep links need — chunking runs per
-    page so every chunk can name the page it came from. Blank pages are
-    dropped, but every remaining page keeps its real 1-based number, so a blank
-    cover or separator page never shifts the citations of the pages after it.
-    A document with no extractable text raises.
-    """
+    """Number before dropping blanks so later citations keep their source page."""
     data = _read_file(document)
-    if document.original_filename.lower().endswith(".pdf"):
+    extension = Path(document.original_filename).suffix.lower()
+    if extension == ".pdf":
         raw_pages = _extract_pdf_pages(data)
+    elif extension == ".docx":
+        raw_pages = read_docx(io.BytesIO(data), max_size=settings.MAX_UPLOAD_SIZE)
     else:
         raw_pages = [_decode_utf8(data)]
-    pages = [
-        (page_number, text)
-        for page_number, text in (
-            (number, normalize_whitespace(raw)) for number, raw in enumerate(raw_pages, start=1)
-        )
-        if text
-    ]
+    pages = []
+    for number, raw in enumerate(raw_pages, start=1):
+        text = normalize_whitespace(raw)
+        if text:
+            pages.append((number, text))
     if not pages:
-        raise PermanentProcessingError("No extractable text found, scanned PDFs are not supported.")
+        if extension == ".pdf":
+            raise PermanentProcessingError("No text found; scanned PDFs need OCR first.")
+        raise PermanentProcessingError("The document contains no readable text.")
     return pages
 
 
@@ -69,9 +68,6 @@ def _extract_pdf_pages(data: bytes) -> list[str]:
     except PermanentProcessingError:
         raise
     except (PyPdfError, ValueError, KeyError, IndexError, EOFError) as exc:
-        # All of these mean pypdf could not parse the bytes, or refused a file that
-        # exceeds its safety limits (LimitReachedError). Both are permanent
-        # conditions, retrying will not help.
         raise PermanentProcessingError("The PDF is corrupt or unreadable.") from exc
 
 
@@ -88,6 +84,6 @@ def _read_file(document) -> bytes:
 
 def _decode_utf8(data: bytes) -> str:
     try:
-        return data.decode("utf-8")
+        return data.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise PermanentProcessingError("The file is not valid UTF-8 text.") from exc
