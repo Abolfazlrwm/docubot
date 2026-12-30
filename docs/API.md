@@ -164,8 +164,9 @@ caller's `ready` documents are ever searched.
 | `keyword` | Postgres FTS over a generated `tsvector` (GIN) | literal terms: error codes, part numbers, names |
 | `hybrid` | both, fused with Reciprocal Rank Fusion (k=60) | default for chat; combines both rankings |
 
-These are defaults, not quality rankings. No retrieval benchmark has been
-published for these modes. A fusion score is not a probability.
+Scores use different scales: cosine similarity, text rank or a fusion weight.
+None is a probability. See the [retrieval evaluation](../README.md#retrieval-evaluation)
+for a comparison on the same English and Persian queries.
 
 Keyword queries accept websearch syntax: quote phrases (`"vacation policy"`),
 exclude with a minus (`vacation -unpaid`).

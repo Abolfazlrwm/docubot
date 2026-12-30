@@ -30,6 +30,20 @@ docker compose exec web pytest          # coverage must stay >= 85%
 `pip-audit`. CI additionally runs the suite on Python 3.12 and 3.14, builds and
 boots the Docker image, and runs CodeQL.
 
+### Reviewing retrieval changes
+
+The Python 3.12 CI job runs [the evaluator](scripts/evaluate_retrieval.py) with
+real embeddings after pytest. Download `retrieval-results` to inspect the
+rankings, including misses. The job fails if recall or MRR drops for any mode
+in English, Persian or the combined set. Pytest rechecks the recorded ranks
+without loading the model.
+
+When changing the [corpus](evaluation/corpus.json), label the relevant pages
+before running the comparison. Keep difficult examples. For a deliberate
+change of corpus, model or cutoff, review the new report before replacing
+[the baseline](evaluation/baseline.json) and update the README from that run.
+Never lower the baseline just to make a failing check pass.
+
 ### Updating Python dependencies
 
 Edit the direct requirements in `requirements.txt`. The Dependency lock workflow

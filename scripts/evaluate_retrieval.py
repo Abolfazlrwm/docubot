@@ -13,6 +13,7 @@ from django.db import transaction
 from apps.chat.ranking import MODES
 
 CORPUS = Path(__file__).resolve().parents[1] / "evaluation" / "corpus.json"
+BASELINE = CORPUS.with_name("baseline.json")
 LANGUAGES = ("en", "fa")
 
 
@@ -94,6 +95,31 @@ def evaluate(documents: dict[str, list[str]], questions: list[dict], k: int) -> 
     return rows
 
 
+def check_baseline(report: dict, baseline: dict) -> None:
+    for key in ("corpus_sha256", "k", "model"):
+        if report[key] != baseline[key]:
+            raise ValueError(f"{key} changed. Review the rankings before replacing the baseline.")
+
+    for row, original in zip(report["queries"], baseline["queries"], strict=True):
+        if any(row[key] != original[key] for key in ("lang", "query", "pages")):
+            raise ValueError("Baseline questions or page labels differ from the evaluation")
+
+    regressions = []
+    for group in ("all", *LANGUAGES):
+        current = report["summary"][group]
+        previous = baseline["summary"][group]
+        if current["queries"] != previous["queries"]:
+            raise ValueError(f"Different query counts for {group}")
+        for mode in MODES:
+            for metric in ("recall", "mrr"):
+                value = current["scores"][mode][metric]
+                floor = previous["scores"][mode][metric]
+                if value < floor:
+                    regressions.append(f"{group}/{mode}/{metric}: {value} < {floor}")
+    if regressions:
+        raise ValueError("Retrieval regressions:\n" + "\n".join(regressions))
+
+
 def main() -> None:
     if os.environ.get("GITHUB_ACTIONS") != "true" or settings.EMBEDDING_PROVIDER != "local":
         raise SystemExit("Retrieval evaluation requires FastEmbed on GitHub Actions.")
@@ -123,6 +149,7 @@ def main() -> None:
     output.write_text(
         json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
+    check_baseline(report, json.loads(BASELINE.read_bytes()))
 
 
 if __name__ == "__main__":

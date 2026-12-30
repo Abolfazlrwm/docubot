@@ -11,6 +11,28 @@ A citation such as `[1]` links to a retrieved passage and its source page.
 [API reference](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Changelog](CHANGELOG.md)
 
+## Retrieval evaluation
+
+[CI run 52810237088](https://github.com/Abolfazlrwm/docubot/actions/runs/52810237088)
+compared the same 32 queries (16 English, 16 Persian) over 32 pages using
+multilingual MiniLM, pgvector and PostgreSQL full-text search.
+
+| Mode | Recall@5 | MRR@5 |
+| --- | ---: | ---: |
+| `vector` | 0.9688 | 0.8438 |
+| `keyword` | 0.2500 | 0.2500 |
+| `hybrid` | 1.0000 | 0.9141 |
+
+Recall counts the fraction of labelled document-page pairs found in the first
+five chunks, averaged over queries. MRR uses the reciprocal rank of the first
+correct page, or zero for a miss. Duplicate pages still occupy result slots.
+
+The [fixtures](evaluation/corpus.json) are short, fictional policies and manuals,
+not traffic samples. They include literal lookups, paraphrases, cross-language
+questions and queries requiring two pages. This tests retrieval, not extraction
+or answer quality. CI checks each language and mode against the
+[recorded rankings](evaluation/baseline.json).
+
 ## Quickstart
 
 ```bash
@@ -73,9 +95,8 @@ conversations can be exported as JSON or Markdown.
 | `keyword` | PostgreSQL full-text search over a GIN-indexed `tsvector` | Explicit requests |
 | `hybrid` | Reciprocal rank fusion of the two lists | Chat |
 
-These are configuration defaults. **No retrieval quality metrics have been
-published.** The browser walkthrough runs the API's [fusion code](apps/chat/ranking.py)
-on illustrative rankings. It is not a benchmark.
+The walkthrough runs the API's [fusion code](apps/chat/ranking.py) on
+illustrative rankings. The evaluation above uses live database queries.
 
 Compare the same documents and `top_k` across modes. Try `How long can I keep
 a borrowed bike?` with real embeddings. Then ask `What is the late fee?` The
@@ -159,7 +180,6 @@ and [request budget tests](tests/test_throttling.py).
 
 ## Roadmap
 
-- Evaluate retrieval against a reviewed set of English and Persian questions in CI.
 - Accept DOCX and Markdown documents.
 - Test cross-encoder reranking behind a feature flag.
 

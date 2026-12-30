@@ -1,9 +1,18 @@
 import json
+from copy import deepcopy
 
 import pytest
 
 from apps.chat.ranking import MODES
-from scripts.evaluate_retrieval import CORPUS, main, score_pages, summarize, validate_corpus
+from scripts.evaluate_retrieval import (
+    BASELINE,
+    CORPUS,
+    check_baseline,
+    main,
+    score_pages,
+    summarize,
+    validate_corpus,
+)
 
 
 def test_all_labels_resolve_to_a_document_page():
@@ -61,3 +70,37 @@ def test_evaluation_requires_ci_and_real_embeddings(monkeypatch, settings, actio
     settings.EMBEDDING_PROVIDER = provider
     with pytest.raises(SystemExit, match="requires FastEmbed on GitHub Actions"):
         main()
+
+
+def test_recorded_scores_can_be_reproduced_from_the_rankings():
+    baseline = json.loads(BASELINE.read_bytes())
+    rows = baseline["queries"]
+    for row in rows:
+        assert set(row["ranked"]) == set(MODES)
+        assert all(len(ranks) <= baseline["k"] for ranks in row["ranked"].values())
+    assert summarize(rows, baseline["k"]) == baseline["summary"]
+    check_baseline(baseline, baseline)
+
+
+def test_gate_checks_the_actual_page_labels_too():
+    baseline = json.loads(BASELINE.read_bytes())
+    report = deepcopy(baseline)
+    report["queries"][0]["pages"] = ["other:2"]
+    with pytest.raises(ValueError, match="page labels differ"):
+        check_baseline(report, baseline)
+
+
+@pytest.mark.parametrize("metric", ["recall", "mrr"])
+def test_language_regression_fails_even_when_the_overall_score_is_unchanged(metric):
+    baseline = json.loads(BASELINE.read_bytes())
+    report = deepcopy(baseline)
+    report["summary"]["fa"]["scores"]["vector"][metric] -= 1 / len(report["queries"])
+    with pytest.raises(ValueError, match=f"fa/vector/{metric}"):
+        check_baseline(report, baseline)
+
+
+@pytest.mark.parametrize("key", ["corpus_sha256", "k", "model"])
+def test_gate_rejects_incomparable_runs(key):
+    baseline = json.loads(BASELINE.read_bytes())
+    with pytest.raises(ValueError, match=key):
+        check_baseline({**baseline, key: None}, baseline)
