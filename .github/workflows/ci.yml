@@ -57,11 +57,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+          cache-dependency-path: requirements.lock
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip check
+          python -m pip install --dry-run --no-index -r requirements.txt
 
       - name: Ruff lint
         run: ruff check .
@@ -106,100 +109,57 @@ jobs:
         # Drop the ignore once Pillow ships a fix.
         run: |
           python -m pip install --upgrade pip pip-audit
-          pip-audit -r requirements.txt --progress-spinner off \
+          pip-audit -r requirements.lock --require-hashes --progress-spinner off \
             --ignore-vuln CVE-2026-137940 \
             --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   docker:
     name: Docker image build & boot smoke test
     runs-on: ubuntu-latest
-
-    services:
-      db:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_DB: docubot
-          POSTGRES_USER: docubot
-          POSTGRES_PASSWORD: docubot
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U docubot -d docubot"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
-
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 12
-
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: docubot-ci
+      COMPOSE_FILE: docker-compose.prod.yml
     steps:
       - uses: actions/checkout@v7
 
       - name: Validate production Compose configuration
         run: |
-          cp .env.example .env
-          docker compose -f docker-compose.prod.yml config --quiet
+          sed -e 's/^DJANGO_SETTINGS_MODULE=.*/DJANGO_SETTINGS_MODULE=config.settings.prod/' \
+              -e 's/^EMBEDDING_PROVIDER=.*/EMBEDDING_PROVIDER=fake/' \
+              -e 's/^LLM_PROVIDER=.*/LLM_PROVIDER=fake/' .env.example > .env
+          docker compose config --quiet
 
-      # The pip install inside the image runs under the base image's own
-      # Python (python:X.Y-slim). A Docker base-image bump (Dependabot
-      # docker PRs) can pass the matrix job above - which uses the
-      # setup-python version, not the image interpreter - and still
-      # produce an image that cannot even resolve its wheels: e.g.
-      # onnxruntime (pulled in by fastembed) shipped no cp315 wheels when
-      # python:3.15-slim was proposed. Building and booting the image is
-      # the only check that exercises the real interpreter that ships in
-      # the container, so base-image bumps are validated for real.
-      - name: Build image
-        run: docker build -t docubot-ci .
-
-      - name: Run migrations inside the image
+      - name: Build and wait for migrations and container health checks
         run: |
-          NET=$(docker network ls --format '{{.Name}}' | grep github_network | head -1)
-          echo "network: $NET"
-          docker run --rm --network "$NET" \
-            -e POSTGRES_HOST=db \
-            -e REDIS_URL=redis://redis:6379/0 \
-            -e DJANGO_SECRET_KEY=ci-only-not-a-production-secret-0123456789abcdef \
-            -e DJANGO_ALLOWED_HOSTS=localhost \
-            docubot-ci python manage.py migrate --noinput
+          docker compose up --build --wait --wait-timeout 180
+          status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/health/)
+          test "$status" = 200
 
-      - name: Boot container and hit the health endpoint
-        run: |
-          NET=$(docker network ls --format '{{.Name}}' | grep github_network | head -1)
-          docker run -d --name docubot-ci --network "$NET" -p 8000:8000 \
-            -e POSTGRES_HOST=db \
-            -e REDIS_URL=redis://redis:6379/0 \
-            -e DJANGO_SECRET_KEY=ci-only-not-a-production-secret-0123456789abcdef \
-            -e DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1 \
-            -e SECURE_SSL_REDIRECT=0 \
-            docubot-ci
-          code=000
-          for i in $(seq 1 30); do
-            code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://127.0.0.1:8000/api/v1/health/ || true)
-            [ "$code" = "200" ] && break
-            sleep 2
-          done
-          echo "health status: $code"
-          cat /tmp/health.json 2>/dev/null || true
-          docker logs docubot-ci 2>&1 | tail -20
-          [ "$code" = "200" ] || { docker rm -f docubot-ci; exit 1; }
+      - name: Process a web upload and recover a missed publish
+        run: docker compose exec -T -e DOCUBOT_SMOKE_TEST=1 web python manage.py shell < tests/smoke_upload.py
 
-      - name: Dockerfile HEALTHCHECK reports healthy
+      - name: Recreate web with the image's default command and read both uploads
         run: |
-          status=starting
-          for i in $(seq 1 12); do
-            status=$(docker inspect --format '{{.State.Health.Status}}' docubot-ci 2>/dev/null || echo starting)
-            echo "health: $status"
-            [ "$status" = "healthy" ] && break
-            sleep 5
-          done
-          docker logs docubot-ci 2>&1 | tail -5
-          docker rm -f docubot-ci > /dev/null
-          [ "$status" = "healthy" ] || exit 1
+          docker compose -f docker-compose.prod.yml -f - up --no-build --no-deps \
+            --force-recreate --wait --wait-timeout 120 web <<'YAML'
+          services:
+            web:
+              command: !reset null
+          YAML
+          docker compose exec -T web python manage.py shell -c '
+          from apps.documents.models import Document
+          uploads = list(Document.objects.all())
+          assert len(uploads) == 2
+          for upload in uploads:
+              with upload.file.open() as stored:
+                  assert stored.read() == b"Return the bicycle by noon."
+          '
+
+      - name: Show application logs on failure
+        if: failure()
+        run: docker compose logs --tail 40 web worker beat
+
+      - name: Remove the temporary stack
+        if: always()
+        run: docker compose down --volumes

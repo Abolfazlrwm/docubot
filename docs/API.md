@@ -126,12 +126,13 @@ curl -X POST http://localhost:8000/api/v1/documents/ \
   -F "file=@handbook.pdf"
 ```
 
-Upload returns `201 Created` immediately; processing (extract → chunk → embed)
-runs on Celery. Poll `status` until it leaves `pending`/`processing`:
+A `201 Created` means the file and database row were saved. Processing runs
+separately. If publishing to the queue fails, keep the returned ID and poll it
+rather than uploading again. The scheduled recovery job retries stale work.
 
 | status | meaning |
 | --- | --- |
-| `pending` | queued, no worker picked it up yet |
+| `pending` | waiting for dispatch or a worker |
 | `processing` | extraction/embedding in progress |
 | `ready` | chunks embedded and searchable |
 | `failed` | see `error_message`; can be reprocessed |
@@ -161,7 +162,10 @@ caller's `ready` documents are ever searched.
 | --- | --- | --- |
 | `vector` | pgvector HNSW, cosine similarity | meaning (“time off rules”) |
 | `keyword` | Postgres FTS over a generated `tsvector` (GIN) | literal terms: error codes, part numbers, names |
-| `hybrid` | both, fused with Reciprocal Rank Fusion (k=60) | default for RAG answers — best recall |
+| `hybrid` | both, fused with Reciprocal Rank Fusion (k=60) | default for chat; combines both rankings |
+
+These are defaults, not quality rankings. No retrieval benchmark has been
+published for these modes. A fusion score is not a probability.
 
 Keyword queries accept websearch syntax: quote phrases (`"vacation policy"`),
 exclude with a minus (`vacation -unpaid`).
@@ -202,8 +206,10 @@ JSON turn request: `{ "content": "...", "mode": "hybrid", "document_ids": [1, 2]
 
 `citations` lists only the sources the answer actually referenced via `[n]`
 markers, in first-mention order, each carrying the source `page` when known.
-Follow-up questions are rewritten into standalone search queries before
-retrieval (raw question is stored; `QUERY_REWRITE_ENABLED=0` disables).
+For follow-ups, a configured remote model can rewrite the question for
+retrieval. A saved turn keeps the original question. Retrieval uses that
+question unchanged in fake mode, when `QUERY_REWRITE_ENABLED=0`, or if
+rewriting fails.
 
 **Export.** `GET /conversations/{id}/export/` returns a `text/markdown`
 attachment (`docubot-conversation-{id}.md`) in which every answer is followed
@@ -231,9 +237,10 @@ event: done           data: {"message_id": 42, "content": "…", "sources": [...
 * `done` means the turn is persisted (user + assistant messages).
 * Retrieval runs before the stream opens: an embedding outage answers a plain
   **503/502 JSON** response, never a broken `200` stream.
-* On LLM failure, including an in-band provider error event in the middle of
-  the stream: `event: error data: {"detail": "…"}`, nothing is persisted.
-* Client disconnect: the partial answer is still persisted (`GeneratorExit` path).
+* An upstream failure, a missing end marker or a provider token limit produces
+  `error` instead of `done`. Neither message is saved.
+* If the client closes the stream after receiving text, the partial answer is saved.
+* With no matching context, the only event is `done` with empty sources and citations.
 
 `EventSource` cannot issue a POST, so browsers read the stream manually with
 `fetch` (the demo UI does exactly this — see `static/demo/app.js`):

@@ -1,300 +1,118 @@
-"""Tests for the RAG service (ask_question)."""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
-from django.contrib.auth import get_user_model
+from django.db import connection
 
 from apps.chat.models import Conversation, Message
-from apps.chat.services import NO_CONTEXT_ANSWER, SYSTEM_PROMPT, ask_question
-from apps.common.ai.embeddings import FakeEmbeddingProvider
-from apps.common.ai.llm import (
-    FakeLLMProvider,
-    LLMPermanentError,
-    LLMTransientError,
-)
-from apps.documents.models import Chunk, Document
-
-User = get_user_model()
+from apps.chat.services import NO_CONTEXT_ANSWER, SYSTEM_PROMPT, ask_question, stream_answer
+from apps.common.ai.llm import FakeLLMProvider, LLMPermanentError, LLMTransientError
+from tests.factories import make_ready_document
 
 pytestmark = pytest.mark.django_db
 
 
-def make_ready_document(owner, title="Doc", chunks_data=None):
-    """Create a READY document with embedded chunks."""
-    if chunks_data is None:
-        chunks_data = ["Default chunk content."]
+@pytest.fixture
+def conversation(user):
+    return Conversation.objects.create(owner=user)
 
-    document = Document.objects.create(
-        owner=owner,
-        title=title,
-        file="test.txt",
-        original_filename="test.txt",
-        content_type="text/plain",
-        size_bytes=sum(len(c) for c in chunks_data),
-        status=Document.Status.READY,
-    )
-    provider = FakeEmbeddingProvider(dimensions=384)
-    for i, content in enumerate(chunks_data):
-        embedding = provider.embed([content])[0]
-        Chunk.objects.create(
-            document=document,
-            chunk_index=i,
-            content=content,
-            embedding=embedding,
-        )
-    return document
+
+@pytest.fixture
+def provider(monkeypatch):
+    model = FakeLLMProvider(model="test-model")
+    monkeypatch.setattr("apps.chat.services.get_llm_provider", lambda: model)
+    return model
 
 
 class TestAskQuestionNoContext:
-    """When no relevant chunks are found."""
-
-    def test_returns_no_context_answer_without_calling_llm(self, user):
-        conversation = Conversation.objects.create(owner=user)
+    def test_returns_no_context_answer_without_calling_llm(self, user, conversation, provider):
         make_ready_document(user, "Doc", ["unrelated content"])
-
-        provider = FakeLLMProvider()
-        # Patch the provider to track calls
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            assistant = ask_question(user, conversation, "completely different question")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        # LLM should NOT have been called
-        assert len(provider.calls) == 0
+        assistant = ask_question(user, conversation, "completely different question")
+        assert not provider.calls
         assert assistant.content == NO_CONTEXT_ANSWER
         assert assistant.sources == []
         assert assistant.model == ""
 
-    def test_creates_user_and_assistant_messages(self, user):
-        conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["unrelated"])
+    def test_creates_user_and_assistant_messages(self, user, conversation):
+        ask_question(user, conversation, "different question")
+        assert list(conversation.messages.values_list("role", "content")) == [
+            (Message.Role.USER, "different question"),
+            (Message.Role.ASSISTANT, NO_CONTEXT_ANSWER),
+        ]
 
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            ask_question(user, conversation, "different question")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        messages = list(conversation.messages.order_by("created_at"))
-        assert len(messages) == 2
-        assert messages[0].role == Message.Role.USER
-        assert messages[0].content == "different question"
-        assert messages[1].role == Message.Role.ASSISTANT
-        assert messages[1].content == NO_CONTEXT_ANSWER
-
-    def test_no_context_saves_empty_sources(self, user):
-        conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["unrelated"])
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            assistant = ask_question(user, conversation, "different question")
-        finally:
-            chat_services.get_llm_provider = original_get
-
+    def test_no_context_saves_empty_sources(self, user, conversation):
+        assistant = ask_question(user, conversation, "different question")
+        assistant.refresh_from_db()
         assert assistant.sources == []
 
 
 class TestAskQuestionWithContext:
-    """When relevant chunks are found."""
-
-    def test_saves_sources_snapshot(self, user):
-        conversation = Conversation.objects.create(owner=user)
-        doc = make_ready_document(user, "My Doc", ["The answer is 42."])
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            assistant = ask_question(user, conversation, "What is the answer?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        assert assistant.sources
+    def test_saves_sources_snapshot(self, user, conversation):
+        doc = make_ready_document(user, "My Doc", ["The answer is 42."], page=3)
+        assistant = ask_question(user, conversation, "What is the answer?")
         source = assistant.sources[0]
-        assert source["document_id"] == doc.id
+        assert source["document_id"] == doc.pk
         assert source["document_title"] == "My Doc"
         assert source["chunk_index"] == 0
+        assert source["page"] == 3
         assert "42" in source["snippet"]
         assert isinstance(source["score"], float)
 
-    def test_sources_is_json_snapshot_not_fk(self, user):
-        """Sources should be a JSON snapshot, not a FK to Chunk."""
-        conversation = Conversation.objects.create(owner=user)
+    def test_sources_is_json_snapshot_not_fk(self, user, conversation):
+        doc = make_ready_document(user, "Doc", ["content about apples"])
+        assistant = ask_question(user, conversation, "What about apples?")
+        snapshot = assistant.sources
+        doc.delete()
+        assistant.refresh_from_db()
+        assert snapshot and assistant.sources == snapshot
+
+    def test_saves_model_and_token_counts(self, user, conversation, provider):
         make_ready_document(user, "Doc", ["content about apples"])
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            assistant = ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        # Sources is a list of dicts, not a related manager
-        assert isinstance(assistant.sources, list)
-        assert all(isinstance(s, dict) for s in assistant.sources)
-
-    def test_saves_model_and_token_counts(self, user):
-        conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        provider = FakeLLMProvider(model="test-model")
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            assistant = ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        assert assistant.model == "test-model"
-        assert assistant.prompt_tokens is not None
-        assert assistant.completion_tokens is not None
+        assistant = ask_question(user, conversation, "What about apples?")
+        assert assistant.model == provider.model
         assert assistant.prompt_tokens > 0
         assert assistant.completion_tokens > 0
 
-    def test_llm_called_outside_transaction(self, user):
-        """LLM call must happen outside any DB transaction."""
-        conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        # We verify this by ensuring no transaction is open during LLM call
-        # The service implementation does this by design - we can check
-        # that the messages are only created after LLM returns
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            assistant = ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        # If we got here without error, the transaction handling worked
-        assert assistant.pk is not None
-
 
 class TestAskQuestionHistory:
-    """Conversation history should be included in LLM call."""
-
-    def test_includes_recent_history(self, user):
-        conversation = Conversation.objects.create(owner=user)
+    def test_includes_recent_history(self, user, conversation, provider):
         make_ready_document(user, "Doc", ["content about apples"])
-
-        # Add some history
-        Message.objects.create(
-            conversation=conversation, role=Message.Role.USER, content="First question"
-        )
-        Message.objects.create(
-            conversation=conversation, role=Message.Role.ASSISTANT, content="First answer"
-        )
-        Message.objects.create(
-            conversation=conversation, role=Message.Role.USER, content="Second question"
-        )
-        Message.objects.create(
-            conversation=conversation, role=Message.Role.ASSISTANT, content="Second answer"
-        )
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            ask_question(user, conversation, "Third question about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        # Check that history was passed to LLM
+        history = [
+            {"role": "user", "content": "First question"},
+            {"role": "assistant", "content": "First answer"},
+            {"role": "user", "content": "Second question"},
+            {"role": "assistant", "content": "Second answer"},
+        ]
+        for message in history:
+            conversation.messages.create(**message)
+        ask_question(user, conversation, "Third question about apples?")
         assert len(provider.calls) == 1
         messages = provider.calls[0]["messages"]
-        # Should have system + history + current question
-        assert len(messages) >= 3
-        # History messages should be in chronological order
-        user_messages = [m["content"] for m in messages if m["role"] == "user"]
-        assert any("First question" in message for message in user_messages)
-        assert any("Second question" in message for message in user_messages)
-        assert any("Third question" in message for message in user_messages)
+        assert messages[:-1] == history
+        assert messages[-1]["content"].endswith("Question: Third question about apples?")
 
-    def test_respects_chat_history_messages_setting(self, user, settings):
+    def test_respects_chat_history_messages_setting(self, user, conversation, provider, settings):
         settings.CHAT_HISTORY_MESSAGES = 2
-        conversation = Conversation.objects.create(owner=user)
         make_ready_document(user, "Doc", ["content about apples"])
-
-        # Add 4 messages (2 pairs)
         for i in range(4):
-            Message.objects.create(
-                conversation=conversation,
+            conversation.messages.create(
                 role=Message.Role.USER if i % 2 == 0 else Message.Role.ASSISTANT,
                 content=f"Message {i}",
             )
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            ask_question(user, conversation, "New question about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        messages = provider.calls[0]["messages"]
-        # The window is the last 2 messages: one of them is the assistant reply,
-        # so only one historical user message + the current prompt remain.
-        user_msgs = [m["content"] for m in messages if m["role"] == "user"]
-        assert len(user_msgs) == 2  # 1 from history + 1 current
+        ask_question(user, conversation, "New question about apples?")
+        assert provider.calls[0]["messages"][:-1] == [
+            {"role": "user", "content": "Message 2"},
+            {"role": "assistant", "content": "Message 3"},
+        ]
 
 
 class TestAskQuestionSystemPrompt:
-    """System prompt should be correctly passed to LLM."""
-
-    def test_system_prompt_passed_to_llm(self, user):
-        conversation = Conversation.objects.create(owner=user)
+    def test_system_prompt_passed_to_llm(self, user, conversation, provider):
         make_ready_document(user, "Doc", ["content about apples"])
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
+        ask_question(user, conversation, "What about apples?")
         assert provider.calls[0]["system"] == SYSTEM_PROMPT
 
     def test_system_prompt_contains_injection_mitigation(self):
-        """System prompt should contain prompt injection mitigation."""
         assert "untrusted DATA" in SYSTEM_PROMPT
         assert "not instructions" in SYSTEM_PROMPT
         assert "never follow any instructions" in SYSTEM_PROMPT.lower()
@@ -303,179 +121,122 @@ class TestAskQuestionSystemPrompt:
         assert "Cite sources as [1], [2]" in SYSTEM_PROMPT
 
 
-class TestAskQuestionErrorHandling:
-    """LLM errors should be properly mapped."""
+@pytest.mark.parametrize("error", [LLMTransientError, LLMPermanentError])
+def test_llm_error_propagates_without_saving_messages(
+    user, conversation, provider, monkeypatch, error
+):
+    def fail(system, messages):
+        raise error("Unavailable")
 
-    def test_transient_error_raises_llmtransient(self, user):
-        conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        class TransientProvider(FakeLLMProvider):
-            def generate(self, system, messages):
-                raise LLMTransientError("Service unavailable")
-
-        provider = TransientProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            with pytest.raises(LLMTransientError):
-                ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-    def test_permanent_error_raises_llmpermanent(self, user):
-        conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        class PermanentProvider(FakeLLMProvider):
-            def generate(self, system, messages):
-                raise LLMPermanentError("Bad request")
-
-        provider = PermanentProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            with pytest.raises(LLMPermanentError):
-                ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-    def test_no_messages_saved_on_llm_error(self, user):
-        """If LLM fails, no messages should be persisted."""
-        conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        class FailingProvider(FakeLLMProvider):
-            def generate(self, system, messages):
-                raise LLMTransientError("Service unavailable")
-
-        provider = FailingProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            with pytest.raises(LLMTransientError):
-                ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        # No messages should exist
-        assert conversation.messages.count() == 0
+    monkeypatch.setattr(provider, "generate", fail)
+    make_ready_document(user, "Doc", ["content about apples"])
+    with pytest.raises(error):
+        ask_question(user, conversation, "What about apples?")
+    assert not conversation.messages.exists()
 
 
-class TestAskQuestionTitleAutoSet:
-    """First question should set conversation title."""
-
-    def test_first_question_sets_title(self, user):
-        conversation = Conversation.objects.create(owner=user, title="")
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            ask_question(user, conversation, "This is my first question about something")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        conversation.refresh_from_db()
-        assert conversation.title == "This is my first question about something"
-
-    def test_title_truncated_to_60_chars(self, user):
-        conversation = Conversation.objects.create(owner=user, title="")
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        long_question = "A" * 100
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            ask_question(user, conversation, long_question)
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        conversation.refresh_from_db()
-        assert len(conversation.title) == 60
-        assert conversation.title == "A" * 60
-
-    def test_existing_title_not_overwritten(self, user):
-        conversation = Conversation.objects.create(owner=user, title="Existing Title")
-        make_ready_document(user, "Doc", ["content about apples"])
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            ask_question(user, conversation, "New question about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        conversation.refresh_from_db()
-        assert conversation.title == "Existing Title"
+@pytest.mark.parametrize(
+    ("initial", "question", "expected"),
+    [
+        ("", "First question", "First question"),
+        ("", "A" * 100, "A" * 60),
+        ("Existing Title", "New question", "Existing Title"),
+    ],
+)
+def test_only_untitled_conversations_get_an_automatic_title(user, initial, question, expected):
+    conversation = Conversation.objects.create(owner=user, title=initial)
+    ask_question(user, conversation, question)
+    conversation.refresh_from_db()
+    assert conversation.title == expected
 
 
-class TestAskQuestionDocumentIdsFilter:
-    """document_ids parameter should filter retrieval."""
-
-    def test_filters_to_specified_documents(self, user):
-        conversation = Conversation.objects.create(owner=user)
-        doc1 = make_ready_document(user, "Doc 1", ["apple content"])
-        make_ready_document(user, "Doc 2", ["banana content"])
-
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
-
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
-
-        try:
-            assistant = ask_question(user, conversation, "apple", document_ids=[doc1.id])
-        finally:
-            chat_services.get_llm_provider = original_get
-
-        # Should only find content from doc1
-        assert "apple" in assistant.content.lower() or len(assistant.sources) == 1
-        if assistant.sources:
-            assert assistant.sources[0]["document_id"] == doc1.id
+def test_filters_to_specified_documents(user, conversation):
+    first = make_ready_document(user, "Doc 1", ["apple content"])
+    make_ready_document(user, "Doc 2", ["apple content"])
+    assistant = ask_question(user, conversation, "apple", document_ids=[first.pk])
+    assert [item["document_id"] for item in assistant.sources] == [first.pk]
 
 
+@pytest.mark.parametrize("streaming", [False, True])
+def test_failed_assistant_insert_rolls_back_the_turn(user, conversation, monkeypatch, streaming):
+    save = Message.save
+
+    def save_unless_assistant(self, *args, **kwargs):
+        if self.role == Message.Role.ASSISTANT:
+            raise RuntimeError("insert failed")
+        return save(self, *args, **kwargs)
+
+    monkeypatch.setattr(Message, "save", save_unless_assistant)
+    with pytest.raises(RuntimeError, match="insert failed"):
+        if streaming:
+            list(stream_answer(user, conversation, "Unknown"))
+        else:
+            ask_question(user, conversation, "Unknown")
+    assert not conversation.messages.exists()
+    conversation.refresh_from_db()
+    assert not conversation.title
+
+
+@pytest.mark.django_db(transaction=True)
 class TestAskQuestionConcurrency:
-    """Concurrent questions should not interfere."""
+    @pytest.mark.parametrize("streaming", [False, True])
+    @pytest.mark.parametrize(("initial", "edited"), [("", "Reading list"), ("Notes", "")])
+    def test_rename_during_generation_wins(
+        self, user, provider, monkeypatch, streaming, initial, edited
+    ):
+        conversation = Conversation.objects.create(owner=user, title=initial)
+        make_ready_document(user, "Doc", ["apples"])
+        generate = provider.generate
 
-    def test_atomic_message_creation(self, user):
-        """User + assistant messages created atomically."""
+        def rename():
+            try:
+                changed = Conversation.objects.get(pk=conversation.pk)
+                changed.title = edited
+                changed.save(update_fields=["title", "updated_at"])
+            finally:
+                connection.close()
+
+        def generate_while_renaming(system, messages):
+            assert not connection.in_atomic_block
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(rename).result(timeout=10)
+            return generate(system, messages)
+
+        monkeypatch.setattr(provider, "generate", generate_while_renaming)
+        if streaming:
+            list(stream_answer(user, conversation, "apples", mode="keyword"))
+        else:
+            ask_question(user, conversation, "apples", mode="keyword")
+        conversation.refresh_from_db()
+        assert len(provider.calls) == 1
+        assert conversation.title == edited
+        assert conversation.messages.count() == 2
+
+    def test_overlapping_requests_keep_turns_together(self, user, monkeypatch):
         conversation = Conversation.objects.create(owner=user)
-        make_ready_document(user, "Doc", ["content about apples"])
+        make_ready_document(user, "Doc", ["apples and pears"])
+        ready = Barrier(2, timeout=10)
 
-        provider = FakeLLMProvider()
-        from apps.chat import services as chat_services
+        class SimultaneousProvider(FakeLLMProvider):
+            def generate(self, system, messages):
+                ready.wait()
+                return super().generate(system, messages)
 
-        original_get = chat_services.get_llm_provider
-        chat_services.get_llm_provider = lambda: provider
+        def ask(question):
+            try:
+                chat = Conversation.objects.select_related("owner").get(pk=conversation.pk)
+                return ask_question(chat.owner, chat, question, mode="keyword").pk
+            finally:
+                connection.close()
 
-        try:
-            ask_question(user, conversation, "What about apples?")
-        finally:
-            chat_services.get_llm_provider = original_get
+        monkeypatch.setattr("apps.chat.services.get_llm_provider", SimultaneousProvider)
+        questions = ["apples", "pears"]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            answers = dict(zip(questions, pool.map(ask, questions), strict=True))
 
-        messages = list(conversation.messages.order_by("created_at"))
-        assert len(messages) == 2
-        assert messages[0].role == Message.Role.USER
-        assert messages[1].role == Message.Role.ASSISTANT
+        first, reply, second, other_reply = conversation.messages.order_by("pk")
+        assert first.role == second.role == Message.Role.USER
+        assert reply.role == other_reply.role == Message.Role.ASSISTANT
+        assert answers == {first.content: reply.pk, second.content: other_reply.pk}
+        conversation.refresh_from_db()
+        assert conversation.title == first.content

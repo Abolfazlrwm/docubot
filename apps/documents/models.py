@@ -43,9 +43,7 @@ class Document(models.Model):
         choices=Status.choices,
         default=Status.PENDING,
     )
-    # Set when a worker claims the document. A "processing" status whose
-    # started_at is older than PROCESSING_STALE_AFTER_SECONDS belongs to a
-    # dead worker (acks_late will redeliver) and may be re-claimed.
+    # A worker must still own this timestamp when it writes the result.
     processing_started_at = models.DateTimeField(null=True, blank=True)
     error_message = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)

@@ -1,17 +1,3 @@
-"""LLM provider abstraction for RAG answers.
-
-Implementations:
-- FakeLLMProvider: deterministic offline answers built from the context (tests,
-  and the default when no API key is configured).
-- OpenAICompatibleLLMProvider: any OpenAI-style /chat/completions endpoint.
-- AnthropicLLMProvider: the Anthropic /v1/messages API.
-
-The active provider is chosen by the LLM_PROVIDER setting via get_llm_provider().
-Error contract: anything worth retrying raises LLMTransientError, anything not
-raises LLMPermanentError. Messages contain lengths and ids only — never API
-keys, prompts or document contents.
-"""
-
 import json
 import logging
 import re
@@ -144,14 +130,6 @@ class FakeLLMProvider(LLMProvider):
             model=self.model,
         )
 
-    def generate_stream(self, system: str, messages: list[dict], meta: Meta) -> Iterator[str]:
-        """Stream the deterministic answer in small chunks (tests, offline demo)."""
-        result = self.generate(system, messages)
-        meta["model"] = result.model
-        meta["prompt_tokens"] = result.prompt_tokens
-        meta["completion_tokens"] = result.completion_tokens
-        yield from _chunk_text(result.text) if result.text else [result.text]
-
 
 def _first_context_snippet(user_prompt: str) -> str:
     """Pull the first context block's text out of the RAG user prompt."""
@@ -222,7 +200,15 @@ class _HttpLLMProvider(LLMProvider):
                 if response.is_error:
                     response.read()
                     raise _classify_http_error(self.provider_name, response)
-                yield from self._parse_stream(response, meta)
+                has_text = False
+                for delta in self._parse_stream(response, meta):
+                    if not isinstance(delta, str):
+                        raise LLMTransientError("The model sent an invalid text fragment.")
+                    if delta.strip():
+                        has_text = True
+                    yield delta
+                if not has_text:
+                    raise LLMTransientError("The model returned an empty answer.")
         except httpx.TimeoutException as exc:
             raise LLMTransientError(f"{self.provider_name} timed out mid-stream.") from exc
         except httpx.HTTPError as exc:
@@ -233,19 +219,34 @@ class _HttpLLMProvider(LLMProvider):
     def _parse_stream(self, response: httpx.Response, meta: Meta) -> Iterator[str]:
         raise NotImplementedError
 
-    @staticmethod
-    def _sse_data_lines(line: str) -> Iterator[str]:
-        """Yield the payload of `data:` lines; empty for other SSE lines."""
-        if line.startswith("data:"):
-            data = line[len("data:") :].strip()
-            if data and data != "[DONE]":
-                yield data
-
     def _build_payload(self, system: str, messages: list[dict]) -> dict:
         raise NotImplementedError
 
     def _parse_response(self, response: httpx.Response) -> LLMResult:
         raise NotImplementedError
+
+
+def _sse_payloads(response: httpx.Response) -> Iterator[str]:
+    # One event can span several data lines. Comments and keepalives carry no text.
+    lines = []
+    for line in response.iter_lines():
+        if line.startswith("data:"):
+            lines.append(line.removeprefix("data:").removeprefix(" "))
+        elif not line and lines:
+            payload = "\n".join(lines).strip()
+            lines.clear()
+            if payload:
+                yield payload
+    if lines:
+        yield "\n".join(lines).strip()
+
+
+def _stream_event(payload: str) -> dict:
+    try:
+        event = json.loads(payload)
+    except json.JSONDecodeError as exc:
+        raise LLMTransientError("The model sent an invalid stream event.") from exc
+    return event if isinstance(event, dict) else {}
 
 
 class OpenAICompatibleLLMProvider(_HttpLLMProvider):
@@ -291,28 +292,32 @@ class OpenAICompatibleLLMProvider(_HttpLLMProvider):
         )
 
     def _parse_stream(self, response, meta):
-        """Read OpenAI-style chunks; the final chunk may carry usage only."""
-        for line in response.iter_lines():
-            for data in self._sse_data_lines(line):
-                try:
-                    chunk = json.loads(data)
-                except json.JSONDecodeError:
-                    continue
-                if not isinstance(chunk, dict):
-                    continue
-                if chunk.get("error"):
-                    # vLLM, OpenRouter and others report failures in-band; the
-                    # answer so far is incomplete and must not be persisted as done.
-                    raise _stream_error(self.provider_name, chunk["error"], default_transient=True)
-                if chunk.get("usage"):
-                    meta["prompt_tokens"] = chunk["usage"].get("prompt_tokens")
-                    meta["completion_tokens"] = chunk["usage"].get("completion_tokens")
-                if chunk.get("model"):
-                    meta["model"] = chunk["model"]
-                choices = chunk.get("choices") or []
-                delta = (choices[0].get("delta") or {}).get("content") if choices else None
-                if delta:
-                    yield delta
+        for payload in _sse_payloads(response):
+            if payload == "[DONE]":
+                return
+            chunk = _stream_event(payload)
+            if chunk.get("error"):
+                raise _stream_error(self.provider_name, chunk["error"], default_transient=True)
+            usage = chunk.get("usage")
+            if isinstance(usage, dict):
+                meta["prompt_tokens"] = usage.get("prompt_tokens")
+                meta["completion_tokens"] = usage.get("completion_tokens")
+            if chunk.get("model"):
+                meta["model"] = chunk["model"]
+            choices = chunk.get("choices")
+            if not choices:  # Usage may arrive in its own event before [DONE].
+                continue
+            if not isinstance(choices, list) or not isinstance(choices[0], dict):
+                raise LLMTransientError("The model sent an invalid choice.")
+            choice = choices[0]
+            if choice.get("finish_reason") in ("length", "content_filter"):
+                raise LLMTransientError("The model stopped before completing the answer.")
+            delta = choice.get("delta") or {}
+            if not isinstance(delta, dict):
+                raise LLMTransientError("The model sent an invalid delta.")
+            if delta.get("content"):
+                yield delta["content"]
+        raise LLMTransientError("The model stream ended before [DONE].")
 
 
 class AnthropicLLMProvider(_HttpLLMProvider):
@@ -364,33 +369,34 @@ class AnthropicLLMProvider(_HttpLLMProvider):
         )
 
     def _parse_stream(self, response, meta):
-        """Read Anthropic SSE events: message_start, content_block_delta, message_delta."""
-        for line in response.iter_lines():
-            for data in self._sse_data_lines(line):
-                try:
-                    event = json.loads(data)
-                except json.JSONDecodeError:
-                    continue
-                if not isinstance(event, dict):
-                    continue
-                event_type = event.get("type")
-                if event_type == "error":
-                    raise _stream_error(
-                        self.provider_name, event.get("error"), default_transient=False
-                    )
-                elif event_type == "message_start":
-                    usage = (event.get("message") or {}).get("usage") or {}
+        for payload in _sse_payloads(response):
+            event = _stream_event(payload)
+            event_type = event.get("type")
+            if event_type == "message_stop":
+                return
+            if event_type == "error":
+                raise _stream_error(self.provider_name, event.get("error"), default_transient=False)
+            if event_type == "message_start":
+                message = event.get("message") or {}
+                if not isinstance(message, dict):
+                    raise LLMTransientError("The model sent an invalid message.")
+                usage = message.get("usage")
+                if isinstance(usage, dict):
                     meta["prompt_tokens"] = usage.get("input_tokens")
-                    if (event.get("message") or {}).get("model"):
-                        meta["model"] = event["message"]["model"]
-                elif event_type == "content_block_delta":
-                    delta = event.get("delta") or {}
-                    if delta.get("type") == "text_delta" and delta.get("text"):
-                        yield delta["text"]
-                elif event_type == "message_delta":
-                    usage = event.get("usage") or {}
-                    if usage.get("output_tokens") is not None:
-                        meta["completion_tokens"] = usage["output_tokens"]
+                if message.get("model"):
+                    meta["model"] = message["model"]
+            elif event_type in ("content_block_delta", "message_delta"):
+                delta = event.get("delta") or {}
+                if not isinstance(delta, dict):
+                    raise LLMTransientError("The model sent an invalid delta.")
+                if delta.get("stop_reason") in ("max_tokens", "model_context_window_exceeded"):
+                    raise LLMTransientError("The model stopped before completing the answer.")
+                if delta.get("type") == "text_delta" and delta.get("text"):
+                    yield delta["text"]
+                usage = event.get("usage")
+                if isinstance(usage, dict) and usage.get("output_tokens") is not None:
+                    meta["completion_tokens"] = usage["output_tokens"]
+        raise LLMTransientError("The model stream ended before message_stop.")
 
 
 def get_llm_provider() -> LLMProvider:

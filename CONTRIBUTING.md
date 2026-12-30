@@ -89,7 +89,8 @@ shows it in brackets. Send your own id from a proxy or client to correlate.
 2. Make your change with focused commits.
 3. Add or update tests; keep coverage at or above the gate.
 4. Update `README.md` / `docs/ARCHITECTURE.md` when behaviour changes.
-5. Open a pull request describing *what* and *why*. CI must be green.
+5. Describe the change, the reason for it and any rollout risk. Link the
+   relevant CI result or say which checks are still pending.
 
 ## Reporting bugs
 

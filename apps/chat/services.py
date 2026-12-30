@@ -1,5 +1,3 @@
-"""RAG orchestration: rewrite -> retrieve -> prompt -> LLM -> persist (JSON and SSE streaming)."""
-
 import json
 import re
 from collections.abc import Iterator
@@ -10,9 +8,13 @@ from django.db import transaction
 from apps.chat.models import Conversation, Message
 from apps.chat.retrieval import RetrievedChunk, retrieve
 from apps.chat.rewrite import rewrite_question
-from apps.common.ai.llm import LLMError, get_llm_provider
+from apps.common.ai.llm import LLMError, LLMResult, get_llm_provider
 
 NO_CONTEXT_ANSWER = "I could not find relevant information in your documents."
+
+_NO_CONTEXT = LLMResult(
+    text=NO_CONTEXT_ANSWER, model="", prompt_tokens=None, completion_tokens=None
+)
 
 SYSTEM_PROMPT = """You are a helpful assistant answering questions about the user's documents.
 
@@ -60,14 +62,6 @@ def ask_question(
     document_ids: list[int] | None = None,
     mode: str | None = None,
 ) -> Message:
-    """Answer `question` from the user's documents; returns the assistant Message.
-
-    The LLM is called OUTSIDE any transaction: a network call must never hold a
-    DB transaction (or a row lock) open. Messages are only persisted once the
-    answer exists, in a single transaction.
-    """
-    # Follow-ups are rewritten into a standalone query for retrieval; the raw
-    # question is what gets stored and shown to the user.
     results = retrieve(
         user,
         rewrite_question(conversation, question),
@@ -76,40 +70,12 @@ def ask_question(
     )
 
     if not results:
-        with transaction.atomic():
-            _save_user_message(conversation, question)
-            assistant = Message.objects.create(
-                conversation=conversation,
-                role=Message.Role.ASSISTANT,
-                content=NO_CONTEXT_ANSWER,
-                sources=[],
-                model="",
-            )
-            _touch_conversation(conversation, question)
-        return assistant
+        return _save_turn(conversation, question, [], _NO_CONTEXT)
 
-    history = _conversation_history(conversation)
     result = get_llm_provider().generate(
-        system=SYSTEM_PROMPT,
-        messages=[
-            *history,
-            {"role": "user", "content": _build_user_prompt(question, results)},
-        ],
+        system=SYSTEM_PROMPT, messages=_prompt_messages(conversation, question, results)
     )
-
-    with transaction.atomic():
-        _save_user_message(conversation, question)
-        assistant = Message.objects.create(
-            conversation=conversation,
-            role=Message.Role.ASSISTANT,
-            content=result.text,
-            sources=[_source_snapshot(retrieved) for retrieved in results],
-            model=result.model,
-            prompt_tokens=result.prompt_tokens,
-            completion_tokens=result.completion_tokens,
-        )
-        _touch_conversation(conversation, question)
-    return assistant
+    return _save_turn(conversation, question, [_source_snapshot(hit) for hit in results], result)
 
 
 def stream_answer(
@@ -120,19 +86,7 @@ def stream_answer(
     document_ids: list[int] | None = None,
     mode: str | None = None,
 ) -> Iterator[str]:
-    """Return the Server-Sent Events for one RAG turn; the turn persists at the end.
-
-    Event protocol (JSON payloads, one event per blank-line-separated block):
-      event: sources  data: {"sources": [...]}        # numbered, matches [1]..[n]
-      event: delta    data: {"text": "..."}           # repeated, in order
-      event: done     data: {"message_id": ..., ...}  # turn persisted
-      event: error    data: {"detail": "..."}         # LLM failure; nothing persisted
-    A client disconnect persists any deltas already streamed (GeneratorExit).
-
-    The follow-up rewrite and retrieval run eagerly, before the first event is
-    produced: a failing embedding service then raises here, while the view can
-    still answer with a real HTTP error status instead of a broken 200 stream.
-    """
+    # Retrieval failures still need an HTTP error, before the first SSE frame.
     results = retrieve(
         user,
         rewrite_question(conversation, question),
@@ -145,89 +99,43 @@ def stream_answer(
 def _stream_turn(
     conversation: Conversation, question: str, results: list[RetrievedChunk]
 ) -> Iterator[str]:
-    """Generate the SSE events for a turn whose context is already retrieved."""
-    if not results:
-        with transaction.atomic():
-            _save_user_message(conversation, question)
-            assistant = Message.objects.create(
-                conversation=conversation,
-                role=Message.Role.ASSISTANT,
-                content=NO_CONTEXT_ANSWER,
-                sources=[],
-                model="",
-            )
-            _touch_conversation(conversation, question)
-        yield _sse(
-            "done",
-            {
-                "content": NO_CONTEXT_ANSWER,
-                "message_id": assistant.pk,
-                "conversation_id": conversation.pk,
-                "model": "",
-                "prompt_tokens": None,
-                "completion_tokens": None,
-                "sources": [],
-                "citations": [],
-            },
-        )
-        return
+    sources = [_source_snapshot(hit) for hit in results]
+    result = _NO_CONTEXT
+    if results:
+        yield _sse("sources", {"sources": sources})
+        meta = {"model": "", "prompt_tokens": None, "completion_tokens": None}
+        collected: list[str] = []
+        try:
+            for delta in get_llm_provider().generate_stream(
+                system=SYSTEM_PROMPT,
+                messages=_prompt_messages(conversation, question, results),
+                meta=meta,
+            ):
+                collected.append(delta)
+                yield _sse("delta", {"text": delta})
+        except LLMError as exc:
+            yield _sse("error", {"detail": str(exc)})
+            return
+        except GeneratorExit:
+            # Only a downstream disconnect should preserve a partial answer.
+            if collected:
+                partial = LLMResult(text="".join(collected), **meta)
+                _save_turn(conversation, question, sources, partial)
+            raise
+        result = LLMResult(text="".join(collected), **meta)
 
-    sources = [_source_snapshot(retrieved) for retrieved in results]
-    yield _sse("sources", {"sources": sources})
-
-    history = _conversation_history(conversation)
-    meta: dict = {"model": "", "prompt_tokens": None, "completion_tokens": None}
-    collected: list[str] = []
-
-    def _persist() -> Message:
-        text = "".join(collected)
-        with transaction.atomic():
-            _save_user_message(conversation, question)
-            return Message.objects.create(
-                conversation=conversation,
-                role=Message.Role.ASSISTANT,
-                content=text,
-                sources=sources,
-                model=meta["model"],
-                prompt_tokens=meta["prompt_tokens"],
-                completion_tokens=meta["completion_tokens"],
-            )
-
-    try:
-        for delta in get_llm_provider().generate_stream(
-            system=SYSTEM_PROMPT,
-            messages=[
-                *history,
-                {"role": "user", "content": _build_user_prompt(question, results)},
-            ],
-            meta=meta,
-        ):
-            collected.append(delta)
-            yield _sse("delta", {"text": delta})
-    except LLMError as exc:
-        yield _sse("error", {"detail": str(exc)})
-        return
-    except GeneratorExit:
-        # Client went away mid-answer: keep what was already shown.
-        if collected:
-            _persist()
-            _touch_conversation(conversation, question)
-        raise
-
-    assistant = _persist()
-    _touch_conversation(conversation, question)
-    text = "".join(collected)
+    assistant = _save_turn(conversation, question, sources, result)
     yield _sse(
         "done",
         {
-            "content": text,
+            "content": assistant.content,
             "message_id": assistant.pk,
             "conversation_id": conversation.pk,
-            "model": meta["model"],
-            "prompt_tokens": meta["prompt_tokens"],
-            "completion_tokens": meta["completion_tokens"],
+            "model": assistant.model,
+            "prompt_tokens": assistant.prompt_tokens,
+            "completion_tokens": assistant.completion_tokens,
             "sources": sources,
-            "citations": extract_citations(text, sources),
+            "citations": extract_citations(assistant.content, sources),
         },
     )
 
@@ -236,12 +144,11 @@ def _sse(event: str, payload: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
-def _conversation_history(conversation: Conversation) -> list[dict]:
-    """The last CHAT_HISTORY_MESSAGES messages, chronological."""
-    messages = list(
-        conversation.messages.order_by("-created_at", "-id")[: settings.CHAT_HISTORY_MESSAGES]
-    )
-    return [{"role": message.role, "content": message.content} for message in reversed(messages)]
+def _prompt_messages(
+    conversation: Conversation, question: str, results: list[RetrievedChunk]
+) -> list[dict]:
+    history = conversation.recent_messages(settings.CHAT_HISTORY_MESSAGES)
+    return [*history, {"role": "user", "content": _build_user_prompt(question, results)}]
 
 
 def _build_user_prompt(question: str, results: list[RetrievedChunk]) -> str:
@@ -266,14 +173,27 @@ def _source_snapshot(result: RetrievedChunk) -> dict:
     }
 
 
-def _save_user_message(conversation: Conversation, question: str) -> Message:
-    return Message.objects.create(
-        conversation=conversation, role=Message.Role.USER, content=question
+@transaction.atomic
+def _save_turn(
+    conversation: Conversation, question: str, sources: list[dict], answer: LLMResult
+) -> Message:
+    # Take the lock only after generation. A rename during the network call wins.
+    current = Conversation.objects.select_for_update().get(pk=conversation.pk)
+    Message.objects.create(conversation=current, role=Message.Role.USER, content=question)
+    assistant = Message.objects.create(
+        conversation=current,
+        role=Message.Role.ASSISTANT,
+        content=answer.text,
+        sources=sources,
+        model=answer.model,
+        prompt_tokens=answer.prompt_tokens,
+        completion_tokens=answer.completion_tokens,
     )
-
-
-def _touch_conversation(conversation: Conversation, question: str) -> None:
-    """Bump updated_at; the first question also names the conversation."""
-    if not conversation.title:
-        conversation.title = question[:60]
-    conversation.save(update_fields=["title", "updated_at"])
+    fields = ["updated_at"]
+    if not current.title and current.updated_at == conversation.updated_at:
+        current.title = question[:60]
+        fields.append("title")
+    current.save(update_fields=fields)
+    conversation.title = current.title
+    conversation.updated_at = current.updated_at
+    return assistant

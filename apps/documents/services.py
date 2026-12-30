@@ -1,10 +1,15 @@
-"""Business logic for documents."""
+import logging
+from datetime import timedelta
+from functools import partial
 
+from celery.exceptions import OperationalError
 from django.conf import settings
 from django.core.files.base import File
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.db.models import Q, QuerySet
 from django.utils import timezone
+from redis.exceptions import RedisError
 
 from apps.common.ai.embeddings import embed_texts, get_embedding_provider
 from apps.common.exceptions import PermanentProcessingError, TransientProcessingError
@@ -13,89 +18,109 @@ from apps.documents.extraction import extract_pages
 from apps.documents.models import Chunk, Document
 from apps.documents.validators import strip_unsafe_basename, validate_document_file
 
+logger = logging.getLogger(__name__)
 ERROR_MESSAGE_MAX_LENGTH = 1000
-TITLE_MAX_LENGTH = 255  # must match Document.title / original_filename columns
+TITLE_MAX_LENGTH = 255
 
 
 def create_document(*, owner, uploaded_file: File, title: str | None = None) -> Document:
-    """Validate an upload, persist it, and queue background processing.
-
-    The task is only enqueued after the database transaction commits, so the
-    worker never sees an uncommitted row.
-    """
     validate_document_file(uploaded_file, max_size=settings.MAX_UPLOAD_SIZE)
     original_filename = strip_unsafe_basename(uploaded_file.name)
     document = Document.objects.create(
         owner=owner,
-        # the title column is 255 chars; clip whatever the client sent so a
-        # long filename or title cannot crash the insert
         title=(title or original_filename)[:TITLE_MAX_LENGTH],
         file=uploaded_file,
         original_filename=original_filename[:TITLE_MAX_LENGTH],
         content_type=getattr(uploaded_file, "content_type", "") or "",
         size_bytes=uploaded_file.size,
     )
-    transaction.on_commit(lambda: _enqueue_processing(document.pk))
+    transaction.on_commit(partial(enqueue_processing, document.pk))
     return document
 
 
 def delete_document(document: Document) -> None:
-    """Delete the row, then remove the stored file once the transaction commits.
-
-    If the delete rolled back after the file was removed, the database would
-    point at a missing file, so the storage cleanup is deferred to on_commit.
-    """
+    # A rollback must leave the file readable by the surviving row.
     file_name = document.file.name
     with transaction.atomic():
         document.delete()
-    transaction.on_commit(lambda: default_storage.delete(file_name))
+        transaction.on_commit(partial(default_storage.delete, file_name))
 
 
-def enqueue_processing(document_id: int) -> None:
-    """Queue background processing for one document (public on purpose:
-    management commands such as reembed_documents use it too)."""
-    from apps.documents.tasks import process_document_task  # local import: avoids a cycle
+def enqueue_processing(document_id: int) -> bool:
+    from apps.documents.tasks import process_document_task
 
-    process_document_task.delay(document_id)
+    try:
+        process_document_task.delay(document_id)
+    except (OperationalError, RedisError, ConnectionError, TimeoutError):
+        # The row is committed. Returning a failed upload would invite a duplicate.
+        logger.warning(
+            "Document %s is pending after a queue failure; recovery will retry", document_id
+        )
+        return False
+    return True
 
 
-def _enqueue_processing(document_id: int) -> None:
-    enqueue_processing(document_id)
+def _expired_claims(cutoff) -> Q:
+    return Q(status=Document.Status.PROCESSING) & (
+        Q(processing_started_at__lt=cutoff) | Q(processing_started_at__isnull=True)
+    )
 
 
-def process_document(document_id: int) -> None:
-    """Extract, chunk and embed one document: pending -> ready (or failed).
+def requeue_stalled_documents(*, batch_size: int = 100) -> int:
+    """Reserve a batch for redelivery, including missed publishes and dead workers."""
+    now = timezone.now()
+    cutoff = now - timedelta(seconds=settings.PROCESSING_STALE_AFTER_SECONDS)
+    pending = Q(status=Document.Status.PENDING, updated_at__lt=cutoff)
+    with transaction.atomic():
+        ids = list(
+            Document.objects.select_for_update(skip_locked=True)
+            .filter(pending | _expired_claims(cutoff))
+            .order_by("updated_at", "pk")
+            .values_list("pk", flat=True)[:batch_size]
+        )
+        if not ids:
+            return 0
+        Document.objects.filter(pk__in=ids).update(
+            status=Document.Status.PENDING, processing_started_at=None, updated_at=now
+        )
+        for document_id in ids:
+            transaction.on_commit(partial(enqueue_processing, document_id))
+    return len(ids)
 
-    Safe to run repeatedly: a document already ready or claimed by another
-    worker is skipped, and chunk creation always replaces existing chunks.
-    """
+
+def process_document(document_id: int, *, final_attempt: bool = False) -> None:
     document = _claim_document(document_id)
     if document is None:
         return
     try:
         _run_processing_pipeline(document)
     except PermanentProcessingError as exc:
-        mark_document_failed(document_id, str(exc) or "Processing failed.")
-    except TransientProcessingError:
-        # Release the claim so the queued retry can start over.
-        _release_document(document_id)
+        _fail_claim(document, str(exc) or "Processing failed.")
+    except TransientProcessingError as exc:
+        if final_attempt:
+            _fail_claim(document, f"Processing failed after exhausting retries: {exc}")
+        else:
+            _current_claim(document).update(
+                status=Document.Status.PENDING,
+                processing_started_at=None,
+                updated_at=timezone.now(),
+            )
+        raise
+    except Exception:
+        _fail_claim(document, "Document processing failed.")
         raise
 
 
 def _claim_document(document_id: int) -> Document | None:
-    """Lock the row and move pending/failed -> processing; None means skip.
-
-    A "processing" document may be re-claimed when its claim is stale — i.e.
-    its worker died before finishing (acks_late redelivers the task), which is
-    detectable via processing_started_at.
-    """
+    cutoff = timezone.now() - timedelta(seconds=settings.PROCESSING_STALE_AFTER_SECONDS)
+    available = Q(status=Document.Status.PENDING)
     with transaction.atomic():
-        document = Document.objects.select_for_update().filter(pk=document_id).first()
+        document = (
+            Document.objects.select_for_update()
+            .filter(available | _expired_claims(cutoff), pk=document_id)
+            .first()
+        )
         if document is None:
-            return None
-        if document.status == Document.Status.READY:
-            return None
-        if document.status == Document.Status.PROCESSING and not _claim_is_stale(document):
             return None
         document.status = Document.Status.PROCESSING
         document.processing_started_at = timezone.now()
@@ -103,59 +128,48 @@ def _claim_document(document_id: int) -> Document | None:
     return document
 
 
-def _claim_is_stale(document: Document) -> bool:
-    started_at = document.processing_started_at
-    if started_at is None:  # claim record lost (legacy rows, manual edits)
-        return True
-    stale_after = settings.PROCESSING_STALE_AFTER_SECONDS
-    return (timezone.now() - started_at).total_seconds() > stale_after
+def _current_claim(document: Document) -> QuerySet[Document]:
+    # An older worker may finish after its claim has been reassigned.
+    return Document.objects.filter(
+        pk=document.pk,
+        status=Document.Status.PROCESSING,
+        processing_started_at=document.processing_started_at,
+    )
 
 
-def _release_document(document_id: int) -> None:
-    """Return a processing document to pending (a retry will re-claim it)."""
-    with transaction.atomic():
-        document = Document.objects.select_for_update().filter(pk=document_id).first()
-        if document and document.status == Document.Status.PROCESSING:
-            document.status = Document.Status.PENDING
-            document.processing_started_at = None
-            document.save(update_fields=["status", "processing_started_at", "updated_at"])
+def _fail_claim(document: Document, message: str) -> None:
+    _current_claim(document).update(
+        status=Document.Status.FAILED,
+        error_message=message[:ERROR_MESSAGE_MAX_LENGTH],
+        processing_started_at=None,
+        updated_at=timezone.now(),
+    )
 
 
-def mark_document_failed(document_id: int, message: str) -> None:
-    """Set status=failed with a truncated message; never overwrites a ready doc."""
-    with transaction.atomic():
-        document = Document.objects.select_for_update().filter(pk=document_id).first()
-        if document is None or document.status == Document.Status.READY:
-            return
-        document.status = Document.Status.FAILED
-        document.error_message = message[:ERROR_MESSAGE_MAX_LENGTH]
-        document.save(update_fields=["status", "error_message", "updated_at"])
-
-
-def reprocess_document(document: Document) -> None:
-    """Reset a failed document to pending and queue processing again."""
-    with transaction.atomic():
-        document.status = Document.Status.PENDING
-        document.error_message = ""
-        document.save(update_fields=["status", "error_message", "updated_at"])
-        transaction.on_commit(lambda: _enqueue_processing(document.pk))
+def reprocess_document(document: Document) -> bool:
+    changed = Document.objects.filter(pk=document.pk, status=Document.Status.FAILED).update(
+        status=Document.Status.PENDING,
+        error_message="",
+        processing_started_at=None,
+        updated_at=timezone.now(),
+    )
+    if changed:
+        transaction.on_commit(partial(enqueue_processing, document.pk))
+    return bool(changed)
 
 
 def _run_processing_pipeline(document: Document) -> None:
     pages = extract_pages(document)
-    # Chunk page by page so every chunk can cite the page it came from. A
-    # chunk never spans pages: slightly smaller chunks are the price of exact
-    # page attribution in answers and UI deep links. Page numbers come from the
-    # extractor (blank pages are skipped without renumbering the rest).
+    # Never merge across a page boundary: citations use the original PDF page.
     located = [
         (page_number, chunk) for page_number, page_text in pages for chunk in chunk_text(page_text)
     ]
     if not located:
         raise PermanentProcessingError("No extractable text found, scanned PDFs are not supported.")
     vectors = embed_texts(get_embedding_provider(), [content for _, content in located])
-    # Replace-and-create in one transaction: re-running can never duplicate
-    # chunks, and the unique (document, chunk_index) constraint is the backstop.
     with transaction.atomic():
+        if not _current_claim(document).select_for_update().exists():
+            return
         document.chunks.all().delete()
         Chunk.objects.bulk_create(
             Chunk(
@@ -171,4 +185,7 @@ def _run_processing_pipeline(document: Document) -> None:
         )
         document.status = Document.Status.READY
         document.error_message = ""
-        document.save(update_fields=["status", "error_message", "updated_at"])
+        document.processing_started_at = None
+        document.save(
+            update_fields=["status", "error_message", "processing_started_at", "updated_at"]
+        )

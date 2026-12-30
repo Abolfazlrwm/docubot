@@ -207,7 +207,6 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": True,
 }
 
-# Celery: broker and results on Redis; late acks so a crashed worker loses no tasks.
 REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", REDIS_URL)
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", REDIS_URL)
@@ -215,6 +214,13 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_ACKS_LATE = True
+CELERY_BEAT_SCHEDULE = {
+    "recover-documents": {
+        "task": "apps.documents.tasks.recover_documents",
+        "schedule": 60.0,
+        "options": {"expires": 60},
+    },
+}
 # Let the Django LOGGING config (request-id format) apply inside workers too.
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
@@ -247,7 +253,7 @@ QUERY_MAX_LENGTH = int(os.environ.get("QUERY_MAX_LENGTH", "2000"))
 # Retrieval signals: "vector" (embeddings only), "keyword" (Postgres FTS only)
 # or "hybrid" (both, fused with Reciprocal Rank Fusion).
 #   SEARCH_MODE    -> default for the explicit /api/v1/search/ endpoint
-#   RETRIEVAL_MODE -> default for RAG answers, where recall matters most
+#   RETRIEVAL_MODE -> default for RAG answers
 SEARCH_MODE = os.environ.get("SEARCH_MODE", "vector")
 RETRIEVAL_MODE = os.environ.get("RETRIEVAL_MODE", "hybrid")
 # Postgres text-search configuration. "simple" lowercases and splits but does

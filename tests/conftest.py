@@ -45,12 +45,8 @@ def restore_throttle_rates():
 
 @pytest.fixture(autouse=True)
 def fast_processing(settings):
-    """Hermetic processing for every test: eager Celery + fake embeddings.
-
-    Celery reads its configuration lazily from Django settings, so overrides
-    must go through the settings fixture followed by a forced config reload
-    (mutating celery_app.conf directly does not stick in celery 5.6).
-    """
+    # Reload Celery after overriding Django settings; its configuration is lazy.
+    settings.LLM_PROVIDER = "fake"
     settings.EMBEDDING_PROVIDER = "fake"
     settings.EMBEDDING_DIMENSIONS = 384
     settings.CELERY_TASK_ALWAYS_EAGER = True
@@ -58,7 +54,6 @@ def fast_processing(settings):
     from config.celery import app as celery_app
 
     celery_app.config_from_object("django.conf:settings", namespace="CELERY", force=True)
-    yield
 
 
 @pytest.fixture

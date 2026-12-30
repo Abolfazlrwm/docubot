@@ -1,18 +1,3 @@
-"""Owner-scoped retrieval over document chunks: vector, keyword and hybrid.
-
-Three signals, one interface:
-
-- ``_vector_search``   cosine distance over pgvector embeddings (semantic match).
-- ``keyword_search``   Postgres full-text search over a generated tsvector
-                       column (literal terms: names, identifiers, error codes).
-- ``hybrid_retrieve``  both of the above, fused with Reciprocal Rank Fusion.
-
-Every query is scoped by owner and document status inside the WHERE clause, so
-results can only ever shrink to chunks the caller already owns — never leak
-others'. One SQL statement per signal, ``select_related`` pulls the document
-title in the same query: no N+1 anywhere.
-"""
-
 import functools
 import re
 

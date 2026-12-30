@@ -124,21 +124,6 @@ def health_view(request):
     )
 
 
-# ---------------------------------------------------------------------------
-# Admin analytics
-# ---------------------------------------------------------------------------
-
-
-class TopKeySerializer(serializers.Serializer):
-    """One entry of the most-used API keys ranking."""
-
-    name = serializers.CharField()
-    masked = serializers.CharField()
-    scope = serializers.CharField()
-    request_count = serializers.IntegerField()
-    last_used_at = serializers.DateTimeField()
-
-
 class StatsSerializer(serializers.Serializer):
     """Response shape of the admin analytics endpoint."""
 

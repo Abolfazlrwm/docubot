@@ -21,6 +21,13 @@ class Conversation(models.Model):
     def __str__(self) -> str:
         return self.title or f"Conversation {self.pk}"
 
+    def recent_messages(self, limit: int) -> list[dict]:
+        recent = list(
+            self.messages.order_by("-created_at", "-id").values("role", "content")[:limit]
+        )
+        recent.reverse()
+        return recent
+
 
 class Message(models.Model):
     """One turn in a conversation.

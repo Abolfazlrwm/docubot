@@ -39,4 +39,6 @@ jobs:
           retention-days: 7
       - name: Check for drift
         if: github.event_name == 'pull_request'
-        run: git diff --exit-code --stat -- requirements.lock
+        run: |
+          git ls-files --error-unmatch requirements.lock
+          git diff --exit-code --stat -- requirements.lock

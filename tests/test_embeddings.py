@@ -109,6 +109,26 @@ def test_openai_provider_success_restores_order():
     assert provider.embed(["a", "b", "c"]) == [[0.0, 1.0], [1.0, 1.0], [2.0, 1.0]]
 
 
+@pytest.mark.parametrize(
+    "indices", [(0, 0), (1, 1), (0, 2), (-1, 0), (False, 1), (0, 1.0), ("0", 1)]
+)
+def test_response_indices_must_be_a_permutation(indices):
+    items = [{"index": i, "embedding": [0.5, 0.5]} for i in indices]
+    provider = make_openai_provider(lambda request: httpx.Response(200, json={"data": items}))
+
+    with pytest.raises(PermanentProcessingError, match="invalid indices"):
+        provider.embed(["a", "b"])
+
+
+@pytest.mark.parametrize("bad", [[0.1], [1, None], [True, 0.5], ["0.5", 1], [1e40, 1], "ab", None])
+def test_every_remote_embedding_is_validated(bad):
+    items = [{"index": 0, "embedding": [1.0, 0.0]}, {"index": 1, "embedding": bad}]
+    provider = make_openai_provider(lambda request: httpx.Response(200, json={"data": items}))
+
+    with pytest.raises(PermanentProcessingError, match="Embedding 1"):
+        provider.embed(["a", "b"])
+
+
 def test_openai_rate_limit_is_transient():
     provider = make_openai_provider(lambda request: httpx.Response(429, json={}))
 
@@ -164,7 +184,7 @@ class StubModel:
     """Stands in for a loaded fastembed model."""
 
     def __init__(self, vectors=None, error=None):
-        self.vectors = vectors or [[0.1, 0.2]]
+        self.vectors = vectors if vectors is not None else [[0.1, 0.2]]
         self.error = error
         self.calls = 0
 
@@ -206,6 +226,22 @@ def test_local_provider_dimension_mismatch_is_permanent(monkeypatch, clean_model
 
     with pytest.raises(PermanentProcessingError, match="3 dimensions"):
         provider.embed(["a"])
+
+
+@pytest.mark.parametrize("bad", [[1.0], [float("nan"), 0.5], [float("inf"), 1.0]])
+def test_every_local_embedding_is_validated(bad):
+    model = StubModel(vectors=[[1.0, 0.0], bad])
+    with pytest.raises(PermanentProcessingError, match="Embedding 1"):
+        embeddings._run_model(model.embed, ["a", "b"], 2)
+
+
+def test_local_query_with_no_vector_is_a_provider_error(monkeypatch):
+    model = StubModel(vectors=[])
+    monkeypatch.setattr(embeddings, "_load_fastembed_model", lambda *args: model)
+    provider = LocalEmbeddingProvider(model_name="m", cache_dir=None, dimensions=2)
+
+    with pytest.raises(PermanentProcessingError, match="0 vectors"):
+        provider.embed_query("a")
 
 
 def test_local_provider_value_error_is_permanent(monkeypatch, clean_model_cache):

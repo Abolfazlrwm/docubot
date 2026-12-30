@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Share uploads between web and worker in production Compose. Before recreating
+  an existing web container, [copy out its uploads](README.md#production).
+- Recover pending documents and expired claims with Celery Beat. Late workers
+  no longer overwrite a newer attempt.
+- Reject incomplete provider streams and malformed embedding batches. Preserve
+  conversation renames during generation and skip query rewriting in fake mode.
+- Isolate the Redis test cache and install the same hash-checked Python lock in
+  CI and the Docker image.
+
 ## [1.6.0] — 2026-12-15
 
 Choose a question and compare keyword, vector and hybrid results in the
