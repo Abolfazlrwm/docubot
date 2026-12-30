@@ -190,6 +190,11 @@ exclude with a minus (`vacation -unpaid`).
 
 ## Chat
 
+If the server enables [chat reranking](ARCHITECTURE.md#optional-chat-reranking),
+only hybrid chat changes. Use the order of `sources` for citation numbers, not
+`score`: the score remains the original retrieval weight. The search endpoint
+and explicit vector or keyword requests do not use the cross-encoder.
+
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/v1/conversations/` | My conversations (newest activity first) |

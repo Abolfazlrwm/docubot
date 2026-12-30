@@ -1,16 +1,16 @@
 import json
 from copy import deepcopy
-from unittest.mock import Mock
 
 import pytest
 
-from apps.chat.ranking import MODES, RetrievedChunk
+from apps.chat.ranking import HYBRID_MODE, MODES
 from scripts.evaluate_retrieval import (
     BASELINE,
     CORPUS,
+    RERANKED,
     check_baseline,
+    check_reranking,
     main,
-    rerank,
     score_pages,
     summarize,
     validate_corpus,
@@ -108,18 +108,35 @@ def test_gate_rejects_incomparable_runs(key):
         check_baseline({**baseline, key: None}, baseline)
 
 
-def test_reranking_keeps_the_same_candidates_and_breaks_ties_by_fusion_order():
-    hits = [RetrievedChunk(i, i, "book", 0, f"Part {i}", 0.1) for i in range(3)]
-    encoder = Mock()
-    encoder.rerank.return_value = iter([-1.0, 1.0, 1.0])
-    assert rerank("Where?", hits, encoder) == [hits[1], hits[2], hits[0]]
-    encoder.rerank.assert_called_once_with("Where?", [hit.content for hit in hits], batch_size=4)
+@pytest.fixture
+def comparison():
+    return json.loads(CORPUS.with_name("reranking.json").read_bytes())
 
 
-@pytest.mark.parametrize("scores", [[1], [1, 2, 3], [1, float("nan")], [float("inf"), 1]])
-def test_missing_or_invalid_scores_cannot_enter_the_comparison(scores):
-    hits = [RetrievedChunk(i, i, "book", 0, f"Part {i}", 0.1) for i in range(2)]
-    encoder = Mock()
-    encoder.rerank.return_value = scores
-    with pytest.raises(ValueError):
-        rerank("Where?", hits, encoder)
+def test_cross_encoder_report_can_be_rescored(comparison):
+    modes = (*MODES, RERANKED)
+    assert summarize(comparison["queries"], comparison["k"], modes) == comparison["summary"]
+    check_baseline(comparison, json.loads(BASELINE.read_bytes()))
+    check_reranking(comparison)
+
+
+def test_reranking_cannot_drop_candidates(comparison):
+    row = next(row for row in comparison["queries"] if row["ranked"][RERANKED])
+    row["ranked"][RERANKED].pop()
+    with pytest.raises(ValueError, match="changed the candidates"):
+        check_reranking(comparison)
+
+
+def test_reranking_must_beat_hybrid_overall(comparison):
+    scores = comparison["summary"]["all"]["scores"]
+    scores[RERANKED] = scores[HYBRID_MODE]
+    with pytest.raises(ValueError, match="did not improve"):
+        check_reranking(comparison)
+
+
+@pytest.mark.parametrize("lang", ["en", "fa"])
+def test_overall_gain_cannot_hide_a_language_regression(comparison, lang):
+    scores = comparison["summary"][lang]["scores"]
+    scores[RERANKED]["mrr"] = scores[HYBRID_MODE]["mrr"] / 2
+    with pytest.raises(ValueError, match=f"regressed for {lang}"):
+        check_reranking(comparison)

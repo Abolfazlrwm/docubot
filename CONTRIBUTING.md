@@ -44,6 +44,12 @@ change of corpus, model or cutoff, review the new report before replacing
 [the baseline](evaluation/baseline.json) and update the README from that run.
 Never lower the baseline just to make a failing check pass.
 
+For a cross-encoder comparison, select `compare_reranker` when running CI
+manually. PRs touching ranking, chat orchestration, the evaluation data or the
+lock also run it. The additional model is cached separately. With the same
+hybrid candidates, overall MRR must improve, neither language may lose MRR,
+and recall must stay the same. See the [recorded comparison](evaluation/reranking.json).
+
 ### Updating Python dependencies
 
 Edit the direct requirements in `requirements.txt`. The Dependency lock workflow

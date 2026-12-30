@@ -47,6 +47,7 @@ def restore_throttle_rates():
 def fast_processing(settings):
     # Reload Celery after overriding Django settings; its configuration is lazy.
     settings.LLM_PROVIDER = "fake"
+    settings.CHAT_RERANK_ENABLED = False
     settings.EMBEDDING_PROVIDER = "fake"
     settings.EMBEDDING_DIMENSIONS = 384
     settings.CELERY_TASK_ALWAYS_EAGER = True

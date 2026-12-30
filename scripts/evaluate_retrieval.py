@@ -2,9 +2,8 @@
 
 import hashlib
 import json
-import math
 import os
-from operator import itemgetter
+from collections import Counter
 from pathlib import Path
 from statistics import fmean
 
@@ -13,12 +12,12 @@ from django.conf import settings
 from django.db import transaction
 
 from apps.chat.ranking import HYBRID_MODE, MODES, RetrievedChunk
+from apps.chat.reranking import RERANKER, rerank
 
 CORPUS = Path(__file__).resolve().parents[1] / "evaluation" / "corpus.json"
 BASELINE = CORPUS.with_name("baseline.json")
 LANGUAGES = ("en", "fa")
 RERANKED = "hybrid_reranked"
-RERANKER = "BAAI/bge-reranker-v2-m3-int8"
 
 
 def validate_corpus(documents: dict[str, list[str]], questions: list[dict]) -> None:
@@ -66,23 +65,12 @@ def summarize(rows: list[dict], k: int, modes: tuple[str, ...] = MODES) -> dict:
     return summary
 
 
-def rerank(query: str, hits: list[RetrievedChunk], encoder) -> list[RetrievedChunk]:
-    if len(hits) < 2:
-        return hits
-    scores = encoder.rerank(query, [hit.content for hit in hits], batch_size=4)
-    pairs = list(zip(hits, scores, strict=True))
-    if not all(math.isfinite(score) for _, score in pairs):
-        raise ValueError("The cross-encoder returned a non-finite score")
-    # Python's stable sort preserves the fusion order for tied scores.
-    return [hit for hit, _ in sorted(pairs, key=itemgetter(1), reverse=True)]
-
-
 def page_ids(hits: list[RetrievedChunk]) -> list[str]:
     return [f"{hit.document_title}:{hit.page}" for hit in hits]
 
 
 def evaluate(
-    documents: dict[str, list[str]], questions: list[dict], k: int, encoder=None
+    documents: dict[str, list[str]], questions: list[dict], k: int, *, compare_reranker: bool
 ) -> list[dict]:
     from django.contrib.auth import get_user_model
 
@@ -111,8 +99,8 @@ def evaluate(
             for mode in MODES:
                 hits = retrieve(owner, question["query"], top_k=k, mode=mode)
                 ranked[mode] = page_ids(hits)
-                if mode == HYBRID_MODE and encoder is not None:
-                    ranked[RERANKED] = page_ids(rerank(question["query"], hits, encoder))
+                if mode == HYBRID_MODE and compare_reranker:
+                    ranked[RERANKED] = page_ids(rerank(question["query"], hits))
             rows.append({**question, "ranked": ranked})
         transaction.set_rollback(True)
     return rows
@@ -143,6 +131,22 @@ def check_baseline(report: dict, baseline: dict) -> None:
         raise ValueError("Retrieval regressions:\n" + "\n".join(regressions))
 
 
+def check_reranking(report: dict) -> None:
+    for row in report["queries"]:
+        ranked = row["ranked"]
+        if Counter(ranked[HYBRID_MODE]) != Counter(ranked[RERANKED]):
+            raise ValueError(f"Reranking changed the candidates for {row['query']}")
+
+    for group in ("all", *LANGUAGES):
+        scores = report["summary"][group]["scores"]
+        original = scores[HYBRID_MODE]
+        revised = scores[RERANKED]
+        if revised["recall"] != original["recall"] or revised["mrr"] < original["mrr"]:
+            raise ValueError(f"Reranking regressed for {group}")
+        if group == "all" and revised["mrr"] == original["mrr"]:
+            raise ValueError("Reranking did not improve overall MRR")
+
+
 def main() -> None:
     if os.environ.get("GITHUB_ACTIONS") != "true" or settings.EMBEDDING_PROVIDER != "local":
         raise SystemExit("Retrieval evaluation requires FastEmbed on GitHub Actions.")
@@ -151,16 +155,15 @@ def main() -> None:
     validate_corpus(**corpus)
     k = settings.RETRIEVAL_TOP_K
     env = os.environ
-    encoder = None
+    compare = env.get("COMPARE_RERANKER") == "true"
     modes = MODES
-    if env.get("COMPARE_RERANKER") == "true":
+    if compare:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-        encoder = TextCrossEncoder(
-            model_name=RERANKER, cache_dir=env["RERANKER_CACHE_DIR"], threads=2
-        )
+        # Populate the cache in CI, then exercise the web process's offline loader.
+        TextCrossEncoder(model_name=RERANKER, cache_dir=env["RERANKER_CACHE_DIR"], lazy_load=True)
         modes = (*MODES, RERANKED)
-    rows = evaluate(**corpus, k=k, encoder=encoder)
+    rows = evaluate(**corpus, k=k, compare_reranker=compare)
     report = {
         "run": f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/"
         f"{env['GITHUB_RUN_ID']}",
@@ -177,13 +180,15 @@ def main() -> None:
         "summary": summarize(rows, k, modes),
         "queries": rows,
     }
-    if encoder is not None:
+    if compare:
         report["reranker"] = RERANKER
     output = Path(env["RUNNER_TEMP"]) / "retrieval.json"
     output.write_text(
         json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     check_baseline(report, json.loads(BASELINE.read_bytes()))
+    if compare:
+        check_reranking(report)
 
 
 if __name__ == "__main__":

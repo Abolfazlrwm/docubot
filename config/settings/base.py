@@ -253,6 +253,8 @@ QUERY_MAX_LENGTH = int(os.environ.get("QUERY_MAX_LENGTH", "2000"))
 # Search and chat can be configured independently.
 SEARCH_MODE = os.environ.get("SEARCH_MODE", "hybrid")
 RETRIEVAL_MODE = os.environ.get("RETRIEVAL_MODE", "hybrid")
+CHAT_RERANK_ENABLED = _env_bool("CHAT_RERANK_ENABLED", default=False)
+RERANKER_CACHE_DIR = os.environ.get("RERANKER_CACHE_DIR", "")
 # Postgres text-search configuration. "simple" lowercases and splits but does
 # not stem, which behaves uniformly across languages (English and Persian alike).
 FTS_CONFIG = os.environ.get("FTS_CONFIG", "simple")

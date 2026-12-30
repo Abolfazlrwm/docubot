@@ -33,8 +33,14 @@ counting misses as zero. Repeated pages consume slots but count once.
 
 These [short policies and manuals](evaluation/corpus.json) are fictional, not
 a sample of user traffic. CI checks each mode and language against the
-[recorded rankings](evaluation/baseline.json). This measures retrieval, not
-text extraction, answer quality or latency.
+[recorded rankings](evaluation/baseline.json). The evaluation starts with page
+text, so it does not test file extraction.
+
+In the [cross-encoder comparison](https://github.com/Abolfazlrwm/docubot/actions/runs/52817838954),
+reordering the same hybrid hits raised MRR@5 from 0.9141 to 0.9844. It cannot
+recover missing pages. [Chat reranking](docs/ARCHITECTURE.md#optional-chat-reranking)
+is off by default; the [rankings](evaluation/reranking.json) say nothing about
+latency or the quality of generated answers.
 
 ## Quickstart
 
@@ -101,9 +107,5 @@ notes](docs/ARCHITECTURE.md#production-compose) and review the
 with pgvector and Redis 7. The [Compose smoke test](tests/smoke_upload.py)
 checks upload recovery with a separate worker. See [Contributing](CONTRIBUTING.md)
 for tests and dependency updates.
-
-## Roadmap
-
-- Test cross-encoder reranking behind a feature flag.
 
 [MIT license](LICENSE)
