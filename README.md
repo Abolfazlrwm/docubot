@@ -15,7 +15,7 @@ such as `[1]` points to a passage and its source page.
 
 The test set asks 120 held-out questions, half in English and half in Persian,
 over 73 pages of the Open Source Guides and the Kubernetes docs. The
-[latest run](https://github.com/Abolfazlrwm/docubot/actions/runs/52909023477)
+[latest run](https://github.com/Abolfazlrwm/docubot/actions/runs/52924408593)
 used multilingual MiniLM and the default settings. Scores average the 104
 questions that have an answer:
 
@@ -24,7 +24,7 @@ questions that have an answer:
 | `vector` | 0.5240 | 0.7115 | 0.7740 | 0.6723 | 0.6773 |
 | `keyword` | 0.5192 | 0.6442 | 0.6442 | 0.6170 | 0.6093 |
 | `hybrid` | 0.6587 | 0.8413 | 0.8942 | 0.7998 | 0.8130 |
-| `hybrid`, reranked | 0.7837 | 0.8846 | 0.8942 | 0.8774 | 0.8758 |
+| `hybrid`, reranked | 0.8173 | 0.9038 | 0.9279 | 0.9066 | 0.9065 |
 
 Keyword search looks for passages with at least 30% of the question's content
 words and ignores Persian spelling variants. It used to require every word. In
@@ -36,10 +36,11 @@ Hybrid is the default for search and chat. It also finds exact codes such as
 `LUMA4827` that vector search [missed](evaluation/baseline.json). Request
 `"mode":"vector"` if you rely on cosine scores.
 
-Reordering the same five hybrid hits with a cross-encoder moved the first
-correct page up for 16 questions and down for 2. It cannot recover missing
-pages. [Chat reranking](docs/ARCHITECTURE.md#optional-chat-reranking) is off by
-default, and this run did not measure its latency.
+The last row scores ten hybrid hits with a cross-encoder and keeps the best
+five. It moved the first correct page up for 19 questions and down for 1. It
+took a median of 2.7 seconds per question, against 25 milliseconds for the
+hybrid search, and each web process needs about 1 GB more memory. That is why
+[chat reranking](docs/ARCHITECTURE.md#optional-chat-reranking) is off by default.
 
 The other 16 questions have no answer in these pages. Vector and hybrid search
 returned passages for all of them, so a hit is not proof that an answer exists.

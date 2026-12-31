@@ -138,24 +138,31 @@ A regression test compares the checked-in data with the generator output.
 
 ### Optional chat reranking
 
-`CHAT_RERANK_ENABLED=1` reorders the hybrid passages before the prompt is
-numbered. JSON replies and streams use the same order. Each source keeps its
-original fusion score. The cross-encoder sees the retrieval query after any
-rewrite and only the passages already selected for that user. It does not
-expand the result set or change the search endpoint.
+`CHAT_RERANK_ENABLED=1` scores `CHAT_RERANK_CANDIDATES` hybrid hits, ten by
+default, and keeps the best `RETRIEVAL_TOP_K` before the prompt is numbered. JSON
+replies and streams use the same order. Each source keeps its original fusion
+score. The cross-encoder sees the retrieval query after any rewrite and only
+passages that user may search. The search endpoint does not change, so chat can
+cite a passage that search ranks lower.
+
+Cost keeps it off by default. On five CPU types in GitHub Actions, ten
+candidates took a median of 1.2 to 2.9 seconds with two threads, against 15 to
+25 milliseconds for the hybrid search. Time grows with the number of
+candidates. Each web process needs about 1 GB more memory. Three smaller
+multilingual models were faster but ranked the dev questions clearly worse. See
+the [held-out results](../evaluation/v2/README.md#results) for what it gains.
 
 Before enabling it, provision a FastEmbed cache for `BAAI/bge-reranker-v2-m3-int8`
 with the locked FastEmbed version. Set `RERANKER_CACHE_DIR` to the cache root
 visible to the web process. In Compose, mount the populated cache in `web`;
 the worker's embedding cache is not a web mount. Requests use local files only.
 Each web process loads its own encoder on the first eligible turn with at least
-two passages. Budget for its memory and inference time before increasing the
-worker count.
+two passages.
 
 Missing weights, failed inference or incomplete scores leave the hybrid order
-intact and emit a warning. To reproduce the [held-out comparison](../evaluation/v2/README.md#results),
-CI fills the runner cache and calls the same offline loader as the web process.
-It fails instead of falling back so a missing model cannot count as a measurement.
+intact and emit a warning. The evaluation fails instead, so a missing model
+cannot count as a measurement. CI fills the runner cache and calls the same
+offline loader as the web process.
 
 ### RAG orchestration (`apps/chat/services.py`)
 
