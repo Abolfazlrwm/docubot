@@ -30,7 +30,7 @@ nobody else has reviewed them. Report mistakes with the question's `id`.
 
 ## Results
 
-One [CI run](https://github.com/Abolfazlrwm/docubot/actions/runs/52924408593)
+One [CI run](https://github.com/Abolfazlrwm/docubot/actions/runs/52965030439)
 scored both splits with multilingual MiniLM and the default settings. Every
 ranking is in [dev-results.json](dev-results.json) and
 [test-results.json](test-results.json). The reports also record the CPU, the
@@ -38,31 +38,32 @@ time per question and the peak memory.
 
 | Split | Mode | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| dev | `vector` | 0.4615 | 0.6683 | 0.7500 | 0.6175 | 0.6390 |
-| dev | `keyword` | 0.5337 | 0.6154 | 0.6538 | 0.6059 | 0.6083 |
-| dev | `hybrid` | 0.6202 | 0.8173 | 0.8654 | 0.7638 | 0.7801 |
-| dev | `hybrid`, reranked | 0.7788 | 0.9183 | 0.9279 | 0.8881 | 0.8928 |
-| test | `vector` | 0.5240 | 0.7115 | 0.7740 | 0.6723 | 0.6773 |
-| test | `keyword` | 0.5192 | 0.6442 | 0.6442 | 0.6170 | 0.6093 |
-| test | `hybrid` | 0.6587 | 0.8413 | 0.8942 | 0.7998 | 0.8130 |
-| test | `hybrid`, reranked | 0.8173 | 0.9038 | 0.9279 | 0.9066 | 0.9065 |
-| test, English | `vector` | 0.5962 | 0.7404 | 0.7981 | 0.7276 | 0.7199 |
-| test, English | `keyword` | 0.5769 | 0.6731 | 0.6731 | 0.6795 | 0.6549 |
-| test, English | `hybrid` | 0.7308 | 0.8654 | 0.9231 | 0.8603 | 0.8611 |
-| test, English | `hybrid`, reranked | 0.8654 | 0.9423 | 0.9519 | 0.9519 | 0.9446 |
-| test, Persian | `vector` | 0.4519 | 0.6827 | 0.7500 | 0.6170 | 0.6347 |
-| test, Persian | `keyword` | 0.4615 | 0.6154 | 0.6154 | 0.5545 | 0.5637 |
-| test, Persian | `hybrid` | 0.5865 | 0.8173 | 0.8654 | 0.7394 | 0.7649 |
-| test, Persian | `hybrid`, reranked | 0.7692 | 0.8654 | 0.9038 | 0.8612 | 0.8684 |
+| dev | `vector` | 0.5962 | 0.7740 | 0.8365 | 0.7418 | 0.7533 |
+| dev | `keyword` | 0.5865 | 0.6490 | 0.6827 | 0.6585 | 0.6510 |
+| dev | `hybrid` | 0.6827 | 0.8654 | 0.9327 | 0.8258 | 0.8444 |
+| dev | `hybrid`, reranked | 0.8510 | 0.9567 | 0.9615 | 0.9503 | 0.9432 |
+| test | `vector` | 0.6490 | 0.8750 | 0.8846 | 0.7949 | 0.8075 |
+| test | `keyword` | 0.5865 | 0.6971 | 0.7019 | 0.6859 | 0.6721 |
+| test | `hybrid` | 0.6538 | 0.8606 | 0.9519 | 0.8112 | 0.8402 |
+| test | `hybrid`, reranked | 0.8510 | 0.9519 | 0.9808 | 0.9442 | 0.9508 |
+| test, English | `vector` | 0.6827 | 0.9231 | 0.9327 | 0.8301 | 0.8496 |
+| test, English | `keyword` | 0.6250 | 0.7115 | 0.7115 | 0.7051 | 0.6936 |
+| test, English | `hybrid` | 0.6731 | 0.9135 | 0.9808 | 0.8426 | 0.8729 |
+| test, English | `hybrid`, reranked | 0.8654 | 0.9615 | 0.9808 | 0.9558 | 0.9588 |
+| test, Persian | `vector` | 0.6154 | 0.8269 | 0.8365 | 0.7596 | 0.7653 |
+| test, Persian | `keyword` | 0.5481 | 0.6827 | 0.6923 | 0.6667 | 0.6507 |
+| test, Persian | `hybrid` | 0.6346 | 0.8077 | 0.9231 | 0.7798 | 0.8075 |
+| test, Persian | `hybrid`, reranked | 0.8365 | 0.9423 | 0.9808 | 0.9327 | 0.9428 |
 
 The reranked mode scores ten hybrid hits and keeps five. The cross-encoder can
 swap close scores on another CPU: two runs of the same code gave a dev MRR@5 of
 [0.8421](https://github.com/Abolfazlrwm/docubot/actions/runs/52909023477) and
 [0.8438](https://github.com/Abolfazlrwm/docubot/actions/runs/52910236180).
 
-Persian questions score lower than English ones on both splits. The labelled
-near miss came before every correct page for 12 of the 104 answerable test
-questions with vector search, 10 with hybrid search and 5 after reranking.
+Persian questions score lower than English ones, except with vector search on
+dev. The labelled near miss came before every correct page for 5 of the 104
+answerable test questions with vector search, 6 with hybrid search and 3 after
+reranking.
 
 ### Changes so far
 
@@ -76,6 +77,10 @@ questions with vector search, 10 with hybrid search and 5 after reranking.
 | | reranked | test | 0.8942 | 0.8774 | 0.8758 |
 | [Rerank ten candidates](https://github.com/Abolfazlrwm/docubot/actions/runs/52924408593) | reranked | dev | 0.9279 | 0.8881 | 0.8928 |
 | | reranked | test | 0.9279 | 0.9066 | 0.9065 |
+| [Chunks of 550 characters](https://github.com/Abolfazlrwm/docubot/actions/runs/52965030439) | `hybrid` | dev | 0.9327 | 0.8258 | 0.8444 |
+| | `hybrid` | test | 0.9519 | 0.8112 | 0.8402 |
+| | reranked | dev | 0.9615 | 0.9503 | 0.9432 |
+| | reranked | test | 0.9808 | 0.9442 | 0.9508 |
 
 The first run was also the first look at test. Its [rankings](https://github.com/Abolfazlrwm/docubot/blob/4afff2d3733a0a0aa1eff0a955c23849f8524967/evaluation/v2/test-results.json)
 are in the history. Keyword search returned nothing on dev and matched one test
@@ -86,6 +91,13 @@ ten candidates were chosen on dev and the original corpus. Test was scored once
 after each change was final. Between the first and second run, hybrid nDCG@5 on
 test rose for 32 questions and fell for 11.
 
+Chunks used to hold up to 1000 characters, more than the embedding model reads.
+The last change also lowers the share to 25%, because a shorter chunk contains
+fewer of the words. On test, vector search gained the most: its nDCG@5 rose from
+0.6773 to 0.8075. Hybrid search found more of the pages, but its first hit was
+right no more often than before. Its nDCG@5 rose for 19 questions and fell for 15,
+so that part of the gain may be chance.
+
 ## Persian PDFs
 
 The evaluation starts with clean text. A separate check typeset the 32 Persian
@@ -95,7 +107,7 @@ source words found again after the spelling folding of keyword search. nDCG@5 is
 for hybrid search on the 52 Persian questions, averaged over nine chunk sizes
 from 800 to 1200 characters, with exact vector search
 ([run](https://github.com/Abolfazlrwm/docubot/actions/runs/52959871863)). The
-source text itself scores 0.740.
+default was 1000 at the time. The source text itself scores 0.740.
 
 | Made with | Words, 1.7.0 | Words, now | nDCG@5, 1.7.0 | nDCG@5, now |
 | --- | ---: | ---: | ---: | ---: |

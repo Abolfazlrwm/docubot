@@ -178,12 +178,13 @@ score. The cross-encoder sees the retrieval query after any rewrite and only
 passages that user may search. The search endpoint does not change, so chat can
 cite a passage that search ranks lower.
 
-Cost keeps it off by default. On six CPU types in GitHub Actions, ten
-candidates took a median of 1.2 to 4.9 seconds with two threads, against 15 to
-25 milliseconds for the hybrid search. The slowest one lacks AVX-512 VNNI. Time
-grows with the number of candidates. Each web process needs about 1 GB more
-memory, and its threads share the model. Three smaller multilingual models were
-faster but ranked the dev questions clearly worse. See the
+Cost keeps it off by default. In GitHub Actions, ten candidates took a median of
+0.7 and 1.5 seconds on two CPU types with two threads, against 15 to 25
+milliseconds for the hybrid search. With the earlier chunks of 1000 characters, six
+CPU types ranged from 1.2 to 4.9 seconds. The slowest one lacks AVX-512 VNNI. Time
+grows with the number and length of the candidates. Each web process needs about
+1 GB more memory, and its threads share the model. Three smaller multilingual
+models were faster but ranked the dev questions clearly worse. See the
 [held-out results](../evaluation/v2/README.md#results) for what it gains.
 
 Before enabling it, provision a FastEmbed cache for `BAAI/bge-reranker-v2-m3-int8`

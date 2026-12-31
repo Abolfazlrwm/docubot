@@ -15,30 +15,32 @@ such as `[1]` points to a passage and its source page.
 
 The test set asks 120 held-out questions, half in English and half in Persian,
 over 73 pages of the Open Source Guides and the Kubernetes docs. The
-[latest run](https://github.com/Abolfazlrwm/docubot/actions/runs/52924408593)
+[latest run](https://github.com/Abolfazlrwm/docubot/actions/runs/52965030439)
 used multilingual MiniLM and the default settings. Scores average the 104
 questions that have an answer:
 
 | Mode | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `vector` | 0.5240 | 0.7115 | 0.7740 | 0.6723 | 0.6773 |
-| `keyword` | 0.5192 | 0.6442 | 0.6442 | 0.6170 | 0.6093 |
-| `hybrid` | 0.6587 | 0.8413 | 0.8942 | 0.7998 | 0.8130 |
-| `hybrid`, reranked | 0.8173 | 0.9038 | 0.9279 | 0.9066 | 0.9065 |
+| `vector` | 0.6490 | 0.8750 | 0.8846 | 0.7949 | 0.8075 |
+| `keyword` | 0.5865 | 0.6971 | 0.7019 | 0.6859 | 0.6721 |
+| `hybrid` | 0.6538 | 0.8606 | 0.9519 | 0.8112 | 0.8402 |
+| `hybrid`, reranked | 0.8510 | 0.9519 | 0.9808 | 0.9442 | 0.9508 |
 
-Keyword search looks for passages with at least 25% of the question's content
-words and ignores Persian spelling variants. It used to require every word. In
-the [first run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865)
-on the same questions, hybrid had a Recall@5 of 0.7740 and an MRR@5 of
-0.6771. The new rule was chosen on a [separate set](evaluation/v2/dev.json).
+Passages have at most 550 characters, about as much as the embedding model
+reads. Keyword search looks for at least 25% of the question's content words and
+ignores Persian spelling variants. In the
+[first run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865) on
+the same questions, passages were longer and keyword search required every word.
+Hybrid then had a Recall@5 of 0.7740 and an MRR@5 of 0.6771. The new limits were
+chosen on a [separate set](evaluation/v2/dev.json).
 
 Hybrid is the default for search and chat. It also finds exact codes such as
 `LUMA4827` that vector search [missed](evaluation/baseline.json). Request
 `"mode":"vector"` if you rely on cosine scores.
 
 The last row scores ten hybrid hits with a cross-encoder and keeps the best
-five. It moved the first correct page up for 19 questions and down for 1. It
-took a median of 2.7 seconds per question, against 25 milliseconds for the
+five. It moved the first correct page up for 26 questions and down for 3. It
+took a median of 1.5 seconds per question, against 20 milliseconds for the
 hybrid search, and each web process needs about 1 GB more memory. That is why
 [chat reranking](docs/ARCHITECTURE.md#optional-chat-reranking) is off by default.
 

@@ -13,7 +13,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   stop the worker.
 - Split documents into chunks of 550 characters with an overlap of 100, instead
   of 1000 and 200. The default embedding model reads 128 tokens and ignored the
-  end of most longer chunks.
+  end of most longer chunks. Recall@5 on the
+  [held-out questions](evaluation/v2/README.md#results) rose from 0.8942 to
+  0.9519 for hybrid search and from 0.7740 to 0.8846 for vector search.
 - Match keyword and hybrid queries on 25% of their content words instead of 30%.
   Shorter chunks contain fewer of them.
 
