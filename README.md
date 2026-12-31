@@ -97,8 +97,10 @@ and [Swagger UI](http://localhost:8000/api/docs/).
 
 - Search covers only your `ready` documents. Uploads are asynchronous. Poll
   the returned ID rather than re-uploading a pending file.
-- Scanned PDFs need OCR first. DOCX page numbers follow manual breaks, not
-  Word's print layout. [Markdown and TXT](docs/API.md#documents) must be UTF-8.
+- Scanned PDFs need OCR first. [Persian PDFs](docs/ARCHITECTURE.md#3-text-from-pdfs-pdfpy)
+  from Word, macOS, browsers, LibreOffice and LaTeX are supported, except in
+  Nastaliq fonts. DOCX page numbers follow manual breaks, not Word's print
+  layout. [Markdown and TXT](docs/API.md#documents) must be UTF-8.
 - A citation identifies a source but does not prove the answer is correct.
   The example policy says nothing about late fees.
 - Changing the embedding model requires re-embedding. Changing the 384-dimensional

@@ -86,6 +86,38 @@ ten candidates were chosen on dev and the original corpus. Test was scored once
 after each change was final. Between the first and second run, hybrid nDCG@5 on
 test rose for 32 questions and fell for 11.
 
+## Persian PDFs
+
+The evaluation starts with clean text. A separate check typeset the 32 Persian
+dev pages with ten tools and fonts and read the files back, once with the pypdf
+code of release 1.7.0 and once with the current reader. "Words" is the share of
+source words found again after the spelling folding of keyword search. nDCG@5 is
+for hybrid search on the 52 Persian questions, averaged over nine chunk sizes
+from 800 to 1200 characters, with exact vector search
+([run](https://github.com/Abolfazlrwm/docubot/actions/runs/52959871863)). The
+source text itself scores 0.740.
+
+| Made with | Words, 1.7.0 | Words, now | nDCG@5, 1.7.0 | nDCG@5, now |
+| --- | ---: | ---: | ---: | ---: |
+| Word, B Nazanin | 0.853 | 0.994 | 0.759 | 0.745 |
+| Word, Tahoma | 0.851 | 0.994 | 0.752 | 0.740 |
+| Word, Arial | 0.917 | 0.989 | 0.728 | 0.736 |
+| macOS | 0.546 | 0.996 | 0.521 | 0.736 |
+| Chrome | 0.148 | 0.994 | 0.661 | 0.739 |
+| LibreOffice | 0.944 | 0.995 | 0.728 | 0.745 |
+| WeasyPrint | 0.822 | 0.996 | 0.765 | 0.739 |
+| ReportLab | 0.023 | 0.990 | 0.628 | 0.747 |
+| XeLaTeX | 0.042 | 0.999 | 0.416 | 0.737 |
+| Typst | 0.724 | 0.990 | 0.641 | 0.728 |
+
+The scores hide the worst error: 1.7.0 read almost every Persian number of two
+or more digits backwards. A damaged text can still score as well as a correct
+one. The differences for Word, LibreOffice and WeasyPrint are within the noise.
+
+The scripts for this check are not in the repository. One page from seven of the
+tools is a [regression test](../../tests/files/persian). In every one of those
+files, 1.7.0 turned ۱۴ days into ۴۱.
+
 ## Using the test split
 
 Tune on dev. When a change is finished, run the CI workflow with `held_out`
@@ -112,8 +144,8 @@ Both splits come from the same two publishers and share themes such as licences
 and codes of conduct. The test articles are unseen, but they are not a new
 domain, and the questions are not user traffic. All of them are full questions
 or descriptions. Only the [first corpus](../corpus.json) has exact-code lookups.
-The evaluation starts with clean page text. It does not cover extraction,
-latency or generated answers.
+The evaluation starts with clean page text. It does not cover latency or
+generated answers, and extraction only through the check of Persian PDFs above.
 
 ## Sources and license
 

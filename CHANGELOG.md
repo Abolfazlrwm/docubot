@@ -6,8 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Read PDFs with PDFium (`pypdfium2`) instead of pypdf, in a separate process
+  with a memory limit. A file that crashes it fails as unreadable and does not
+  stop the worker.
+
 ### Fixed
 
+- Read Persian and Arabic PDFs in reading order. Numbers came out backwards:
+  a loan of ۱۴ days was indexed as ۴۱. Latin names and brackets were misplaced,
+  and the zero-width joiner was lost. See [what was tested](docs/ARCHITECTURE.md#3-text-from-pdfs-pdfpy).
+- Find words that a PDF stores as drawn letter forms, such as the "ﬁ" in
+  English papers and most Persian text from browsers. Keyword search missed them.
+- Join English words that a PDF breaks with a hyphen at the end of a line.
 - Stop `migrate` and `runserver` when `SEARCH_MODE`, `RETRIEVAL_MODE`,
   `EMBEDDING_PROVIDER` or `LLM_PROVIDER` has an unknown value. A typo used to
   surface as an error on the first search, chat or upload. A blank mode means
@@ -21,6 +33,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 - Audit the locked dependencies every day. An accepted advisory now fails the
   audit once a fixed release exists.
+
+### Upgrade
+
+- Stored passages keep the old text. Run `python manage.py reembed_documents` in
+  the web container to read all ready documents again. A document is not
+  searchable until the worker has finished it.
 
 ## [1.7.0] — 2026-12-31
 

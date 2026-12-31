@@ -73,7 +73,34 @@ or exhausted retry budget marks the document `failed`. Embedding batches must
 have one finite vector of the configured size per input. HTTP indices must be a
 permutation of the input positions, not just sortable.
 
-### 3. Chunking (`chunking.py`)
+### 3. Text from PDFs (`pdf.py`)
+
+A PDF stores drawn glyphs and where they are, not words. PDFium puts English
+text together well. In Persian lines it misplaces numbers, Latin names and
+brackets, because Word, browsers and LaTeX each draw them in a different order,
+and it drops the zero-width joiner. So for every page with Persian or Arabic
+letters, `pdf.py` starts from the glyphs:
+
+- It groups them into lines by their baseline and into words by the gaps.
+- It reads each line from the right, but numbers and Latin names from the left.
+- It adds a joiner between two letters that could connect and do not touch, if
+  the first one has the shape it takes at the end of a word.
+
+`letters.py` then turns drawn letter forms and ligatures into the letters people
+type. It also cleans text from the other formats.
+
+One page typeset with [seven tools](../tests/files/persian) is a regression test.
+Six of the files read exactly like the source. XeLaTeX shows the joiner as a
+space. The [comparison on whole articles](../evaluation/v2/README.md#persian-pdfs)
+covers more fonts. Known gaps: Nastaliq fonts are not read reliably, some files
+from wkhtmltopdf and mPDF have no letter for part of their glyphs, and lines that
+Word stretches with kashida get a few joiners too many.
+
+PDFium is native code and the files are untrusted, so the worker reads each PDF
+in a separate process with 1 GB of memory. A crash or a decompression bomb fails
+that document. The process is not a sandbox: it has the worker's permissions.
+
+### 4. Chunking (`chunking.py`)
 
 A pure recursive splitter with no I/O: paragraphs → lines → sentences → words →
 hard cut, keeping trailing separators so merged chunks stay readable, and
