@@ -8,9 +8,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Optionally rerank hybrid chat passages with a local multilingual cross-encoder.
-  [Provision the cache](docs/ARCHITECTURE.md#optional-chat-reranking) before
-  enabling `CHAT_RERANK_ENABLED`. Search results and source scores are unchanged.
+- Optionally rerank ten hybrid candidates for chat with a local multilingual
+  cross-encoder and keep the best five. It adds seconds per question and about
+  1 GB per web process. [Provision the cache](docs/ARCHITECTURE.md#optional-chat-reranking)
+  before enabling `CHAT_RERANK_ENABLED`. Search results and source scores are
+  unchanged.
 - Upload DOCX and UTF-8 Markdown through the documents API or the demo.
   DOCX citations count manual page breaks, not the printed page layout.
   Markdown is indexed as source on page 1. See [file limits](docs/API.md#documents).

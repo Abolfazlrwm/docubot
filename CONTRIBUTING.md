@@ -54,8 +54,9 @@ manually. PRs touching ranking, chat orchestration, the evaluation data or the
 lock also run it. The additional model is cached separately. On the original
 corpus, overall MRR must improve over the same hybrid candidates, neither
 language may lose MRR, and recall must stay the same. See the
-[recorded comparison](evaluation/reranking.json). Version 2 reports the reranked
-order but does not gate it, because close scores can swap between runners.
+[recorded comparison](evaluation/reranking.json). Version 2 reranks
+`CHAT_RERANK_CANDIDATES` hits, as chat does. It reports that order but does not
+gate it, because close scores can swap between runners.
 
 ### Updating Python dependencies
 
