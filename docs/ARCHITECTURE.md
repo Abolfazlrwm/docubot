@@ -314,12 +314,34 @@ shared storage for a multi-host deployment. Terminate TLS at a reverse proxy in
 front of `127.0.0.1:8000`. The [health endpoint](http://localhost:8000/api/v1/health/)
 can still return HTTP 200 with a degraded worker. Check the response body.
 
+### Upgrade from 1.7.0
+
+Version 1.7.0 read Persian numbers in PDFs backwards and made chunks longer than
+the embedding model reads. These commands save the database, start 1.8.0 and read
+every document again. Run them in the checkout that runs 1.7.0:
+
+```bash
+export COMPOSE_FILE=docker-compose.prod.yml
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > docubot-1.7.0.sql
+git fetch --tags
+git checkout v1.8.0
+sed -i.bak '/^CHUNK_SIZE=1000$/d; /^CHUNK_OVERLAP=200$/d' .env
+docker compose build
+docker compose up -d --wait
+docker compose exec web python manage.py reembed_documents
+```
+
+The `sed` line removes the old chunk size, which an `.env` copied from an older
+`.env.example` still sets. There is no migration. A document is missing from
+search until the worker has read it again, so choose a quiet time. If one ends as
+`failed`, its `error_message` says why.
+
 ### Upgrade from 1.6.0
 
 Version 1.6.0 kept uploads inside the web container, so recreating it deletes
 them. These commands save the database and the uploads, copy the uploads to the
-new volume and start 1.7.0. Run them in the checkout that runs 1.6.0. The API is
-down from the first command to the last.
+new volume, start 1.8.0 and read every document again. Run them in the checkout
+that runs 1.6.0. The API is down until the web container has started.
 
 ```bash
 export COMPOSE_FILE=docker-compose.prod.yml
@@ -327,10 +349,12 @@ docker compose stop web worker
 docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > docubot-1.6.0.sql
 docker compose cp web:/app/media media-1.6.0
 git fetch --tags
-git checkout v1.7.0
+git checkout v1.8.0
+sed -i.bak '/^CHUNK_SIZE=1000$/d; /^CHUNK_OVERLAP=200$/d' .env
 docker compose build
 docker compose run --rm --no-deps -v "$PWD/media-1.6.0:/old:ro" web cp -R /old/. /app/media/
 docker compose up -d --wait
+docker compose exec web python manage.py reembed_documents
 ```
 
 Skip the `cp` and `run` lines if nobody has uploaded a file. The new web

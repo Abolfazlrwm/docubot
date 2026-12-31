@@ -110,10 +110,10 @@ and [Swagger UI](http://localhost:8000/api/docs/).
 
 ## Production
 
-**Before replacing a 1.6.0 web container**, follow the
-[upgrade steps](docs/ARCHITECTURE.md#upgrade-from-160). It holds the only copy of
-its uploads. For a new installation, read the
-[deployment notes](docs/ARCHITECTURE.md#production-compose),
+Upgrade with the steps for [1.7.0](docs/ARCHITECTURE.md#upgrade-from-170) or
+[1.6.0](docs/ARCHITECTURE.md#upgrade-from-160). **Do not replace a 1.6.0 web
+container first.** It holds the only copy of its uploads. For a new installation,
+read the [deployment notes](docs/ARCHITECTURE.md#production-compose),
 [configuration](.env.example) and [security limits](SECURITY.md).
 
 [CI](.github/workflows/ci.yml) runs Python 3.12 and 3.14 against PostgreSQL 16
