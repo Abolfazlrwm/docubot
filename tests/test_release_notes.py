@@ -28,6 +28,14 @@ def test_tag_prefix_is_optional_and_last_section_works():
     assert extract(SAMPLE, "1.4.1") == "- older\n"
 
 
+def test_repository_links_point_at_the_tag():
+    changelog = "## [2.0.0] — 2027-01-01\n\n[Steps](docs/A.md#b), [site](https://example.com/c)."
+    assert extract(changelog, "v2.0.0") == (
+        "[Steps](https://github.com/Abolfazlrwm/docubot/blob/v2.0.0/docs/A.md#b), "
+        "[site](https://example.com/c).\n"
+    )
+
+
 @pytest.mark.parametrize("tag", ["v9.9.9", "Unreleased"])
 def test_missing_or_empty_sections_fail(tag):
     with pytest.raises(LookupError):

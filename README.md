@@ -106,9 +106,10 @@ and [Swagger UI](http://localhost:8000/api/docs/).
 
 ## Production
 
-**Before replacing an older web container**, back up its uploads. An empty
-volume will not migrate existing files. Follow the [upgrade and deployment
-notes](docs/ARCHITECTURE.md#production-compose) and review the
+**Before replacing a 1.6.0 web container**, follow the
+[upgrade steps](docs/ARCHITECTURE.md#upgrade-from-160). It holds the only copy of
+its uploads. For a new installation, read the
+[deployment notes](docs/ARCHITECTURE.md#production-compose),
 [configuration](.env.example) and [security limits](SECURITY.md).
 
 [CI](.github/workflows/ci.yml) runs Python 3.12 and 3.14 against PostgreSQL 16
