@@ -1,4 +1,4 @@
-"""Helpers to build tiny but valid PDFs for tests (pypdf-parseable)."""
+"""Helpers to build tiny but valid PDFs for tests."""
 
 
 def build_pdf(text: str | None) -> bytes:
@@ -22,7 +22,8 @@ def build_multipage_pdf(pages: list[str | None]) -> bytes:
     for index, text in enumerate(pages):
         if text is not None:
             safe = text.replace("\\", r"\\").replace("(", r"\(").replace(")", r"\)")
-            stream = f"BT /F1 12 Tf 72 720 Td ({safe}) Tj ET".encode("ascii")
+            lines = " ".join(f"({line}) Tj T*" for line in safe.split("\n"))
+            stream = f"BT /F1 12 Tf 14 TL 72 720 Td {lines} ET".encode("ascii")
         else:
             stream = b""
         content_ref = 5 + 2 * index

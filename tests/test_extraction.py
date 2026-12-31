@@ -1,10 +1,8 @@
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
-from pypdf import PageObject
-from pypdf.errors import LimitReachedError
 
 from apps.common.exceptions import PermanentProcessingError
-from apps.documents.extraction import extract_pages, extract_text, normalize_whitespace
+from apps.documents.extraction import extract_pages, extract_text, normalize_text
 from tests.factories import DocumentFactory
 from tests.pdf import build_multipage_pdf, build_pdf
 
@@ -17,8 +15,8 @@ def make_document(content: bytes, name: str) -> object:
     )
 
 
-def test_normalize_whitespace_collapses_and_strips_nulls():
-    assert normalize_whitespace("  a \t b  \x00 c \r\n d \n\n\n\n e ") == "a b c\nd\n\ne"
+def test_normalize_text_collapses_whitespace_and_strips_nulls():
+    assert normalize_text("  a \t b  \x00 c \r\n d \n\n\n\n e ") == "a b c\nd\n\ne"
 
 
 def test_extract_txt():
@@ -49,17 +47,6 @@ def test_extract_pdf_without_text_layer_is_permanent():
 
 def test_extract_corrupt_pdf_is_permanent():
     document = make_document(b"%PDF-1.4 this is not a real pdf body at all", "bad.pdf")
-
-    with pytest.raises(PermanentProcessingError, match="corrupt or unreadable"):
-        extract_text(document)
-
-
-def test_extract_pdf_over_a_safety_limit_is_permanent(monkeypatch):
-    def refuse(self):
-        raise LimitReachedError("Limit reached while decompressing.")
-
-    monkeypatch.setattr(PageObject, "extract_text", refuse)
-    document = make_document(build_pdf("Hello"), "bomb.pdf")
 
     with pytest.raises(PermanentProcessingError, match="corrupt or unreadable"):
         extract_text(document)

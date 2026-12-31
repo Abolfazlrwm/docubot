@@ -2,15 +2,17 @@
 
 import contextlib
 import io
+import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 from django.conf import settings
-from pypdf import PdfReader
-from pypdf.errors import PyPdfError
 
 from apps.common.exceptions import PermanentProcessingError
 from apps.documents.docx import read_docx
+from apps.documents.letters import plain_letters
 
 _SPACES = re.compile(r"[ \t\f\v]+")
 _SPACES_AROUND_NEWLINES = re.compile(r" *\n *")
@@ -18,13 +20,13 @@ _CARRIAGE_RETURNS = re.compile(r"\r\n?")
 _EXCESS_NEWLINES = re.compile(r"\n{3,}")
 
 
-def normalize_whitespace(text: str) -> str:
-    """Collapse space runs, drop null bytes and \r, cap blank-line runs.
+def normalize_text(text: str) -> str:
+    """Use plain letters, collapse space runs, drop null bytes and \r, cap blank-line runs.
 
     Newlines are preserved (paragraph structure feeds the chunker) but runs of
     three or more collapse to a single blank line.
     """
-    text = text.replace("\x00", "")
+    text = plain_letters(text).replace("\x00", "")
     text = _CARRIAGE_RETURNS.sub("\n", text)
     text = _SPACES.sub(" ", text)
     text = _SPACES_AROUND_NEWLINES.sub("\n", text)
@@ -49,7 +51,7 @@ def extract_pages(document) -> list[tuple[int, str]]:
         raw_pages = [_decode_utf8(data)]
     pages = []
     for number, raw in enumerate(raw_pages, start=1):
-        text = normalize_whitespace(raw)
+        text = normalize_text(raw)
         if text:
             pages.append((number, text))
     if not pages:
@@ -60,15 +62,21 @@ def extract_pages(document) -> list[tuple[int, str]]:
 
 
 def _extract_pdf_pages(data: bytes) -> list[str]:
-    try:
-        reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
-            raise PermanentProcessingError("The PDF is encrypted and cannot be read.")
-        return [page.extract_text() or "" for page in reader.pages]
-    except PermanentProcessingError:
-        raise
-    except (PyPdfError, ValueError, KeyError, IndexError, EOFError) as exc:
-        raise PermanentProcessingError("The PDF is corrupt or unreadable.") from exc
+    """Read the pages in a separate process.
+
+    PDFium is native code and the file is untrusted. A crash or a decompression
+    bomb must fail this document, not the worker.
+    """
+    reader = subprocess.run(
+        [sys.executable, "-m", "apps.documents.pdf"],
+        input=data,
+        stdout=subprocess.PIPE,
+        cwd=settings.BASE_DIR,
+    )
+    result = json.loads(reader.stdout) if reader.returncode == 0 else {}
+    if "pages" not in result:
+        raise PermanentProcessingError(result.get("error", "The PDF is corrupt or unreadable."))
+    return result["pages"]
 
 
 def _read_file(document) -> bytes:
