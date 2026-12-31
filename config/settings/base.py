@@ -251,8 +251,8 @@ RETRIEVAL_MIN_SCORE = float(os.environ.get("RETRIEVAL_MIN_SCORE", "0.3"))
 QUERY_MAX_LENGTH = int(os.environ.get("QUERY_MAX_LENGTH", "2000"))
 
 # Search and chat can be configured independently.
-SEARCH_MODE = os.environ.get("SEARCH_MODE", "hybrid")
-RETRIEVAL_MODE = os.environ.get("RETRIEVAL_MODE", "hybrid")
+SEARCH_MODE = os.environ.get("SEARCH_MODE") or "hybrid"
+RETRIEVAL_MODE = os.environ.get("RETRIEVAL_MODE") or "hybrid"
 CHAT_RERANK_ENABLED = _env_bool("CHAT_RERANK_ENABLED", default=False)
 # Hybrid hits the cross-encoder scores before chat keeps RETRIEVAL_TOP_K of them.
 CHAT_RERANK_CANDIDATES = int(os.environ.get("CHAT_RERANK_CANDIDATES", "10"))

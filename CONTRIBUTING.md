@@ -66,6 +66,12 @@ artifact, review the version changes and commit `requirements.lock` on the PR.
 Run the workflow manually to refresh pins within the existing ranges. `uv` is
 only needed to resolve the lock; installation uses pip.
 
+The lock is audited on every push and once a day, because advisories and fixed
+releases appear without a change here. If an advisory has no fixed release and
+the affected code is never used, accept it with that reason in
+[scripts/audit_dependencies.py](scripts/audit_dependencies.py). The audit fails
+again when a fix is out.
+
 ### Git hooks
 
 `make precommit` (or `pip install pre-commit && pre-commit install`) installs
