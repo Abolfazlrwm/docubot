@@ -239,9 +239,11 @@ PROCESSING_STALE_AFTER_SECONDS = int(
 # Vector dimensions of the configured embedding model.
 EMBEDDING_DIMENSIONS = int(os.environ.get("EMBEDDING_DIMENSIONS", "384"))
 
-# Text chunking for embedding.
-CHUNK_SIZE = int(os.environ.get("CHUNK_SIZE", "1000"))
-CHUNK_OVERLAP = int(os.environ.get("CHUNK_OVERLAP", "200"))
+# Text chunking for embedding. The default model reads the first 128 tokens of a
+# chunk, about 550 characters of English or Persian. The rest would not be searchable
+# by meaning.
+CHUNK_SIZE = int(os.environ.get("CHUNK_SIZE", "550"))
+CHUNK_OVERLAP = int(os.environ.get("CHUNK_OVERLAP", "100"))
 
 # Retrieval / search.
 RETRIEVAL_TOP_K = int(os.environ.get("RETRIEVAL_TOP_K", "5"))

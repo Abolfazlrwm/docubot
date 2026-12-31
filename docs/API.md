@@ -186,7 +186,7 @@ None is a probability. See the [retrieval evaluation](../README.md#retrieval-eva
 for a comparison on the same English and Persian queries.
 
 Keyword search skips common English and Persian words and returns passages that
-contain at least 30% of the others, best match first. Persian and Arabic forms
+contain at least 25% of the others, best match first. Persian and Arabic forms
 of the same letter or digit match each other. Quote a phrase (`"vacation policy"`)
 or exclude a word with a minus (`vacation -unpaid`) to switch to websearch
 syntax. It requires every word that is not joined with `or`. To require two

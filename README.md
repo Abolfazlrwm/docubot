@@ -26,7 +26,7 @@ questions that have an answer:
 | `hybrid` | 0.6587 | 0.8413 | 0.8942 | 0.7998 | 0.8130 |
 | `hybrid`, reranked | 0.8173 | 0.9038 | 0.9279 | 0.9066 | 0.9065 |
 
-Keyword search looks for passages with at least 30% of the question's content
+Keyword search looks for passages with at least 25% of the question's content
 words and ignores Persian spelling variants. It used to require every word. In
 the [first run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865)
 on the same questions, hybrid had a Recall@5 of 0.7740 and an MRR@5 of

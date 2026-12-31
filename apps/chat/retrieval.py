@@ -22,7 +22,7 @@ from apps.documents.spelling import fold_spelling
 
 # Chosen on the dev questions. A lower share admits passages that only have a word
 # or two in common; a higher one loses matches in the original evaluation.
-MIN_WORD_SHARE = 0.3
+MIN_WORD_SHARE = 0.25
 # Longer than any real question, short enough to keep the SQL expression shallow.
 MAX_QUERY_WORDS = 32
 _EXPLICIT_SYNTAX = re.compile(r'"|(?:^|\s)-\w')
