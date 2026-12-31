@@ -267,6 +267,9 @@ HYBRID_CANDIDATE_MULTIPLIER = int(os.environ.get("HYBRID_CANDIDATE_MULTIPLIER", 
 # RRF constant: dampens the advantage of the very top ranks (standard 60).
 HYBRID_RRF_K = int(os.environ.get("HYBRID_RRF_K", "60"))
 
+# Vector search compares every chunk it may return. Beyond this many it uses the
+# HNSW index, which is faster but approximate.
+EXACT_SEARCH_CHUNKS = int(os.environ.get("EXACT_SEARCH_CHUNKS", "20000"))
 # pgvector HNSW tuning. On pgvector >= 0.8.0 iterative scans are enabled inside
 # the retrieval transaction so owner filters can still return enough rows;
 # hnsw.ef_search below is only used on older pgvector versions.

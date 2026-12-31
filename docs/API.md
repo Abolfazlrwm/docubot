@@ -173,7 +173,7 @@ caller's `ready` documents are ever searched.
 
 | Mode | Signal | Best for |
 | --- | --- | --- |
-| `vector` | pgvector HNSW, cosine similarity | meaning (“time off rules”) |
+| `vector` | pgvector, cosine similarity | meaning (“time off rules”) |
 | `keyword` | Postgres FTS over a generated `tsvector` (GIN) | shared words, error codes, part numbers, names |
 | `hybrid` | both, fused with Reciprocal Rank Fusion (k=60) | combines literal matches and semantic results |
 
