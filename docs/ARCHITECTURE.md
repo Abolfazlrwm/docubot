@@ -41,7 +41,7 @@ POST /documents/            worker                            Postgres
       ├─ Document(pending)     │                                  │
       └─ on_commit ── delay ─► claim: pending→processing          │
                                ├─ extract text by format          │
-                               ├─ chunk (1000c, 200 overlap)      │
+                               ├─ chunk (550c, 100 overlap)       │
                                ├─ embed (batches of 32)           │
                                └─ delete old chunks + bulk_create ─► Chunk(vector 384)
                                   ready  (or failed + message)
@@ -104,9 +104,15 @@ that document. The process is not a sandbox: it has the worker's permissions.
 
 A pure recursive splitter with no I/O: paragraphs → lines → sentences → words →
 hard cut, keeping trailing separators so merged chunks stay readable, and
-packing with overlap (default 1000/200 chars). Sentence separators include
+packing with overlap (default 550/100 chars). Sentence separators include
 Persian/Arabic punctuation (`؟ ؛ ۔`) because the default embedding model is
 multilingual and Persian documents are a first-class use case.
+
+The default model reads 128 tokens, about 550 characters of English or Persian,
+and ignores the rest of a chunk. With the earlier limit of 1000 characters that
+cut 92% of the dev chunks. On the dev questions, limits from 450 to 800 score
+about the same and 1000 is worse. A model with a larger window can take longer
+chunks: change `CHUNK_SIZE` and run `reembed_documents`.
 
 ## Chat: from question to cited answer
 
@@ -119,7 +125,7 @@ The cosine threshold applies to the vector pool before fusion, not to keyword
 rank or the combined score.
 
 Keyword search drops common English and Persian words (`keywords.py`) and keeps
-passages that contain at least 30% of the rest. Without that floor, a passage
+passages that contain at least 25% of the rest. Without that floor, a passage
 that shares one word would weigh as much in the fusion as a close vector match.
 The share was chosen on the [dev questions](../evaluation/v2/README.md). Quotes
 or a leading minus switch to PostgreSQL's websearch syntax instead.
@@ -172,12 +178,13 @@ score. The cross-encoder sees the retrieval query after any rewrite and only
 passages that user may search. The search endpoint does not change, so chat can
 cite a passage that search ranks lower.
 
-Cost keeps it off by default. On six CPU types in GitHub Actions, ten
-candidates took a median of 1.2 to 4.9 seconds with two threads, against 15 to
-25 milliseconds for the hybrid search. The slowest one lacks AVX-512 VNNI. Time
-grows with the number of candidates. Each web process needs about 1 GB more
-memory, and its threads share the model. Three smaller multilingual models were
-faster but ranked the dev questions clearly worse. See the
+Cost keeps it off by default. In GitHub Actions, ten candidates took a median of
+0.7 and 1.5 seconds on two CPU types with two threads, against 15 to 25
+milliseconds for the hybrid search. With the earlier chunks of 1000 characters, six
+CPU types ranged from 1.2 to 4.9 seconds. The slowest one lacks AVX-512 VNNI. Time
+grows with the number and length of the candidates. Each web process needs about
+1 GB more memory, and its threads share the model. Three smaller multilingual
+models were faster but ranked the dev questions clearly worse. See the
 [held-out results](../evaluation/v2/README.md#results) for what it gains.
 
 Before enabling it, provision a FastEmbed cache for `BAAI/bge-reranker-v2-m3-int8`

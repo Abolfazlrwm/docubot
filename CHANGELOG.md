@@ -11,6 +11,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Read PDFs with PDFium (`pypdfium2`) instead of pypdf, in a separate process
   with a memory limit. A file that crashes it fails as unreadable and does not
   stop the worker.
+- Split documents into chunks of 550 characters with an overlap of 100, instead
+  of 1000 and 200. The default embedding model reads 128 tokens and ignored the
+  end of most longer chunks. Recall@5 on the
+  [held-out questions](evaluation/v2/README.md#results) rose from 0.8942 to
+  0.9519 for hybrid search and from 0.7740 to 0.8846 for vector search.
+- Match keyword and hybrid queries on 25% of their content words instead of 30%.
+  Shorter chunks contain fewer of them.
 
 ### Fixed
 
@@ -36,9 +43,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Upgrade
 
-- Stored passages keep the old text. Run `python manage.py reembed_documents` in
-  the web container to read all ready documents again. A document is not
-  searchable until the worker has finished it.
+- Remove `CHUNK_SIZE=1000` and `CHUNK_OVERLAP=200` from an `.env` that was copied
+  from an older `.env.example`. They override the new defaults.
+- Then run `python manage.py reembed_documents` in the web container to read all
+  ready documents again. Stored passages keep their old text and size until then.
+  A document is not searchable until the worker has finished it.
 
 ## [1.7.0] — 2026-12-31
 

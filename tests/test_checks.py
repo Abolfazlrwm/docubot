@@ -1,3 +1,4 @@
+import re
 import runpy
 
 import pytest
@@ -20,3 +21,12 @@ def test_blank_mode_means_the_default(monkeypatch):
     monkeypatch.setenv("RETRIEVAL_MODE", "")
     configured = runpy.run_path(base.__file__)
     assert configured["SEARCH_MODE"] == configured["RETRIEVAL_MODE"] == "hybrid"
+
+
+def test_example_file_shows_the_defaults(monkeypatch):
+    example = (base.BASE_DIR / ".env.example").read_text(encoding="utf-8")
+    shown = dict(re.findall(r"^# ([A-Z_]+)=(\S+)$", example, re.MULTILINE))
+    for name in shown:
+        monkeypatch.delenv(name, raising=False)
+    defaults = runpy.run_path(base.__file__)
+    assert shown == {name: str(defaults[name]) for name in shown}
