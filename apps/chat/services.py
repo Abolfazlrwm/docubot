@@ -69,14 +69,17 @@ def _chat_passages(
 ) -> list[RetrievedChunk]:
     query = rewrite_question(conversation, question)
     mode = mode or settings.RETRIEVAL_MODE
-    hits = retrieve(user, query, document_ids=document_ids, mode=mode)
     if not settings.CHAT_RERANK_ENABLED or mode != HYBRID_MODE:
-        return hits
+        return retrieve(user, query, document_ids=document_ids, mode=mode)
+
+    limit = settings.RETRIEVAL_TOP_K
+    candidates = max(settings.CHAT_RERANK_CANDIDATES, limit)
+    hits = retrieve(user, query, top_k=candidates, document_ids=document_ids, mode=mode)
     try:
-        return rerank(query, hits)
+        hits = rerank(query, hits)
     except RerankingError as exc:
         logger.warning("%s; keeping hybrid order", exc)
-        return hits
+    return hits[:limit]
 
 
 def ask_question(

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import time
 from collections import Counter
 from pathlib import Path
 from statistics import fmean
@@ -70,7 +71,7 @@ def page_ids(hits: list[RetrievedChunk]) -> list[str]:
 
 
 def evaluate(
-    documents: dict[str, list[str]], questions: list[dict], k: int, *, compare_reranker: bool
+    documents: dict[str, list[str]], questions: list[dict], k: int, *, rerank_candidates: int = 0
 ) -> list[dict]:
     from django.contrib.auth import get_user_model
 
@@ -95,13 +96,18 @@ def evaluate(
             Chunk.objects.bulk_create(build_chunks(document, pages))
 
         for question in questions:
-            ranked = {}
+            query = question["query"]
+            ranked, elapsed = {}, {}
             for mode in MODES:
-                hits = retrieve(owner, question["query"], top_k=k, mode=mode)
-                ranked[mode] = page_ids(hits)
-                if mode == HYBRID_MODE and compare_reranker:
-                    ranked[RERANKED] = page_ids(rerank(question["query"], hits))
-            rows.append({**question, "ranked": ranked})
+                started = time.perf_counter()
+                ranked[mode] = page_ids(retrieve(owner, query, top_k=k, mode=mode))
+                elapsed[mode] = time.perf_counter() - started
+            if rerank_candidates:
+                hits = retrieve(owner, query, top_k=rerank_candidates, mode=HYBRID_MODE)
+                started = time.perf_counter()
+                ranked[RERANKED] = page_ids(rerank(query, hits)[:k])
+                elapsed["reranking"] = time.perf_counter() - started
+            rows.append({**question, "ranked": ranked, "seconds": elapsed})
         transaction.set_rollback(True)
     return rows
 
@@ -163,7 +169,7 @@ def start_evaluation() -> tuple[str, ...]:
     return (*MODES, RERANKED)
 
 
-def write_report(name: str, raw: bytes, k: int, summary: dict, rows: list[dict]) -> dict:
+def write_report(name: str, raw: bytes, k: int, summary: dict, rows: list[dict], **details) -> dict:
     env = os.environ
     report = {
         "run": f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/"
@@ -178,6 +184,7 @@ def write_report(name: str, raw: bytes, k: int, summary: dict, rows: list[dict])
         "candidate_multiplier": settings.HYBRID_CANDIDATE_MULTIPLIER,
         "chunk_size": settings.CHUNK_SIZE,
         "overlap": settings.CHUNK_OVERLAP,
+        **details,
         "summary": summary,
         "queries": rows,
     }
@@ -197,7 +204,8 @@ def main() -> None:
     validate_corpus(**corpus)
     k = settings.RETRIEVAL_TOP_K
     compare = RERANKED in modes
-    rows = evaluate(**corpus, k=k, compare_reranker=compare)
+    # The first comparison reranked the same k hits. Keep it comparable.
+    rows = evaluate(**corpus, k=k, rerank_candidates=k if compare else 0)
     report = write_report("retrieval.json", raw, k, summarize(rows, k, modes), rows)
     check_baseline(report, json.loads(BASELINE.read_bytes()))
     if compare:

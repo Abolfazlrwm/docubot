@@ -80,8 +80,14 @@ def test_prompt_saved_sources_and_citations_follow_the_reranked_order(
         reply = services.ask_question(user, conversation, "Where?", document_ids=[10, 20])
         payload = MessageSerializer(reply).data
 
-    retrieve.assert_called_once_with(user, query, document_ids=[10, 20], mode="hybrid")
-    encoder.rerank.assert_called_once_with(query, [item.content for item in hits], batch_size=4)
+    retrieve.assert_called_once_with(
+        user,
+        query,
+        top_k=settings.CHAT_RERANK_CANDIDATES,
+        document_ids=[10, 20],
+        mode="hybrid",
+    )
+    encoder.rerank.assert_called_once_with(query, [item.content for item in hits], batch_size=1)
     reply = conversation.messages.get(role=Message.Role.ASSISTANT)
     assert "east desk" in reply.content
     assert reply.sources == payload["sources"]
@@ -89,6 +95,19 @@ def test_prompt_saved_sources_and_citations_follow_the_reranked_order(
     assert [s["score"] for s in reply.sources] == [hits[1].score, hits[0].score]
     citation = payload["citations"][0]
     assert (citation["number"], citation["document_id"], citation["page"]) == (1, 20, 7)
+
+
+@pytest.mark.parametrize(("candidates", "page"), [(2, 7), (0, 4)])
+def test_chat_keeps_the_best_of_a_larger_candidate_pool(
+    user, hits, encoder, settings, monkeypatch, candidates, page
+):
+    settings.CHAT_RERANK_ENABLED = True
+    settings.CHAT_RERANK_CANDIDATES = candidates
+    settings.RETRIEVAL_TOP_K = 1
+    monkeypatch.setattr(services, "retrieve", lambda *_, top_k, **__: hits[:top_k])
+    conversation = Conversation.objects.create(owner=user)
+    reply = services.ask_question(user, conversation, "Where?", mode="hybrid")
+    assert [source["page"] for source in reply.sources] == [page]
 
 
 @pytest.mark.parametrize(

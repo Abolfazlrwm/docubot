@@ -254,6 +254,8 @@ QUERY_MAX_LENGTH = int(os.environ.get("QUERY_MAX_LENGTH", "2000"))
 SEARCH_MODE = os.environ.get("SEARCH_MODE", "hybrid")
 RETRIEVAL_MODE = os.environ.get("RETRIEVAL_MODE", "hybrid")
 CHAT_RERANK_ENABLED = _env_bool("CHAT_RERANK_ENABLED", default=False)
+# Hybrid hits the cross-encoder scores before chat keeps RETRIEVAL_TOP_K of them.
+CHAT_RERANK_CANDIDATES = int(os.environ.get("CHAT_RERANK_CANDIDATES", "10"))
 RERANKER_CACHE_DIR = os.environ.get("RERANKER_CACHE_DIR", "")
 # Postgres text-search configuration. "simple" lowercases and splits but does
 # not stem, which behaves uniformly across languages (English and Persian alike).

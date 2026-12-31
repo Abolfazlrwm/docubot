@@ -5,9 +5,10 @@ import math
 import os
 import sys
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, median, quantiles
 
 import django
+from django.conf import settings
 
 from scripts.evaluate_retrieval import (
     LANGUAGES,
@@ -77,6 +78,26 @@ def summarize(rows: list[dict], modes: tuple[str, ...]) -> dict:
     return summary
 
 
+def latency(rows: list[dict]) -> dict:
+    """Milliseconds per question. The first one also loads the models, so leave it out."""
+    result = {}
+    for step in rows[0]["seconds"]:
+        values = [row["seconds"][step] * 1000 for row in rows[1:]]
+        result[step] = {"p50": round(median(values)), "p95": round(quantiles(values, n=20)[-1])}
+    return result
+
+
+def runner() -> dict:
+    """Latency and int8 scores depend on the CPU of the CI runner."""
+    import resource
+
+    info = Path("/proc/cpuinfo").read_text()
+    return {
+        "cpu": info.split("model name", 1)[1].split(":", 1)[1].split("\n", 1)[0].strip(),
+        "peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
+    }
+
+
 def main(split: str) -> None:
     modes = start_evaluation()
     raw = (DATA / f"{split}.json").read_bytes()
@@ -95,8 +116,15 @@ def main(split: str) -> None:
         }
         for question in corpus["questions"]
     ]
-    rows = evaluate(documents, questions, K, compare_reranker=RERANKED in modes)
-    report = write_report(f"retrieval-v2-{split}.json", raw, K, summarize(rows, modes), rows)
+    details = {}
+    if RERANKED in modes:
+        details["rerank_candidates"] = settings.CHAT_RERANK_CANDIDATES
+    rows = evaluate(documents, questions, K, **details)
+    details |= {"latency_ms": latency(rows), **runner()}
+    for row in rows:
+        del row["seconds"]
+    name = f"retrieval-v2-{split}.json"
+    report = write_report(name, raw, K, summarize(rows, modes), rows, **details)
     if split == "dev":
         check_baseline(report, json.loads((DATA / "dev-results.json").read_bytes()), METRICS)
 

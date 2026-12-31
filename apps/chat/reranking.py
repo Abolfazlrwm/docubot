@@ -32,7 +32,9 @@ def rerank(query: str, hits: list[RetrievedChunk]) -> list[RetrievedChunk]:
         # lru_cache alone can load the weights twice on concurrent first requests.
         with _load_lock:
             encoder = _load_encoder(settings.RERANKER_CACHE_DIR or None)
-        scores = [float(score) for score in encoder.rerank(query, texts, batch_size=4)]
+        # Batches pad short passages, which is slower on a CPU. With int8 weights they
+        # also let one passage affect another's score.
+        scores = [float(score) for score in encoder.rerank(query, texts, batch_size=1)]
     except Exception as exc:
         raise RerankingError(f"Cross-encoder failed ({type(exc).__name__})") from exc
 

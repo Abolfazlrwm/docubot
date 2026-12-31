@@ -9,7 +9,7 @@ import pytest
 
 from apps.chat.ranking import MODES
 from scripts.evaluate_retrieval import RERANKED, check_baseline
-from scripts.evaluate_retrieval_v2 import DATA, METRICS, score, summarize
+from scripts.evaluate_retrieval_v2 import DATA, METRICS, latency, score, summarize
 
 
 def load(name):
@@ -100,6 +100,11 @@ def test_unanswerable_questions_are_counted_but_not_scored():
     assert summary["fa"]["near_miss_first"] == {"vector": 0}
     assert summary["all"]["no_hits"] == {"vector": 0}
     assert summary["all"]["unanswerable"] == {"queries": 2, "no_hits": {"vector": 1}}
+
+
+def test_latency_leaves_out_the_question_that_loads_the_models():
+    rows = [{"seconds": {"reranking": seconds}} for seconds in (9.0, *[0.05] * 30)]
+    assert latency(rows) == {"reranking": {"p50": 50, "p95": 50}}
 
 
 @pytest.mark.parametrize("split", ["dev", "test"])
