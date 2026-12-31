@@ -89,7 +89,20 @@ multilingual and Persian documents are a first-class use case.
 uses Postgres full-text rank; vector search uses cosine distance. In hybrid
 mode both return a candidate pool (by default three times the result limit).
 The cosine threshold applies to the vector pool before fusion, not to keyword
-rank or the combined score. The query below is the vector part only:
+rank or the combined score.
+
+Keyword search drops common English and Persian words (`keywords.py`) and keeps
+passages that contain at least 30% of the rest. Without that floor, a passage
+that shares one word would weigh as much in the fusion as a close vector match.
+The share was chosen on the [dev questions](../evaluation/v2/README.md). Quotes
+or a leading minus switch to PostgreSQL's websearch syntax instead.
+
+The generated `search` column folds Persian and Arabic letter variants, digits,
+short vowels and the zero-width joiner before `to_tsvector`. `spelling.py` holds
+the table for both the column and the query, so changing it takes a migration
+that rebuilds the column.
+
+The query below is the vector part only:
 
 ```sql
 SELECT ..., (embedding <=> $query) AS distance

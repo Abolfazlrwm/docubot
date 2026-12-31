@@ -15,25 +15,29 @@ such as `[1]` points to a passage and its source page.
 
 The test set asks 120 held-out questions, half in English and half in Persian,
 over 73 pages of the Open Source Guides and the Kubernetes docs. The
-[first run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865)
+[latest run](https://github.com/Abolfazlrwm/docubot/actions/runs/52909023477)
 used multilingual MiniLM and the default settings. Scores average the 104
 questions that have an answer:
 
 | Mode | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `vector` | 0.5240 | 0.7115 | 0.7740 | 0.6723 | 0.6773 |
-| `keyword` | 0.0096 | 0.0096 | 0.0096 | 0.0096 | 0.0096 |
-| `hybrid` | 0.5337 | 0.7115 | 0.7740 | 0.6771 | 0.6808 |
-| `hybrid`, reranked | 0.6875 | 0.7644 | 0.7740 | 0.7792 | 0.7594 |
+| `keyword` | 0.5192 | 0.6442 | 0.6442 | 0.6170 | 0.6093 |
+| `hybrid` | 0.6587 | 0.8413 | 0.8942 | 0.7998 | 0.8130 |
+| `hybrid`, reranked | 0.7837 | 0.8846 | 0.8942 | 0.8774 | 0.8758 |
 
-Keyword search only returns passages that contain every word of the query. One
-question matched, so hybrid is nearly the same as vector here. It helps with
-exact codes: in the [first evaluation](evaluation/baseline.json) it found the
-`LUMA4827` page that vector search missed. Hybrid is the default for search and
-chat. Request `"mode":"vector"` if you rely on cosine scores.
+Keyword search looks for passages with at least 30% of the question's content
+words and ignores Persian spelling variants. It used to require every word. In
+the [first run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865)
+on the same questions, hybrid had a Recall@5 of 0.7740 and an MRR@5 of
+0.6771. The new rule was chosen on a [separate set](evaluation/v2/dev.json).
+
+Hybrid is the default for search and chat. It also finds exact codes such as
+`LUMA4827` that vector search [missed](evaluation/baseline.json). Request
+`"mode":"vector"` if you rely on cosine scores.
 
 Reordering the same five hybrid hits with a cross-encoder moved the first
-correct page up for 19 questions and down for 3. It cannot recover missing
+correct page up for 16 questions and down for 2. It cannot recover missing
 pages. [Chat reranking](docs/ARCHITECTURE.md#optional-chat-reranking) is off by
 default, and this run did not measure its latency.
 
@@ -41,10 +45,9 @@ The other 16 questions have no answer in these pages. Vector and hybrid search
 returned passages for all of them, so a hit is not proof that an answer exists.
 
 One annotator labelled the questions and nobody else has reviewed them. See the
-[labels, scoring and limits](evaluation/v2/README.md). CI checks a separate
-[tuning set](evaluation/v2/dev.json) and the original [32 questions](evaluation/corpus.json)
-about short fictional pages for regressions. Hybrid finds every relevant page
-in the original set, so that set hid these misses.
+[labels, scoring and limits](evaluation/v2/README.md). CI checks the separate
+set and the original [32 questions](evaluation/corpus.json) about short
+fictional pages for regressions.
 
 ## Quickstart
 

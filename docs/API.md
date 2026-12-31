@@ -174,7 +174,7 @@ caller's `ready` documents are ever searched.
 | Mode | Signal | Best for |
 | --- | --- | --- |
 | `vector` | pgvector HNSW, cosine similarity | meaning (“time off rules”) |
-| `keyword` | Postgres FTS over a generated `tsvector` (GIN) | literal terms: error codes, part numbers, names |
+| `keyword` | Postgres FTS over a generated `tsvector` (GIN) | shared words, error codes, part numbers, names |
 | `hybrid` | both, fused with Reciprocal Rank Fusion (k=60) | combines literal matches and semantic results |
 
 An omitted or null `mode` uses `SEARCH_MODE` for search and `RETRIEVAL_MODE`
@@ -185,9 +185,12 @@ Scores use different scales: cosine similarity, text rank or a fusion weight.
 None is a probability. See the [retrieval evaluation](../README.md#retrieval-evaluation)
 for a comparison on the same English and Persian queries.
 
-Keyword queries accept websearch syntax: quote phrases (`"vacation policy"`),
-exclude with a minus (`vacation -unpaid`). A passage must contain all remaining
-words unless you join them with `or`, so full questions rarely match.
+Keyword search skips common English and Persian words and returns passages that
+contain at least 30% of the others, best match first. Persian and Arabic forms
+of the same letter or digit match each other. Quote a phrase (`"vacation policy"`)
+or exclude a word with a minus (`vacation -unpaid`) to switch to websearch
+syntax. It requires every word that is not joined with `or`. To require two
+separate words, quote each one: `"vacation" "policy"`.
 
 ## Chat
 
