@@ -24,8 +24,8 @@ DocuBot is a multi-tenant API, and isolation is designed in rather than bolted o
 - **Tenancy is enforced at the query layer.** Every document/chunk/conversation
   queryset is filtered by the authenticated owner; foreign ids 404 exactly like
   nonexistent ones, so ids cannot be enumerated.
-- **Retrieval cannot leak across owners.** Vector search runs a single SQL query
-  whose `WHERE document.owner = request.user` clause is part of the scan, not an
+- **Retrieval cannot leak across owners.** Every SQL query of a search has a
+  `WHERE document.owner = request.user` clause. It is part of the scan, not an
   afterthought. Injected `document_ids` can only ever narrow the caller's own set.
 - **JWT rotation + blacklist**: refresh tokens rotate on every use; used refresh
   tokens are blacklisted. `POST /auth/logout/` revokes a session's refresh

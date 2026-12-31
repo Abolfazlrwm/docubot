@@ -25,8 +25,6 @@ from apps.documents.spelling import fold_spelling
 MIN_WORD_SHARE = 0.25
 # Longer than any real question, short enough to keep the SQL expression shallow.
 MAX_QUERY_WORDS = 32
-# The index misses some close chunks. A longer list brings most of them back.
-HNSW_OVERSAMPLING = 8
 _EXPLICIT_SYNTAX = re.compile(r'"|(?:^|\s)-\w')
 
 
@@ -45,14 +43,13 @@ def _tune_hnsw_for_filtered_queries(cursor) -> None:
 
     HNSW walks the graph first and applies the SQL filter to the candidates
     afterwards, so selective filters can legitimately return fewer rows than
-    requested. pgvector >= 0.8.0 fixes this with iterative scans; on older
-    versions the only lever is a larger ef_search.
+    requested. A long candidate list leaves more of them, and pgvector >= 0.8.0
+    can also resume the scan.
     """
+    cursor.execute("SET LOCAL hnsw.ef_search = %s", [settings.HNSW_EF_SEARCH])
     if _pgvector_version() >= (0, 8):
         cursor.execute("SET LOCAL hnsw.iterative_scan = %s", [settings.HNSW_ITERATIVE_SCAN])
         cursor.execute("SET LOCAL hnsw.max_scan_tuples = %s", [settings.HNSW_MAX_SCAN_TUPLES])
-    else:
-        cursor.execute("SET LOCAL hnsw.ef_search = %s", [settings.HNSW_EF_SEARCH])
 
 
 def _base_filters(user, document_ids: list[int] | None) -> dict:
@@ -123,8 +120,8 @@ def _vector_search(
     if chunks[limit : limit + 1].exists():
         with transaction.atomic(), connection.cursor() as cursor:
             _tune_hnsw_for_filtered_queries(cursor)
-            rows = _nearest(chunks, distance, top_k * HNSW_OVERSAMPLING)
-        # Iterative scans return rows only roughly in order.
+            rows = _nearest(chunks, distance, top_k)
+        # A resumed scan returns rows only roughly in order.
         rows.sort(key=lambda chunk: chunk.distance)
     else:
         # The index serves only the bare distance, so this compares every chunk.
@@ -139,7 +136,7 @@ def _vector_search(
             score=1.0 - chunk.distance,
             page=chunk.page,
         )
-        for chunk in rows[:top_k]
+        for chunk in rows
     ]
 
 

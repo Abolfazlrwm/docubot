@@ -95,7 +95,7 @@ class Chunk(models.Model):
         ]
         indexes = [
             models.Index(fields=["document"]),
-            # Approximate, so it only serves searches over EXACT_SEARCH_CHUNKS or more.
+            # Approximate, so it only serves searches over more than EXACT_SEARCH_CHUNKS.
             HnswIndex(
                 name="chunk_embedding_hnsw",
                 fields=["embedding"],

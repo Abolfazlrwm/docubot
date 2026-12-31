@@ -130,6 +130,35 @@ The scripts for this check are not in the repository. One page from seven of the
 tools is a [regression test](../../tests/files/persian). In every one of those
 files, 1.7.0 turned ۱۴ days into ۴۱.
 
+## Many users in one table
+
+Each split is indexed alone. A separate check filled one table with 100,000
+chunks of the Kubernetes docs and the Open Source Guides in many languages, gave
+four users between 1,000 and 30,000 of them and asked the 120 dev questions
+([run](https://github.com/Abolfazlrwm/docubot/actions/runs/52990010505)).
+"Found" is the share of the five closest chunks that vector search returned among
+its first five, "worst" the lowest share for one question. The time is the median
+for a hybrid search without embedding the question. For the current version, the
+table was first rewritten in its new layout.
+
+| Chunks of the user | Found, 1.8.0 | Worst | Found, now | Worst | Time, 1.8.0 | Time, now |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,075 | 1.000 | 1.0 | 1.000 | 1.0 | 8.3 ms | 6.6 ms |
+| 3,016 | 1.000 | 1.0 | 1.000 | 1.0 | 12.6 ms | 8.7 ms |
+| 9,969 | 0.913 | 0.0 | 1.000 | 1.0 | 14.1 ms | 19.4 ms |
+| 29,854 | 0.913 | 0.0 | 1.000 | 1.0 | 11.9 ms | 31.7 ms |
+
+The average scores hardly change. For the user with 9,969 chunks, hybrid nDCG@5
+was 0.7244 before and after. What disappears are questions for which vector
+search found none of the closest chunks.
+
+The last user has more than 20,000 chunks and still gets the approximate index.
+Its quality depends on how the index was built, so a
+[second run](https://github.com/Abolfazlrwm/docubot/actions/runs/52988568238)
+built it five times. With the candidate list of 1.8.0, every build returned at most
+two of the five closest chunks for one to three questions. With the current list,
+four builds had no such question and one build had one.
+
 ## Using the test split
 
 Tune on dev. When a change is finished, run the CI workflow with `held_out`

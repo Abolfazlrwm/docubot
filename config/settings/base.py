@@ -268,14 +268,14 @@ HYBRID_CANDIDATE_MULTIPLIER = int(os.environ.get("HYBRID_CANDIDATE_MULTIPLIER", 
 HYBRID_RRF_K = int(os.environ.get("HYBRID_RRF_K", "60"))
 
 # Vector search compares every chunk it may return. Beyond this many it uses the
-# HNSW index, which is faster but approximate.
+# HNSW index, which is faster but can miss close chunks.
 EXACT_SEARCH_CHUNKS = int(os.environ.get("EXACT_SEARCH_CHUNKS", "20000"))
-# pgvector HNSW tuning. On pgvector >= 0.8.0 iterative scans are enabled inside
-# the retrieval transaction so owner filters can still return enough rows;
-# hnsw.ef_search below is only used on older pgvector versions.
+# pgvector HNSW tuning. A longer candidate list (up to 1000) misses fewer chunks and
+# takes longer. On pgvector >= 0.8.0 iterative scans are enabled as well, so owner
+# filters can still return enough rows.
+HNSW_EF_SEARCH = int(os.environ.get("HNSW_EF_SEARCH", "800"))
 HNSW_ITERATIVE_SCAN = os.environ.get("HNSW_ITERATIVE_SCAN", "relaxed_order")
 HNSW_MAX_SCAN_TUPLES = int(os.environ.get("HNSW_MAX_SCAN_TUPLES", "20000"))
-HNSW_EF_SEARCH = int(os.environ.get("HNSW_EF_SEARCH", "40"))
 
 # LLM: "fake" (default, offline), "openai" (any OpenAI-compatible base URL),
 # "anthropic". Model names come from env only — nothing is hardcoded.
