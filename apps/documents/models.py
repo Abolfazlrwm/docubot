@@ -95,7 +95,7 @@ class Chunk(models.Model):
         ]
         indexes = [
             models.Index(fields=["document"]),
-            # ANN index; cosine distance everywhere. No index = sequential scan.
+            # Approximate, so it only serves searches over more than EXACT_SEARCH_CHUNKS.
             HnswIndex(
                 name="chunk_embedding_hnsw",
                 fields=["embedding"],

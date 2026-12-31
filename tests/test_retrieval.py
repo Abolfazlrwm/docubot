@@ -2,8 +2,10 @@
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
-from apps.chat.retrieval import _pgvector_version, retrieve
+from apps.chat.retrieval import retrieve
 from apps.common.ai.embeddings import FakeEmbeddingProvider
 from apps.documents.models import Chunk, Document
 
@@ -14,8 +16,8 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def vector_mode(settings):
-    """Pin the vector signal: this module tests cosine semantics and the HNSW
-    query budget. The keyword/hybrid signals have their own suite (test_hybrid)."""
+    """Pin the vector signal: this module tests cosine semantics and the query budget.
+    The keyword/hybrid signals have their own suite (test_hybrid)."""
     settings.RETRIEVAL_MODE = "vector"
 
 
@@ -142,15 +144,8 @@ class TestRetrieveOrdering:
 
         results = retrieve(user, "quick brown fox")
 
-        # HNSW is approximate: on a table full of rolled-back test rows the
-        # graph walk may surface only the nearest chunk (pgvector < 0.8 has no
-        # iterative scans to resupply filtered-out candidates). The nearest
-        # neighbour itself is always found — assert ordering whenever the
-        # runner-up also comes back.
-        assert results
-        assert "fox" in results[0].content.lower()
-        if len(results) == 2:
-            assert results[0].score > results[1].score
+        assert [r.chunk_index for r in results] == [0, 1]
+        assert results[0].score > results[1].score
 
 
 class TestRetrieveTopK:
@@ -258,20 +253,44 @@ class TestRetrieveReturnedFields:
 class TestRetrieveNoNPlusOne:
     """Retrieval should not cause N+1 queries."""
 
-    def test_select_related_document(self, user, django_assert_max_num_queries):
+    def test_select_related_document(self, user, django_assert_num_queries):
         make_document_with_chunks(user, "Doc", [f"chunk number {i} content" for i in range(10)])
-        retrieve(user, "content")  # warm the lru-cached pgvector version lookup
 
-        # Bounded regardless of the 10 chunks — proof there is no per-chunk
-        # N+1. Fixed budget: savepoint + release around the atomic block, one
-        # SET LOCAL per HNSW tuning knob (pgvector >= 0.8 exposes two knobs,
-        # iterative_scan + max_scan_tuples; older versions only ef_search) and
-        # the single SELECT with select_related.
-        gucs = 2 if _pgvector_version() >= (0, 8) else 1
-        with django_assert_max_num_queries(2 + gucs + 1):
+        # One query checks how many chunks there are to compare, one compares them.
+        with django_assert_num_queries(2):
             results = retrieve(user, "content")
             # Access document_title to force select_related
             _ = [r.document_title for r in results]
+
+
+class TestExactSearch:
+    """The index that all users share only serves searches over very many chunks."""
+
+    @pytest.mark.parametrize(
+        ("limit", "one_document", "indexed"),
+        [(6, False, False), (5, False, True), (5, True, False)],
+    )
+    def test_index_serves_only_large_searches(self, user, settings, limit, one_document, indexed):
+        settings.EXACT_SEARCH_CHUNKS = limit
+        documents = [
+            make_document_with_chunks(user, title, [f"{title} shared {i}" for i in range(3)])
+            for title in ("first", "second")
+        ]
+        document_ids = [documents[0].id] if one_document else None
+
+        with connection.cursor() as cursor:
+            # PostgreSQL would rather sort a table this small than open the index.
+            cursor.execute("SET LOCAL enable_sort = off")
+            with CaptureQueriesContext(connection) as queries:
+                results = retrieve(user, "shared", document_ids=document_ids, min_score=-1.0)
+            search = next(query["sql"] for query in queries if "<=>" in query["sql"])
+            cursor.execute(f"EXPLAIN {search}")
+            plan = "\n".join(row[0] for row in cursor.fetchall())
+
+        assert ("chunk_embedding_hnsw" in plan) is indexed
+        scores = [result.score for result in results]
+        assert len(scores) == (3 if one_document else 5)
+        assert scores == sorted(scores, reverse=True)
 
 
 class TestRetrieveHNSWIndexExists:

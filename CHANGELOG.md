@@ -6,6 +6,23 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Find the closest chunks in vector and hybrid search no matter what other users
+  store. The approximate index is shared, and in a table of 100,000 chunks it
+  missed 9% of the five closest for a user with 10,000. Searches over up to 20,000
+  chunks (`EXACT_SEARCH_CHUNKS`) now compare all of them. Larger ones still use the
+  index, with a longer candidate list. See the
+  [measurements](evaluation/v2/README.md#many-users-in-one-table).
+
+### Upgrade
+
+- Migration `documents.0009` changes a storage setting of the chunks table. It takes
+  no time and leaves existing rows alone. They get the faster layout when their
+  document is read again.
+- Remove `HNSW_EF_SEARCH=40` from an `.env` that was copied from an older
+  `.env.example`. It now applies to every pgvector version.
+
 ## [1.8.0] — 2026-12-31
 
 Persian and Arabic PDFs are read in the right order, and chunks are now about as

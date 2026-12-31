@@ -138,7 +138,7 @@ that rebuilds the column.
 The query below is the vector part only:
 
 ```sql
-SELECT ..., (embedding <=> $query) AS distance
+SELECT ..., (embedding <=> $query) + 0 AS distance
 FROM documents_chunk
 JOIN documents_document ON ...
 WHERE owner = :me AND status = 'ready'   -- tenancy + readiness INSIDE the scan
@@ -148,12 +148,19 @@ LIMIT :top_k;
 
 - **Tenancy is part of the scan**, not a post-filter: injected `document_ids`
   can only narrow the caller's own set, never widen it.
-- **HNSW and selective filters.** HNSW walks the graph first and applies SQL
-  filters to candidates afterwards, so a selective `WHERE` can legitimately
-  return fewer rows than asked. On pgvector ≥ 0.8 DocuBot enables
-  `hnsw.iterative_scan = relaxed_order` inside the retrieval transaction; on
-  older versions it raises `hnsw.ef_search` instead. The extension version is
-  looked up once per process.
+- **Exact up to 20,000 chunks.** With `+ 0`, PostgreSQL cannot use the HNSW index
+  and compares every chunk that passes the filter. The index covers all users and
+  applies the filter to its candidates afterwards, so other users' chunks decide
+  which of yours it finds. It [missed 9%](../evaluation/v2/README.md#many-users-in-one-table)
+  of the five closest chunks for a user with 10,000.
+- **HNSW beyond that.** Comparing more than `EXACT_SEARCH_CHUNKS` takes too long, so
+  larger searches drop the `+ 0`. They use a long candidate list (`HNSW_EF_SEARCH`)
+  and, on pgvector ≥ 0.8, iterative scans, which can return rows slightly out of
+  order. DocuBot sorts them again. The index can still miss close chunks.
+- **Whole rows.** PostgreSQL moves values out of rows over 2 KB, here mostly the
+  embeddings. The table raises that limit to one page (`toast_tuple_target`), so an
+  exact search finds them in place. Over 20,000 chunks it took
+  [32 ms instead of 60](https://github.com/Abolfazlrwm/docubot/actions/runs/52985656421).
 
 ### Combining rankings (`apps/chat/ranking.py`)
 

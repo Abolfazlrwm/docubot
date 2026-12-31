@@ -6,7 +6,7 @@ import re
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.db import connection, transaction
-from django.db.models import Case, F, When
+from django.db.models import Case, F, QuerySet, When
 from pgvector import Vector
 from pgvector.django import CosineDistance
 
@@ -43,14 +43,13 @@ def _tune_hnsw_for_filtered_queries(cursor) -> None:
 
     HNSW walks the graph first and applies the SQL filter to the candidates
     afterwards, so selective filters can legitimately return fewer rows than
-    requested. pgvector >= 0.8.0 fixes this with iterative scans; on older
-    versions the only lever is a larger ef_search.
+    requested. A long candidate list leaves more of them, and pgvector >= 0.8.0
+    can also resume the scan.
     """
+    cursor.execute("SET LOCAL hnsw.ef_search = %s", [settings.HNSW_EF_SEARCH])
     if _pgvector_version() >= (0, 8):
         cursor.execute("SET LOCAL hnsw.iterative_scan = %s", [settings.HNSW_ITERATIVE_SCAN])
         cursor.execute("SET LOCAL hnsw.max_scan_tuples = %s", [settings.HNSW_MAX_SCAN_TUPLES])
-    else:
-        cursor.execute("SET LOCAL hnsw.ef_search = %s", [settings.HNSW_EF_SEARCH])
 
 
 def _base_filters(user, document_ids: list[int] | None) -> dict:
@@ -96,34 +95,49 @@ def retrieve(
     return [hit for hit in hits if hit.score >= min_score]
 
 
+def _nearest(chunks: QuerySet[Chunk], distance, count: int) -> list[Chunk]:
+    return list(
+        chunks.annotate(distance=distance)
+        .order_by("distance")
+        .select_related("document")
+        .defer("embedding", "search")[:count]
+    )
+
+
 def _vector_search(
     user, query: str, *, top_k: int, document_ids: list[int] | None
 ) -> list[RetrievedChunk]:
-    """Cosine-similarity search over embeddings, best first (no score cutoff)."""
-    query_vector = get_embedding_provider().embed_query(query)
+    """Cosine-similarity search over embeddings, best first (no score cutoff).
 
-    with transaction.atomic():
-        with connection.cursor() as cursor:
+    All users share the HNSW index, so chunks of others crowd out some of the closest
+    ones. Only a search over very many chunks accepts that for the speed.
+    """
+    query_vector = get_embedding_provider().embed_query(query)
+    chunks = Chunk.objects.filter(**_base_filters(user, document_ids))
+    distance = CosineDistance("embedding", Vector(query_vector))
+    limit = settings.EXACT_SEARCH_CHUNKS
+
+    if chunks[limit : limit + 1].exists():
+        with transaction.atomic(), connection.cursor() as cursor:
             _tune_hnsw_for_filtered_queries(cursor)
-        rows = (
-            Chunk.objects.annotate(distance=CosineDistance("embedding", Vector(query_vector)))
-            .filter(**_base_filters(user, document_ids))
-            .order_by("distance")
-            .select_related("document")[:top_k]
+            rows = _nearest(chunks, distance, top_k)
+        # A resumed scan returns rows only roughly in order.
+        rows.sort(key=lambda chunk: chunk.distance)
+    else:
+        # The index serves only the bare distance, so this compares every chunk.
+        rows = _nearest(chunks, distance + 0.0, top_k)
+    return [
+        RetrievedChunk(
+            chunk_id=chunk.id,
+            document_id=chunk.document_id,
+            document_title=chunk.document.title,
+            chunk_index=chunk.chunk_index,
+            content=chunk.content,
+            score=1.0 - chunk.distance,
+            page=chunk.page,
         )
-        results = [
-            RetrievedChunk(
-                chunk_id=chunk.id,
-                document_id=chunk.document_id,
-                document_title=chunk.document.title,
-                chunk_index=chunk.chunk_index,
-                content=chunk.content,
-                score=1.0 - chunk.distance,
-                page=chunk.page,
-            )
-            for chunk in rows
-        ]
-    return results
+        for chunk in rows
+    ]
 
 
 def _keyword_terms(query: str) -> list[SearchQuery]:
