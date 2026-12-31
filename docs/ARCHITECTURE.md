@@ -145,12 +145,13 @@ score. The cross-encoder sees the retrieval query after any rewrite and only
 passages that user may search. The search endpoint does not change, so chat can
 cite a passage that search ranks lower.
 
-Cost keeps it off by default. On five CPU types in GitHub Actions, ten
-candidates took a median of 1.2 to 2.9 seconds with two threads, against 15 to
-25 milliseconds for the hybrid search. Time grows with the number of
-candidates. Each web process needs about 1 GB more memory. Three smaller
-multilingual models were faster but ranked the dev questions clearly worse. See
-the [held-out results](../evaluation/v2/README.md#results) for what it gains.
+Cost keeps it off by default. On six CPU types in GitHub Actions, ten
+candidates took a median of 1.2 to 4.9 seconds with two threads, against 15 to
+25 milliseconds for the hybrid search. The slowest one lacks AVX-512 VNNI. Time
+grows with the number of candidates. Each web process needs about 1 GB more
+memory, and its threads share the model. Three smaller multilingual models were
+faster but ranked the dev questions clearly worse. See the
+[held-out results](../evaluation/v2/README.md#results) for what it gains.
 
 Before enabling it, provision a FastEmbed cache for `BAAI/bge-reranker-v2-m3-int8`
 with the locked FastEmbed version. Set `RERANKER_CACHE_DIR` to the cache root
@@ -266,6 +267,14 @@ Include `127.0.0.1` in the hosts for the container health check.
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
+Gunicorn runs three web processes with eight threads each. A chat stream holds
+one thread and one PostgreSQL connection until the answer ends, so 24 requests
+can be open at once. Do not drop `--threads` from a custom command. With one
+thread per process, three open streams block every other request, including the
+health check, and an answer that outlasts `--timeout` is cut off. Raising the
+number of processes or threads also raises the connections PostgreSQL must
+accept.
+
 The web process mounts `uploads` read-write and the worker mounts it read-only.
 This volume is local to one Docker host. Run one Beat scheduler and use shared
 storage for a multi-host deployment. Terminate TLS at a reverse proxy in front
@@ -285,4 +294,4 @@ can still return HTTP 200 with a degraded worker. Check the response body.
 | SSE | streaming content parsed and asserted event-by-event |
 | Concurrent turns | Separate PostgreSQL connections for renames and overlapping requests |
 | CI | Python 3.12 and 3.14, PostgreSQL 16 with pgvector, Redis 7 with isolated test keys |
-| Production Compose | A normal upload and a missed publish must both become searchable via a real worker |
+| Production Compose | A normal upload and a missed publish must both become searchable via a real worker, and the API must answer while more requests are open than there are web processes |

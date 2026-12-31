@@ -34,6 +34,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Keep the production API responsive while chats stream. Three open streams used
+  to block every other request, and an answer that outlasted the Gunicorn
+  timeout was cut off. Each web process now has eight threads. Add `--threads 8`
+  to [custom commands](docs/ARCHITECTURE.md#production-compose) too.
 - Rank keyword hits with the stored search vector. The previous query parsed it
   again as English text, which could reorder or zero the scores.
 - Find Persian words in keyword search whether they use Persian or Arabic
