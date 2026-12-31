@@ -76,7 +76,7 @@ def evaluate(
     from django.contrib.auth import get_user_model
 
     from apps.chat.retrieval import retrieve
-    from apps.documents.extraction import normalize_whitespace
+    from apps.documents.extraction import normalize_text
     from apps.documents.models import Chunk, Document
     from apps.documents.services import build_chunks
 
@@ -92,7 +92,7 @@ def evaluate(
                 size_bytes=sum(len(text.encode()) for text in texts),
                 status=Document.Status.READY,
             )
-            pages = [(n, normalize_whitespace(text)) for n, text in enumerate(texts, 1)]
+            pages = [(n, normalize_text(text)) for n, text in enumerate(texts, 1)]
             Chunk.objects.bulk_create(build_chunks(document, pages))
 
         for question in questions:

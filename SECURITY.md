@@ -41,7 +41,8 @@ DocuBot is a multi-tenant API, and isolation is designed in rather than bolted o
 - **Health endpoint**: public by design, but it does not disclose the framework
   version to anonymous callers and rate-caps its broker ping through a cache.
 - Uploads must pass size, extension and content checks. DOCX processing reads
-  the manifest and bounded body XML without extracting files to disk. Markdown
+  the manifest and bounded body XML without extracting files to disk. PDFs are
+  read in a separate process with a memory limit, but without a sandbox. Markdown
   is text, not rendered HTML. See the [format limits](docs/API.md#documents).
   Storage paths are randomised per owner and the API has no download endpoint.
 - **Prompt injection is mitigated in the system prompt** (document text is
