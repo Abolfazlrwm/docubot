@@ -54,6 +54,10 @@ ranking is in [dev-results.json](dev-results.json) and
 | test, Persian | `hybrid` | 0.5865 | 0.8173 | 0.8654 | 0.7394 | 0.7649 |
 | test, Persian | `hybrid`, reranked | 0.7404 | 0.8462 | 0.8654 | 0.8317 | 0.8399 |
 
+The cross-encoder can swap close scores on another CPU. The same code gave a
+reranked dev MRR@5 of 0.8421 here and 0.8438 in [a later run](https://github.com/Abolfazlrwm/docubot/actions/runs/52910236180).
+Vector, keyword and hybrid scores were the same in both.
+
 Persian questions score lower than English ones on both splits. The labelled
 near miss came before every correct page for 12 of the 104 answerable test
 questions with vector search, 10 with hybrid search and 6 after reranking.
