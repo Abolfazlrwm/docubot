@@ -7,6 +7,8 @@ from django.urls import reverse
 from rest_framework import status
 
 from apps.chat.retrieval import RetrievedChunk, _rrf_fuse, hybrid_retrieve, keyword_search
+from apps.documents.models import Chunk
+from apps.documents.spelling import fold_spelling, folded
 from tests.factories import make_ready_document
 
 pytestmark = pytest.mark.django_db
@@ -73,6 +75,64 @@ class TestKeywordSearch:
         make_ready_document(user, "Doc", ["apple pie recipe", "apple crumble recipe"])
         hits = keyword_search(user, 'apple -"apple pie"')
         assert [h.content for h in hits] == ["apple crumble recipe"]
+
+    @pytest.mark.parametrize("query", ['"east desk" bicycle', "desk -east", '"desk east"'])
+    def test_explicit_syntax_still_requires_every_word(self, user, query):
+        make_ready_document(user, "Doc", ["The east desk lends headphones."])
+        assert keyword_search(user, query) == []
+
+    def test_question_finds_a_passage_without_every_word(self, user):
+        make_ready_document(
+            user, "Handbook", ["The reading room opens at nine.", "Return the bicycle by noon."]
+        )
+        hits = keyword_search(user, "Where should I return a rented bicycle?")
+        assert [hit.chunk_index for hit in hits] == [1]
+
+    def test_common_words_are_not_evidence(self, user):
+        make_ready_document(user, "Handbook", ["What is the use of it?"])
+        assert keyword_search(user, "What is the loan period?") == []
+
+    def test_long_question_needs_more_than_one_shared_word(self, user):
+        make_ready_document(user, "Doc", ["library cards", "the library repairs a bicycle lock"])
+        hits = keyword_search(user, "Can the library replace my broken bicycle lock today?")
+        assert [hit.chunk_index for hit in hits] == [1]
+
+    def test_query_of_only_common_words_must_match_in_full(self, user):
+        make_ready_document(user, "Play", ["whether to do it", "to be or not to be"])
+        assert [hit.chunk_index for hit in keyword_search(user, "to be")] == [1]
+
+    def test_rank_uses_the_stored_vector(self, user):
+        # Parsed again as English, "policies" becomes a stem that the query never matches.
+        make_ready_document(user, "Doc", ["policies", "policies about policies"])
+        hits = keyword_search(user, "policies")
+        assert [hit.chunk_index for hit in hits] == [1, 0]
+        assert hits[0].score > hits[1].score > 0
+
+    def test_pasted_page_is_a_valid_query(self, user):
+        make_ready_document(user, "Doc", ["word1 word2 word3"])
+        assert keyword_search(user, " ".join(f"word{n}" for n in range(300))) == []
+
+
+class TestPersianSpelling:
+    """The index and the query agree on variants a reader does not notice."""
+
+    @pytest.mark.parametrize("query", ["کتاب", "كتاب", "کتاب\u200cها", "24 روز", "۲۴ روز"])
+    def test_variants_find_the_same_passage(self, user, query):
+        make_ready_document(user, "راهنما", ["کتاب\u200cهای امانی را تا ۲۴ روز نگه دارید."])
+        assert [hit.chunk_index for hit in keyword_search(user, query)] == [0]
+
+    def test_quoted_phrase_ignores_the_joiner(self, user):
+        make_ready_document(user, "راهنما", ["پایگاه\u200cدادهٔ جدید", "پایگاه خبری و داده"])
+        hits = keyword_search(user, '"پایگاه داده"')
+        assert [hit.chunk_index for hit in hits] == [0]
+
+    def test_database_folds_exactly_like_python(self, user):
+        arabic_block = "".join(map(chr, range(0x0600, 0x0700)))
+        content = f"{arabic_block} a\u200cb Latin 123"
+        make_ready_document(user, "Doc", [content])
+        assert Chunk.objects.values_list(folded("content"), flat=True).get() == fold_spelling(
+            content
+        )
 
 
 class TestReciprocalRankFusion:

@@ -1,11 +1,16 @@
 import functools
+import math
+import operator
 import re
 
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.db import connection, transaction
+from django.db.models import Case, F, When
 from pgvector import Vector
 from pgvector.django import CosineDistance
+
+from apps.chat.keywords import content_words
 
 # Keep the existing retrieval imports available to callers and tests.
 from apps.chat.ranking import HYBRID_MODE, KEYWORD_MODE, VECTOR_MODE, RetrievedChunk
@@ -13,6 +18,14 @@ from apps.chat.ranking import MODES as MODES
 from apps.chat.ranking import fuse_rankings as _rrf_fuse
 from apps.common.ai.embeddings import get_embedding_provider
 from apps.documents.models import Chunk, Document
+from apps.documents.spelling import fold_spelling
+
+# Chosen on the dev questions. A lower share admits passages that only have a word
+# or two in common; a higher one loses matches in the original evaluation.
+MIN_WORD_SHARE = 0.3
+# Longer than any real question, short enough to keep the SQL expression shallow.
+MAX_QUERY_WORDS = 32
+_EXPLICIT_SYNTAX = re.compile(r'"|(?:^|\s)-\w')
 
 
 @functools.lru_cache(maxsize=1)
@@ -63,8 +76,8 @@ def retrieve(
     """Return the top chunks of `user`'s ready documents for `query`.
 
     `mode` selects the signal; ``None`` falls back to settings.RETRIEVAL_MODE
-    ("hybrid" by default for RAG answers). `min_score` only gates the fuzzy
-    vector signal — a literal keyword hit is evidence on its own.
+    ("hybrid" by default for RAG answers). `min_score` only gates the vector
+    signal; keyword hits need a minimum share of the query's words instead.
     """
     top_k = top_k if top_k is not None else settings.RETRIEVAL_TOP_K
     min_score = min_score if min_score is not None else settings.RETRIEVAL_MIN_SCORE
@@ -113,6 +126,14 @@ def _vector_search(
     return results
 
 
+def _keyword_terms(query: str) -> list[SearchQuery]:
+    words = [] if _EXPLICIT_SYNTAX.search(query) else content_words(query)
+    if words:
+        return [SearchQuery(word, config=settings.FTS_CONFIG) for word in words[:MAX_QUERY_WORDS]]
+    folded = fold_spelling(query)
+    return [SearchQuery(folded, search_type="websearch", config=settings.FTS_CONFIG)]
+
+
 def keyword_search(
     user,
     query: str,
@@ -122,15 +143,22 @@ def keyword_search(
 ) -> list[RetrievedChunk]:
     """Full-text search over the generated search vectors, best rank first.
 
-    Uses websearch syntax, so users may quote phrases or exclude terms with
-    minus signs. A query with no usable terms matches nothing (the vector
-    signal still applies in hybrid mode).
+    A passage needs a share of the query's content words, not all of them.
+    Quotes or a leading minus switch to websearch syntax, where every word is
+    required. So does a query made only of stop words.
     """
     top_k = top_k if top_k is not None else settings.RETRIEVAL_TOP_K
-    tsquery = SearchQuery(query, search_type="websearch", config=settings.FTS_CONFIG)
+    terms = _keyword_terms(query)
+    any_term = functools.reduce(operator.or_, terms)
+    found = sum(Case(When(search=term, then=1), default=0) for term in terms)
     rows = (
-        Chunk.objects.annotate(rank=SearchRank("search", tsquery))
-        .filter(search=tsquery, **_base_filters(user, document_ids))
+        # F() matters: a plain name makes Django parse the stored vector as text again.
+        Chunk.objects.annotate(rank=SearchRank(F("search"), any_term), found=found)
+        .filter(
+            search=any_term,
+            found__gte=math.ceil(len(terms) * MIN_WORD_SHARE),
+            **_base_filters(user, document_ids),
+        )
         .order_by("-rank", "document_id", "chunk_index")
         .select_related("document")[:top_k]
     )
