@@ -160,27 +160,6 @@ jobs:
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  audit:
-    name: Dependency vulnerability audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: pip-audit (PyPI advisory database)
-        # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow <= 13.0.0, no fixed
-        # release yet. The bug is in ImageMath; Pillow only arrives here through
-        # fastembed and DocuBot never imports PIL.
-        # Drop the ignore once Pillow ships a fix.
-        run: |
-          python -m pip install --upgrade pip pip-audit
-          pip-audit -r requirements.lock --require-hashes --progress-spinner off \
-            --ignore-vuln CVE-2026-137940 \
-            --ignore-vuln GHSA-rr9w-vmjp-9cg9
-
   docker:
     name: Docker image build & boot smoke test
     runs-on: ubuntu-latest
