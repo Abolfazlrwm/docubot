@@ -387,6 +387,7 @@ docker compose up -d --wait
 | Chunking and normalization | Unit tests on text, including Persian punctuation |
 | Services (processing, retrieval, RAG) | DB-backed tests with fake providers |
 | [Retrieval evaluation](../evaluation/v2/README.md) | Score English and Persian questions with real embeddings on the Python 3.12 runner; the test split runs only on request |
+| [Answer evaluation](../evaluation/v2/README.md#answers) | Ask the same questions through the chat service with an open language model, only on request |
 | API contracts | DRF `APIClient`, real JWT flow |
 | Isolation & tenancy | dedicated owner-leak tests |
 | Performance regressions | `django_assert_max_num_queries` N+1 guards |

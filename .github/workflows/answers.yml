@@ -1,0 +1,154 @@
+name: Answers
+
+# Asks an open language model the questions in evaluation/v2 through the real chat
+# service and scores the replies. Twelve machines need about 15 minutes for one split,
+# so this only runs on request.
+
+on:
+  workflow_dispatch:
+    inputs:
+      split:
+        description: Questions to ask
+        type: choice
+        options: [dev, test]
+        default: dev
+      rerank:
+        description: Rerank the passages with the cross-encoder
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DJANGO_SECRET_KEY: ci-only-secret-key-for-tests-0123456789abcdef
+
+jobs:
+  ask:
+    name: Part ${{ matrix.part }}
+    # These runners all have the same CPU. On x64 the CPU varies, and with it the wording.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: docubot
+          POSTGRES_USER: docubot
+          POSTGRES_PASSWORD: docubot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U docubot -d docubot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    env:
+      POSTGRES_HOST: localhost
+      REDIS_URL: redis://localhost:6379/0
+      EMBEDDING_PROVIDER: local
+      LLM_PROVIDER: openai
+      LLM_BASE_URL: http://127.0.0.1:8080/v1
+      LLM_API_KEY: unused
+      LLM_MODEL: gemma-4-12b-it-qat-q4_0
+      LLM_TIMEOUT_SECONDS: "900"
+      CHAT_RERANK_ENABLED: ${{ inputs.rerank && '1' || '0' }}
+      RERANKER_CACHE_DIR: ${{ github.workspace }}/../reranker
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+
+      - name: Install dependencies
+        run: python -m pip install --require-hashes -r requirements.lock
+
+      - name: Start llama.cpp with Gemma 4 12B
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 5 -o server.tar.gz \
+            https://github.com/ggml-org/llama.cpp/releases/download/b13868/llama-b13868-bin-ubuntu-arm64.tar.gz
+          curl -fsSL --retry 5 -o model.gguf \
+            https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf
+          sha256sum --check <<'EOF'
+          02ef57bf66ff9faf98a94a45c3eaa1d6cdf4cea7cc959fe3f3b1c374cd67ca08  server.tar.gz
+          93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b  model.gguf
+          EOF
+          tar xzf server.tar.gz
+          nohup ./llama-b13868/llama-server -m model.gguf --alias "$LLM_MODEL" \
+            --ctx-size 8192 --parallel 1 --temp 0 --seed 1 --jinja --reasoning-budget 0 \
+            --port 8080 > server.log 2>&1 &
+          timeout 300 bash -c 'until curl -fsS http://127.0.0.1:8080/health; do sleep 2; done'
+
+      - name: Download the cross-encoder
+        if: inputs.rerank
+        run: |
+          python -c '
+          import os
+          from fastembed.rerank.cross_encoder import TextCrossEncoder
+          TextCrossEncoder(
+              "BAAI/bge-reranker-v2-m3-int8",
+              cache_dir=os.environ["RERANKER_CACHE_DIR"],
+              lazy_load=True,
+          )'
+
+      - name: Ask the questions
+        run: |
+          python manage.py migrate --noinput
+          python -m scripts.evaluate_answers run ${{ inputs.split }} ${{ matrix.part }}/12 part-${{ matrix.part }}.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-${{ matrix.part }}
+          path: part-*.json
+
+      - name: Show the end of the server log
+        if: failure()
+        run: tail -40 "$RUNNER_TEMP/server.log"
+
+  score:
+    name: Score the answers
+    needs: ask
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+
+      - name: Install dependencies
+        run: python -m pip install --require-hashes -r requirements.lock
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: part-*
+          merge-multiple: true
+
+      - name: Join the parts and score them
+        run: |
+          set -o pipefail
+          python -m scripts.evaluate_answers merge ${{ inputs.split }} \
+            ${{ inputs.split }}-answers.json part-*.json | tee "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: answers
+          path: "*-answers.json"
