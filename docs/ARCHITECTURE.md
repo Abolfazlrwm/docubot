@@ -187,12 +187,17 @@ grows with the number and length of the candidates. Each web process needs about
 models were faster but ranked the dev questions clearly worse. See the
 [held-out results](../evaluation/v2/README.md#results) for what it gains.
 
-Before enabling it, provision a FastEmbed cache for `BAAI/bge-reranker-v2-m3-int8`
-with the locked FastEmbed version. Set `RERANKER_CACHE_DIR` to the cache root
-visible to the web process. In Compose, mount the populated cache in `web`;
-the worker's embedding cache is not a web mount. Requests use local files only.
-Each web process loads its own encoder on the first eligible turn with at least
-two passages.
+Requests never download the encoder. Put it in the `model_cache` volume before
+enabling the setting:
+
+```bash
+docker compose -f docker-compose.prod.yml exec web python -c \
+  'from fastembed.rerank.cross_encoder import TextCrossEncoder as Encoder; Encoder("BAAI/bge-reranker-v2-m3-int8", lazy_load=True)'
+```
+
+Outside Compose, set `RERANKER_CACHE_DIR` to a FastEmbed cache that the web
+process can read, filled with the locked FastEmbed version. Each web process
+loads its own encoder on the first eligible turn with at least two passages.
 
 Missing weights, failed inference or incomplete scores leave the hybrid order
 intact and emit a warning. The evaluation fails instead, so a missing model
@@ -303,9 +308,10 @@ number of processes or threads also raises the connections PostgreSQL must
 accept.
 
 The web process mounts `uploads` read-write and the worker mounts it read-only.
-This volume is local to one Docker host. Run one Beat scheduler and use shared
-storage for a multi-host deployment. Terminate TLS at a reverse proxy in front
-of `127.0.0.1:8000`. The [health endpoint](http://localhost:8000/api/v1/health/)
+Both use `model_cache`, so a new container does not download the embedding model
+again. These volumes are local to one Docker host. Run one Beat scheduler and use
+shared storage for a multi-host deployment. Terminate TLS at a reverse proxy in
+front of `127.0.0.1:8000`. The [health endpoint](http://localhost:8000/api/v1/health/)
 can still return HTTP 200 with a degraded worker. Check the response body.
 
 ### Upgrade from 1.6.0

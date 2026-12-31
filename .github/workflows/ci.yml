@@ -183,6 +183,13 @@ jobs:
           status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/health/)
           test "$status" = 200
 
+      - name: Look for the embedding model in the shared volume
+        run: |
+          for service in web worker; do
+            docker compose exec -T "$service" python -c \
+              'from fastembed.common.utils import define_cache_dir as d; assert d().is_mount()'
+          done
+
       - name: Answer while more requests are open than there are web processes
         run: python3 tests/smoke_connections.py
 

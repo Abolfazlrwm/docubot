@@ -27,6 +27,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Find words that a PDF stores as drawn letter forms, such as the "ﬁ" in
   English papers and most Persian text from browsers. Keyword search missed them.
 - Join English words that a PDF breaks with a hyphen at the end of a line.
+- Keep the embedding model when Compose replaces a container, and share it between
+  web and worker. The `model_cache` volume was mounted where FastEmbed does not
+  look, so every new container downloaded about 220 MB before its first search or
+  upload. Without a connection to Hugging Face it could do neither.
 - Stop `migrate` and `runserver` when `SEARCH_MODE`, `RETRIEVAL_MODE`,
   `EMBEDDING_PROVIDER` or `LLM_PROVIDER` has an unknown value. A typo used to
   surface as an error on the first search, chat or upload. A blank mode means
