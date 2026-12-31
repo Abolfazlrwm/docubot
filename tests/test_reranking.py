@@ -87,7 +87,7 @@ def test_prompt_saved_sources_and_citations_follow_the_reranked_order(
         document_ids=[10, 20],
         mode="hybrid",
     )
-    encoder.rerank.assert_called_once_with(query, [item.content for item in hits], batch_size=1)
+    encoder.rerank.assert_called_once_with(query, [item.content for item in hits], batch_size=4)
     reply = conversation.messages.get(role=Message.Role.ASSISTANT)
     assert "east desk" in reply.content
     assert reply.sources == payload["sources"]
