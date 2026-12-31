@@ -20,6 +20,7 @@ services:
     env_file: .env
     volumes:
       - uploads:/app/media
+      - model_cache:/home/appuser/.cache/fastembed
     ports:
       # Host-level TLS proxies can reach localhost; avoid exposing plain HTTP publicly.
       - "127.0.0.1:8000:8000"

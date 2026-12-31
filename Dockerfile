@@ -3,9 +3,11 @@ FROM python:3.14-slim
 # Production settings are the default: the image refuses to boot without a
 # DJANGO_SECRET_KEY and starts with DEBUG=False. Local development passes
 # DJANGO_SETTINGS_MODULE=config.settings.dev explicitly.
+# FastEmbed's own default is /tmp, where a new container would download the model again.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DJANGO_SETTINGS_MODULE=config.settings.prod
+    DJANGO_SETTINGS_MODULE=config.settings.prod \
+    FASTEMBED_CACHE_PATH=/home/appuser/.cache/fastembed
 
 WORKDIR /app
 

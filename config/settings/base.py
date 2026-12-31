@@ -305,8 +305,8 @@ EMBEDDING_MODEL = os.environ.get(
     "EMBEDDING_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
 EMBEDDING_BATCH_SIZE = int(os.environ.get("EMBEDDING_BATCH_SIZE", "32"))
-# Where fastembed stores downloaded models. Empty = fastembed's own default
-# (under the current user's cache dir, i.e. /home/appuser/.cache in the image).
+# Where fastembed stores downloaded models. Empty = FASTEMBED_CACHE_PATH, which the
+# image points at the model_cache volume. Without either it is a temporary directory.
 EMBEDDING_CACHE_DIR = os.environ.get("EMBEDDING_CACHE_DIR", "")
 EMBEDDING_TIMEOUT_SECONDS = float(os.environ.get("EMBEDDING_TIMEOUT_SECONDS", "30"))
 # Only used when EMBEDDING_PROVIDER=openai.
