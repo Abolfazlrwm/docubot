@@ -300,9 +300,14 @@ Keep the dump and the copy until you have opened a few old documents.
 The 1.6.0 worker could not read files uploaded through the web container.
 [Reprocess](API.md#documents) documents that failed for that reason.
 
-An existing `.env` keeps its values. If it was copied from an older
-`.env.example`, it still has `SEARCH_MODE=vector`. Use `hybrid` for the new
-default.
+An existing `.env` keeps its values. One copied from an older `.env.example`
+still has `SEARCH_MODE=vector`. Unless a client needs cosine scores from
+`/search/`, switch it to the new default:
+
+```bash
+sed -i.bak 's/^SEARCH_MODE=vector$/SEARCH_MODE=hybrid/' .env
+docker compose up -d --wait
+```
 
 ## Testing strategy
 

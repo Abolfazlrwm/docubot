@@ -6,6 +6,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Stop `migrate` and `runserver` when `SEARCH_MODE`, `RETRIEVAL_MODE`,
+  `EMBEDDING_PROVIDER` or `LLM_PROVIDER` has an unknown value. A typo used to
+  surface as an error on the first search, chat or upload. A blank mode means
+  the default.
+- Add the command that moves an older `.env` to hybrid search to the
+  [upgrade steps](docs/ARCHITECTURE.md#upgrade-from-160).
+
+### Security
+
+- Audit the locked dependencies every day. An accepted advisory now fails the
+  audit once a fixed release exists.
+
 ## [1.7.0] — 2026-12-31
 
 Full questions now find passages in keyword and hybrid search, in English and in
