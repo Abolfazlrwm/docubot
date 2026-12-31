@@ -1,11 +1,15 @@
 """Tests for LLM provider abstraction."""
 
+import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from urllib.parse import urlparse
 
 import httpx
 import pytest
 from django.conf import settings
 
+from apps.common.ai import llm
 from apps.common.ai.llm import (
     AnthropicLLMProvider,
     FakeLLMProvider,
@@ -335,3 +339,25 @@ def test_llm_result_dataclass():
     assert result.prompt_tokens == 10
     assert result.completion_tokens == 5
     assert result.model == "test-model"
+
+
+def test_parallel_first_requests_share_one_http_client(monkeypatch):
+    monkeypatch.setattr(llm, "_HTTP_CLIENTS", {})
+    build = OpenAICompatibleLLMProvider._build_client
+
+    def slow_build(self, *args):
+        time.sleep(0.05)
+        return build(self, *args)
+
+    monkeypatch.setattr(OpenAICompatibleLLMProvider, "_build_client", slow_build)
+    together = Barrier(4, timeout=5)
+
+    def connect(_):
+        together.wait()
+        return OpenAICompatibleLLMProvider(
+            base_url="https://llm.example.com/v1", api_key="key", model="m", timeout=5, max_tokens=9
+        )._client
+
+    with ThreadPoolExecutor(4) as pool:
+        clients = list(pool.map(connect, range(4)))
+    assert all(client is clients[0] for client in clients)
