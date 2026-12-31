@@ -6,6 +6,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-31
+
+Persian and Arabic PDFs are read in the right order, and chunks are now about as
+long as the embedding model reads. On 104 held-out questions, hybrid Recall@5
+rose from 0.8942 to 0.9519.
+
+Version 1.7.0 indexed Persian numbers in PDFs backwards. Follow the
+[upgrade steps](docs/ARCHITECTURE.md#upgrade-from-170) to read stored documents
+again.
+
 ### Changed
 
 - Read PDFs with PDFium (`pypdfium2`) instead of pypdf, in a separate process
@@ -35,8 +45,6 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   `EMBEDDING_PROVIDER` or `LLM_PROVIDER` has an unknown value. A typo used to
   surface as an error on the first search, chat or upload. A blank mode means
   the default.
-- Add the command that moves an older `.env` to hybrid search to the
-  [upgrade steps](docs/ARCHITECTURE.md#upgrade-from-160).
 - Find `pip-audit` in `make audit`. The container does not have its install
   directory on `PATH`.
 
@@ -47,11 +55,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Upgrade
 
+- Follow the [tested commands](docs/ARCHITECTURE.md#upgrade-from-170) for a
+  production Compose installation of 1.7.0 or
+  [1.6.0](docs/ARCHITECTURE.md#upgrade-from-160). 1.8.0 adds no migration to 1.7.0.
 - Remove `CHUNK_SIZE=1000` and `CHUNK_OVERLAP=200` from an `.env` that was copied
   from an older `.env.example`. They override the new defaults.
 - Then run `python manage.py reembed_documents` in the web container to read all
   ready documents again. Stored passages keep their old text and size until then.
   A document is not searchable until the worker has finished it.
+- Mount `model_cache` in web as well if you use your own Compose file.
 
 ## [1.7.0] — 2026-12-31
 
