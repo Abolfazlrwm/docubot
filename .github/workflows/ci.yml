@@ -204,6 +204,9 @@ jobs:
           status=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/health/)
           test "$status" = 200
 
+      - name: Answer while more requests are open than there are web processes
+        run: python3 tests/smoke_connections.py
+
       - name: Process a web upload and recover a missed publish
         run: docker compose exec -T -e DOCUBOT_SMOKE_TEST=1 web python manage.py shell < tests/smoke_upload.py
 
@@ -223,6 +226,9 @@ jobs:
               with upload.file.open() as stored:
                   assert stored.read() == b"Return the bicycle by noon."
           '
+
+      - name: Answer with the default command while other requests are open
+        run: python3 tests/smoke_connections.py
 
       - name: Show application logs on failure
         if: failure()

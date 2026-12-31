@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import threading
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -144,6 +145,7 @@ def _first_context_snippet(user_prompt: str) -> str:
 # RAG calls do not churn sockets. Per-call transports (MockTransport in tests)
 # bypass the cache entirely.
 _HTTP_CLIENTS: dict[tuple, httpx.Client] = {}
+_HTTP_CLIENTS_LOCK = threading.Lock()
 
 
 class _HttpLLMProvider(LLMProvider):
@@ -157,10 +159,11 @@ class _HttpLLMProvider(LLMProvider):
         self._max_tokens = max_tokens
         if transport is None:
             cache_key = (type(self).__name__, base_url, api_key, timeout)
-            client = _HTTP_CLIENTS.get(cache_key)
-            if client is None or client.is_closed:
-                client = self._build_client(base_url, api_key, timeout, None)
-                _HTTP_CLIENTS[cache_key] = client
+            with _HTTP_CLIENTS_LOCK:
+                client = _HTTP_CLIENTS.get(cache_key)
+                if client is None or client.is_closed:
+                    client = self._build_client(base_url, api_key, timeout, None)
+                    _HTTP_CLIENTS[cache_key] = client
             self._client = client
         else:
             self._client = self._build_client(base_url, api_key, timeout, transport)
