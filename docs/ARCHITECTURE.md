@@ -252,13 +252,6 @@ keys, prompts or document contents.
 
 ## Production Compose
 
-**Upgrading an existing installation:** pause uploads and drain active jobs.
-Before replacing the old web container, back up PostgreSQL and copy its
-`/app/media` tree to a protected location. Restore that tree, including the
-`documents` directory, to the new `uploads` volume, writable by `appuser`.
-Verify the restored paths against the document records before starting the
-worker. Mounting an empty volume does not migrate existing files.
-
 For a new deployment, set `DJANGO_SETTINGS_MODULE=config.settings.prod`, a
 private Django secret, a database password and `DJANGO_ALLOWED_HOSTS` in `.env`.
 Include `127.0.0.1` in the hosts for the container health check.
@@ -280,6 +273,36 @@ This volume is local to one Docker host. Run one Beat scheduler and use shared
 storage for a multi-host deployment. Terminate TLS at a reverse proxy in front
 of `127.0.0.1:8000`. The [health endpoint](http://localhost:8000/api/v1/health/)
 can still return HTTP 200 with a degraded worker. Check the response body.
+
+### Upgrade from 1.6.0
+
+Version 1.6.0 kept uploads inside the web container, so recreating it deletes
+them. These commands save the database and the uploads, copy the uploads to the
+new volume and start 1.7.0. Run them in the checkout that runs 1.6.0. The API is
+down from the first command to the last.
+
+```bash
+export COMPOSE_FILE=docker-compose.prod.yml
+docker compose stop web worker
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > docubot-1.6.0.sql
+docker compose cp web:/app/media media-1.6.0
+git fetch --tags
+git checkout v1.7.0
+docker compose build
+docker compose run --rm --no-deps -v "$PWD/media-1.6.0:/old:ro" web cp -R /old/. /app/media/
+docker compose up -d --wait
+```
+
+Skip the `cp` and `run` lines if nobody has uploaded a file. The new web
+container applies migration `documents.0008`, which rewrites the chunks table.
+Keep the dump and the copy until you have opened a few old documents.
+
+The 1.6.0 worker could not read files uploaded through the web container.
+[Reprocess](API.md#documents) documents that failed for that reason.
+
+An existing `.env` keeps its values. If it was copied from an older
+`.env.example`, it still has `SEARCH_MODE=vector`. Use `hybrid` for the new
+default.
 
 ## Testing strategy
 

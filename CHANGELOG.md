@@ -6,57 +6,74 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-31
+
+Full questions now find passages in keyword and hybrid search, in English and in
+Persian. On 104 held-out questions, hybrid Recall@5 rose from 0.7740 to 0.8942.
+The production stack keeps uploads in a volume, recovers stalled documents and
+answers other requests while chats stream.
+
+Read the [upgrade steps](docs/ARCHITECTURE.md#upgrade-from-160) first. Version
+1.6.0 kept uploads inside the web container, and recreating it deletes them.
+
 ### Added
 
+- Upload DOCX and UTF-8 Markdown through the documents API or the demo.
+  DOCX citations count manual page breaks, not the printed page layout.
+  Markdown is indexed as source on page 1. See [file limits](docs/API.md#documents).
 - Optionally rerank ten hybrid candidates for chat with a local multilingual
   cross-encoder and keep the best five. It adds seconds per question and about
   1 GB per web process. [Provision the cache](docs/ARCHITECTURE.md#optional-chat-reranking)
   before enabling `CHAT_RERANK_ENABLED`. Search results and source scores are
   unchanged.
-- Upload DOCX and UTF-8 Markdown through the documents API or the demo.
-  DOCX citations count manual page breaks, not the printed page layout.
-  Markdown is indexed as source on page 1. See [file limits](docs/API.md#documents).
-- Compare vector, keyword and hybrid retrieval on English and Persian questions
-  in CI. Check page recall and reciprocal rank against the [first run](evaluation/baseline.json).
-- Score 240 more questions about public documentation, 32 of them without an
-  answer, and report Recall@1, Recall@3 and nDCG@5. Half are held out and run
-  only on request. See the [results and limits](evaluation/v2/README.md).
+- Check retrieval on English and Persian questions with real embeddings in CI.
+  120 of the 272 questions are held out and run only on request. See the
+  [results and limits](evaluation/v2/README.md).
 
 ### Changed
 
 - Default `POST /api/v1/search/` to hybrid ranking when `SEARCH_MODE` is unset.
   The fields are unchanged, but `score` is a fusion weight, not cosine similarity.
   Set `SEARCH_MODE=vector` or send `"mode":"vector"` to retain the old ranking.
-  Chat already defaults to hybrid. See the [retrieval results](README.md#retrieval-evaluation).
+  Chat already defaults to hybrid.
 - Match keyword and hybrid queries on 30% of their content words instead of all
-  of them, so full questions find passages. Quote words to
-  [require them](docs/API.md#search).
+  of them. Quote words to [require them](docs/API.md#search).
 
 ### Fixed
 
 - Keep the production API responsive while chats stream. Three open streams used
   to block every other request, and an answer that outlasted the Gunicorn
-  timeout was cut off. Each web process now has eight threads. Add `--threads 8`
-  to [custom commands](docs/ARCHITECTURE.md#production-compose) too.
+  timeout was cut off. Each web process now has eight threads.
+- Share uploads between web and worker in production Compose.
+- Recover pending documents and expired claims with Celery Beat. Late workers
+  no longer overwrite a newer attempt.
 - Rank keyword hits with the stored search vector. The previous query parsed it
   again as English text, which could reorder or zero the scores.
 - Find Persian words in keyword search whether they use Persian or Arabic
   letters and digits, and with or without a suffix after the zero-width joiner.
-- Share uploads between web and worker in production Compose. Before recreating
-  an existing web container, [copy out its uploads](README.md#production).
-- Recover pending documents and expired claims with Celery Beat. Late workers
-  no longer overwrite a newer attempt.
 - Reject incomplete provider streams and malformed embedding batches. Preserve
   conversation renames during generation and skip query rewriting in fake mode.
 - Isolate the Redis test cache and install the same hash-checked Python lock in
   CI and the Docker image.
 
+### Security
+
+- Update pypdf from 6 to 7.4 for CVE-2026-150312. A crafted PDF could use a large
+  amount of memory. PDFs over its safety limits now fail as unreadable instead of
+  being retried.
+
 ### Upgrade
 
-Migration `documents.0008` rebuilds the search column. It rewrites the chunks
-table and all of its indexes, including the vector index, and blocks searches
-until it finishes. Stop the workers first. Documents do not need reprocessing.
-Migrating back to `0007` restores the previous column.
+- Follow the [tested commands](docs/ARCHITECTURE.md#upgrade-from-160) for a
+  production Compose installation of 1.6.0.
+- Migration `documents.0008` rebuilds the search column. It rewrites the chunks
+  table and all of its indexes, including the vector index, and blocks searches
+  until it finishes. Documents do not need reprocessing. Migrating back to `0007`
+  restores the previous column.
+- Run one Celery Beat scheduler. `docker-compose.prod.yml` now includes it.
+- Add `--threads 8` to custom Gunicorn commands. The web service can then open
+  24 PostgreSQL connections instead of 3.
+- An `.env` copied from an older `.env.example` still sets `SEARCH_MODE=vector`.
 
 ## [1.6.0] — 2026-12-15
 
