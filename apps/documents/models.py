@@ -7,6 +7,8 @@ from django.db import models
 from django.db.models import GeneratedField
 from pgvector.django import HnswIndex, VectorField
 
+from apps.documents.spelling import folded
+
 
 def document_upload_to(instance: "Document", filename: str) -> str:
     """Place files under a per-owner directory with a uuid prefix, so paths are
@@ -75,8 +77,9 @@ class Chunk(models.Model):
     embedding = VectorField(dimensions=settings.EMBEDDING_DIMENSIONS)
     # Stored generated column: the database keeps this in sync with `content`
     # on every write, so the keyword signal can never drift from the text.
+    # Queries must go through fold_spelling() to match it.
     search = GeneratedField(
-        expression=SearchVector("content", config=settings.FTS_CONFIG),
+        expression=SearchVector(folded("content"), config=settings.FTS_CONFIG),
         output_field=SearchVectorField(),
         db_persist=True,
     )

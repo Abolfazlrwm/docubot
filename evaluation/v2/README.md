@@ -30,33 +30,54 @@ nobody else has reviewed them. Report mistakes with the question's `id`.
 
 ## Results
 
-One [CI run](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865)
-scored both splits with multilingual MiniLM and the default settings. It was
-the first run on the test split. Every ranking is in
-[dev-results.json](dev-results.json) and [test-results.json](test-results.json).
+One [CI run](https://github.com/Abolfazlrwm/docubot/actions/runs/52909023477)
+scored both splits with multilingual MiniLM and the default settings. Every
+ranking is in [dev-results.json](dev-results.json) and
+[test-results.json](test-results.json).
 
 | Split | Mode | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | dev | `vector` | 0.4615 | 0.6683 | 0.7500 | 0.6175 | 0.6390 |
-| dev | `hybrid` | 0.4615 | 0.6683 | 0.7500 | 0.6175 | 0.6390 |
-| dev | `hybrid`, reranked | 0.6635 | 0.7404 | 0.7500 | 0.7460 | 0.7362 |
+| dev | `keyword` | 0.5337 | 0.6154 | 0.6538 | 0.6059 | 0.6083 |
+| dev | `hybrid` | 0.6202 | 0.8173 | 0.8654 | 0.7638 | 0.7801 |
+| dev | `hybrid`, reranked | 0.7500 | 0.8558 | 0.8654 | 0.8421 | 0.8423 |
 | test | `vector` | 0.5240 | 0.7115 | 0.7740 | 0.6723 | 0.6773 |
-| test | `hybrid` | 0.5337 | 0.7115 | 0.7740 | 0.6771 | 0.6808 |
-| test | `hybrid`, reranked | 0.6875 | 0.7644 | 0.7740 | 0.7792 | 0.7594 |
+| test | `keyword` | 0.5192 | 0.6442 | 0.6442 | 0.6170 | 0.6093 |
+| test | `hybrid` | 0.6587 | 0.8413 | 0.8942 | 0.7998 | 0.8130 |
+| test | `hybrid`, reranked | 0.7837 | 0.8846 | 0.8942 | 0.8774 | 0.8758 |
 | test, English | `vector` | 0.5962 | 0.7404 | 0.7981 | 0.7276 | 0.7199 |
-| test, English | `hybrid` | 0.6154 | 0.7404 | 0.7981 | 0.7372 | 0.7270 |
-| test, English | `hybrid`, reranked | 0.7212 | 0.7981 | 0.7981 | 0.8173 | 0.7889 |
+| test, English | `keyword` | 0.5769 | 0.6731 | 0.6731 | 0.6795 | 0.6549 |
+| test, English | `hybrid` | 0.7308 | 0.8654 | 0.9231 | 0.8603 | 0.8611 |
+| test, English | `hybrid`, reranked | 0.8269 | 0.9231 | 0.9231 | 0.9231 | 0.9117 |
 | test, Persian | `vector` | 0.4519 | 0.6827 | 0.7500 | 0.6170 | 0.6347 |
-| test, Persian | `hybrid` | 0.4519 | 0.6827 | 0.7500 | 0.6170 | 0.6347 |
-| test, Persian | `hybrid`, reranked | 0.6538 | 0.7308 | 0.7500 | 0.7410 | 0.7299 |
+| test, Persian | `keyword` | 0.4615 | 0.6154 | 0.6154 | 0.5545 | 0.5637 |
+| test, Persian | `hybrid` | 0.5865 | 0.8173 | 0.8654 | 0.7394 | 0.7649 |
+| test, Persian | `hybrid`, reranked | 0.7404 | 0.8462 | 0.8654 | 0.8317 | 0.8399 |
 
-Keyword search requires every word of the query. It returned nothing on dev and
-matched one test question, `legal-01`. On dev, hybrid is therefore the same as
-vector. Persian questions score lower than English ones on both splits.
+The cross-encoder can swap close scores on another CPU. The same code gave a
+reranked dev MRR@5 of 0.8421 here and 0.8438 in [a later run](https://github.com/Abolfazlrwm/docubot/actions/runs/52910236180).
+Vector, keyword and hybrid scores were the same in both.
 
-The labelled near miss came before every correct page for 12 of the 104
-answerable test questions with vector or hybrid search, and for 8 after
-reranking.
+Persian questions score lower than English ones on both splits. The labelled
+near miss came before every correct page for 12 of the 104 answerable test
+questions with vector search, 10 with hybrid search and 6 after reranking.
+
+### Hybrid scores over time
+
+| Keyword matching | Split | Recall@5 | MRR@5 | nDCG@5 |
+| --- | --- | ---: | ---: | ---: |
+| [Every word required](https://github.com/Abolfazlrwm/docubot/actions/runs/52831993865) | dev | 0.7500 | 0.6175 | 0.6390 |
+| Every word required | test | 0.7740 | 0.6771 | 0.6808 |
+| [30% of the content words](https://github.com/Abolfazlrwm/docubot/actions/runs/52909023477) | dev | 0.8654 | 0.7638 | 0.7801 |
+| 30% of the content words | test | 0.8942 | 0.7998 | 0.8130 |
+
+The first run was also the first look at test. Its [rankings](https://github.com/Abolfazlrwm/docubot/blob/4afff2d3733a0a0aa1eff0a955c23849f8524967/evaluation/v2/test-results.json)
+are in the history. Keyword search returned nothing on dev and matched one test
+question, so hybrid added almost nothing to vector search.
+
+The second run also folds Persian spelling variants. The 30% share was chosen
+on dev and the original corpus before test was scored once. On test, nDCG@5
+rose for 32 questions and fell for 11.
 
 ## Using the test split
 

@@ -4,8 +4,8 @@ target-version = "py312"
 extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
-# Persian/Arabic punctuation used by the chunker is intentional, not a typo.
-allowed-confusables = ["؟", "۔", "؛"]
+# Persian punctuation in the chunker and Persian stop words are intentional.
+allowed-confusables = ["؟", "۔", "؛", "ا", "ه"]
 select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings

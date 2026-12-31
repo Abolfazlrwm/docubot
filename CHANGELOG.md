@@ -26,9 +26,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   The fields are unchanged, but `score` is a fusion weight, not cosine similarity.
   Set `SEARCH_MODE=vector` or send `"mode":"vector"` to retain the old ranking.
   Chat already defaults to hybrid. See the [retrieval results](README.md#retrieval-evaluation).
+- Match keyword and hybrid queries on 30% of their content words instead of all
+  of them, so full questions find passages. Quote words to
+  [require them](docs/API.md#search).
 
 ### Fixed
 
+- Rank keyword hits with the stored search vector. The previous query parsed it
+  again as English text, which could reorder or zero the scores.
+- Find Persian words in keyword search whether they use Persian or Arabic
+  letters and digits, and with or without a suffix after the zero-width joiner.
 - Share uploads between web and worker in production Compose. Before recreating
   an existing web container, [copy out its uploads](README.md#production).
 - Recover pending documents and expired claims with Celery Beat. Late workers
@@ -37,6 +44,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   conversation renames during generation and skip query rewriting in fake mode.
 - Isolate the Redis test cache and install the same hash-checked Python lock in
   CI and the Docker image.
+
+### Upgrade
+
+Migration `documents.0008` rebuilds the search column. It rewrites the chunks
+table and all of its indexes, including the vector index, and blocks searches
+until it finishes. Stop the workers first. Documents do not need reprocessing.
+Migrating back to `0007` restores the previous column.
 
 ## [1.6.0] — 2026-12-15
 
