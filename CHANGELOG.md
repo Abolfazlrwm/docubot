@@ -14,6 +14,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   the default.
 - Add the command that moves an older `.env` to hybrid search to the
   [upgrade steps](docs/ARCHITECTURE.md#upgrade-from-160).
+- Find `pip-audit` in `make audit`. The container does not have its install
+  directory on `PATH`.
 
 ### Security
 
