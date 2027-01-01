@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 
 import pytest
 
@@ -30,6 +31,12 @@ def test_key_facts_are_in_the_evidence_and_not_in_the_question(split):
         for phrases in LABELS[question["id"]]["facts"]:
             assert mentions(evidence, phrases), (question["id"], phrases)
             assert not mentions(plain(question["query"]), phrases), (question["id"], phrases)
+
+
+def test_both_languages_ask_for_a_reply_in_the_other_one():
+    for requests in load("language_requests").values():
+        pairs = Counter((request["lang"], request["reply_in"]) for request in requests)
+        assert pairs == {("en", "fa"): 8, ("fa", "en"): 8}
 
 
 @pytest.mark.parametrize(
@@ -64,6 +71,7 @@ def test_the_number_of_a_source_is_not_a_fact():
         ("Set `.spec.podManagementPolicy` [1].", "en"),
         ("فیلد `.spec.podManagementPolicy` در StatefulSet [1].", "fa"),
         ("The guide calls this page «ترافیک» [2].", "en"),
+        ("دキュメントには、CPUリソースの精度 [2].", "other"),
     ],
 )
 def test_names_do_not_decide_the_language(answer, expected):
@@ -75,6 +83,7 @@ def test_names_do_not_decide_the_language(answer, expected):
     [
         ("The documents do not contain the answer.", True),
         ("There is no information about the deadline.", True),
+        ("The provided context does not answer this question.", True),
         ("در سندها اطلاعاتی دربارهٔ مهلت ثبت‌نام وجود ندارد.", True),
         ("نام این سرویس در متن ذکر نشده است.", True),
         ("Do not trap focus unless you provide a way out [1].", False),
@@ -104,7 +113,11 @@ def test_summary_separates_answerable_from_unanswerable_questions():
         row("nothing", "The documents do not mention it."),
         row("invented", "By midnight [1].", cited=["a:1"]),
     ]
-    scores = summarize(rows, labels)
+    requests = [
+        {"lang": "en", "reply_in": "fa", "answer": "تا ظهر [1]."},
+        {"lang": "en", "reply_in": "fa", "answer": "By noon [1]."},
+    ]
+    scores = summarize(rows, labels, requests)
     summary = scores["en"]
     assert summary["answerable"] == {
         "questions": 3,
@@ -116,6 +129,7 @@ def test_summary_separates_answerable_from_unanswerable_questions():
     assert summary["citations"] == {"given": 2, "of_evidence": 1}
     assert summary["unanswerable"] == {"questions": 2, "declined": 1}
     assert summary["own_language"] == 5
+    assert summary["other_language"] == {"requests": 2, "followed": 1}
     assert "| Correct | 2 of 3 | 2 of 3 | 0 of 0 |" in table(scores)
 
 
@@ -142,17 +156,23 @@ def test_parts_join_in_the_order_of_the_questions(tmp_path):
         }
         for question in load("dev")["questions"]
     ]
+    requests = [{**request, "answer": ""} for request in load("language_requests")["dev"]]
     names = [str(tmp_path / f"part-{number}.json") for number in (1, 2)]
-    for start, name in enumerate(names):
-        with open(name, "w", encoding="utf-8") as part:
-            json.dump({"model": "small", "answers": rows[start::2]}, part)
+
+    def write(start, model):
+        part = {"model": model, "requests": requests[start::2], "answers": rows[start::2]}
+        with open(names[start], "w", encoding="utf-8") as file:
+            json.dump(part, file)
+
+    write(0, "small")
+    write(1, "small")
     output = tmp_path / "report.json"
     merge("dev", str(output), *reversed(names))
     report = json.loads(output.read_bytes())
-    assert report["answers"] == rows
+    assert report["answers"] == [{**row, "correct": False} for row in rows]
+    assert report["requests"] == requests
     assert report["model"] == "small"
 
-    with open(names[0], "w", encoding="utf-8") as part:
-        json.dump({"model": "large", "answers": rows[::2]}, part)
+    write(0, "large")
     with pytest.raises(SystemExit, match="different settings"):
         merge("dev", str(output), *names)

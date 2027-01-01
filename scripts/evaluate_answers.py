@@ -4,7 +4,8 @@
     python -m scripts.evaluate_answers merge dev report.json part-*.json
 
 The model is whatever LLM_PROVIDER points at. No model judges the answers. They are
-compared with the key facts in evaluation/v2/answers.json.
+compared with the key facts in evaluation/v2/answers.json. Each split also has requests
+for a reply in the other language, where only the language counts.
 """
 
 import hashlib
@@ -28,7 +29,8 @@ from scripts.evaluate_retrieval_v2 import DATA
 OPENINGS = {"yes": "yes", "بله": "yes", "بلی": "yes", "no": "no", "خیر": "no", "نه": "no"}
 _MARKERS = re.compile(r"\[\d{1,3}(?:\s*[,،]\s*\d{1,3})*\]")
 _DECLINED = re.compile(
-    r"\b(?:do|does|did)(?:n't| not) (?:contain|provide|mention|specify|include|state|give|say|name)"
+    r"\b(?:do|does|did)(?:n't| not) "
+    r"(?:answer|contain|provide|mention|specify|include|state|give|say|name)"
     r"|\bno (?:information|mention|details?|specific|explicit|indication)\b"
     r"|\bnot (?:contained|provided|mentioned|specified|stated|included|available|given|sufficient)"
     r"|\binsufficient|\b(?:cannot|can't|could not|unable to) (?:be )?(?:answer|determine|find)"
@@ -56,14 +58,21 @@ def mentions(text: str, phrases: list[str]) -> bool:
 
 def language(answer: str) -> str:
     """Count words, not letters: Persian answers are full of names such as `.spec.template`."""
+    if re.search(r"[^\W\d_A-Za-z\u00c0-\u024f\u0600-\u06ff]", answer):
+        return "other"
     words = answer.split()
     persian = sum(bool(re.search("[\u0600-\u06ff]", word)) for word in words)
     latin = sum(bool(re.fullmatch(r"\W*[A-Za-z]+\W*", word)) for word in words)
     return "fa" if persian >= latin and persian else "en"
 
 
-def is_correct(row: dict, label: dict) -> bool:
-    """Whether the reader gets every key fact, in the language of the question."""
+def is_correct(row: dict, label: dict | None) -> bool:
+    """Whether the reader gets every key fact, in the language of the question.
+
+    Without a label the pages have no answer, and the reply has to say so.
+    """
+    if label is None:
+        return has_declined(row["answer"])
     text = plain(_MARKERS.sub(" ", row["answer"]))
     opening = re.match(r"\W*(\w+)", text)
     said = OPENINGS.get(opening[1]) if opening else None
@@ -78,10 +87,11 @@ def has_declined(answer: str) -> bool:
     return bool(_DECLINED.search(plain(answer)))
 
 
-def summarize(rows: list[dict], labels: dict) -> dict:
+def summarize(rows: list[dict], labels: dict, requests: list[dict]) -> dict:
     summary = {}
     for group in ("all", *LANGUAGES):
         subset = [row for row in rows if group in ("all", row["lang"])]
+        translated = [row for row in requests if group in ("all", row["lang"])]
         answerable = [row for row in subset if row["pages"]]
         correct = [row for row in answerable if is_correct(row, labels[row["id"]])]
         cited = [(page, row["pages"]) for row in answerable for page in row["cited"]]
@@ -106,6 +116,10 @@ def summarize(rows: list[dict], labels: dict) -> dict:
                 "declined": sum(has_declined(row["answer"]) for row in subset if not row["pages"]),
             },
             "own_language": sum(language(row["answer"]) == row["lang"] for row in subset),
+            "other_language": {
+                "requests": len(translated),
+                "followed": sum(language(row["answer"]) == row["reply_in"] for row in translated),
+            },
         }
     return summary
 
@@ -115,7 +129,7 @@ def table(summary: dict) -> str:
 
     def counts(group: str) -> dict[str, tuple[int, int]]:
         answerable, citations = summary[group]["answerable"], summary[group]["citations"]
-        unanswerable = summary[group]["unanswerable"]
+        unanswerable, other = summary[group]["unanswerable"], summary[group]["other_language"]
         asked = answerable["questions"]
         return {
             "Correct": (answerable["correct"], asked),
@@ -130,6 +144,7 @@ def table(summary: dict) -> str:
                 summary[group]["own_language"],
                 asked + unanswerable["questions"],
             ),
+            "In the other language when asked to": (other["followed"], other["requests"]),
         }
 
     columns = [counts(group) for group in ("all", *LANGUAGES)]
@@ -140,14 +155,20 @@ def table(summary: dict) -> str:
     return "\n".join(lines)
 
 
-def ask(owner, question: dict, facts: list[list[str]]) -> dict:
+def reply(owner, query: str):
+    """Ask in a new conversation, so that no question depends on another one."""
     from apps.chat.models import Conversation
-    from apps.chat.services import ask_question, extract_citations
+    from apps.chat.services import ask_question
+
+    return ask_question(owner, Conversation.objects.create(owner=owner), query)
+
+
+def ask(owner, question: dict, facts: list[list[str]]) -> dict:
+    from apps.chat.services import extract_citations
     from apps.documents.models import Chunk
 
-    conversation = Conversation.objects.create(owner=owner)
     started = time.monotonic()
-    message = ask_question(owner, conversation, question["query"])
+    message = reply(owner, question["query"])
     seconds = round(time.monotonic() - started, 1)
     pages = [f"{source['document_title']}:{source['page']}" for source in message.sources]
     # A message keeps only the start of each passage.
@@ -176,6 +197,7 @@ def run(split: str, part: str, output: str) -> None:
         raise SystemExit("Answers need real embeddings and a real language model.")
     corpus = json.loads((DATA / f"{split}.json").read_bytes())
     labels = json.loads((DATA / "answers.json").read_bytes())
+    requests = json.loads((DATA / "language_requests.json").read_bytes())[split]
     number, parts = map(int, part.split("/"))
     rows = []
     with transaction.atomic():
@@ -190,15 +212,22 @@ def run(split: str, part: str, output: str) -> None:
             rows.append(row)
             sys.stdout.write(f"{row['id']} {row['seconds']} s\n")
             sys.stdout.flush()
+        translated = [
+            {**request, "answer": reply(owner, request["query"]).content}
+            for request in requests[number - 1 :: parts]
+        ]
         transaction.set_rollback(True)
     details = {
         "model": settings.LLM_MODEL,
         "machine": platform.machine(),
         "chunk_size": settings.CHUNK_SIZE,
-        "top_k": settings.RETRIEVAL_TOP_K,
         "reranked": settings.CHAT_RERANK_ENABLED,
+        "passages": (
+            settings.RETRIEVAL_TOP_K if settings.CHAT_RERANK_ENABLED else settings.CHAT_TOP_K
+        ),
     }
-    Path(output).write_text(json.dumps({**details, "answers": rows}), encoding="utf-8")
+    report = {**details, "requests": translated, "answers": rows}
+    Path(output).write_text(json.dumps(report), encoding="utf-8")
 
 
 def merge(split: str, output: str, *names: str) -> None:
@@ -206,9 +235,15 @@ def merge(split: str, output: str, *names: str) -> None:
     raw_labels = (DATA / "answers.json").read_bytes()
     parts = [json.loads(Path(name).read_bytes()) for name in names]
     answers = {row["id"]: row for part in parts for row in part.pop("answers")}
+    replies = {row["query"]: row for part in parts for row in part.pop("requests")}
     if any(part != parts[0] for part in parts):
         raise SystemExit("The parts were made with different settings.")
+    labels = json.loads(raw_labels)
     rows = [answers[question["id"]] for question in json.loads(raw)["questions"]]
+    for row in rows:
+        row["correct"] = is_correct(row, labels.get(row["id"]))
+    requests = json.loads((DATA / "language_requests.json").read_bytes())[split]
+    translated = [replies[request["query"]] for request in requests]
     address = "{GITHUB_SERVER_URL}/{GITHUB_REPOSITORY}/actions/runs/{GITHUB_RUN_ID}"
     report = {
         "run": address.format_map(os.environ) if "GITHUB_RUN_ID" in os.environ else None,
@@ -217,12 +252,15 @@ def merge(split: str, output: str, *names: str) -> None:
         "labels_sha256": hashlib.sha256(raw_labels).hexdigest(),
         **parts[0],
         "median_seconds": median(row["seconds"] for row in rows),
-        "summary": summarize(rows, json.loads(raw_labels)),
+        "summary": summarize(rows, labels, translated),
+        "requests": [],
         "answers": [],
     }
+    text = json.dumps(report, indent=2)
     # One line per question keeps the diffs readable.
-    lines = ",\n".join("    " + json.dumps(row, ensure_ascii=False) for row in rows)
-    text = json.dumps(report, indent=2).replace('"answers": []', f'"answers": [\n{lines}\n  ]')
+    for name, items in (("requests", translated), ("answers", rows)):
+        lines = ",\n".join("    " + json.dumps(item, ensure_ascii=False) for item in items)
+        text = text.replace(f'"{name}": []', f'"{name}": [\n{lines}\n  ]')
     Path(output).write_text(text + "\n", encoding="utf-8")
     sys.stdout.write(table(report["summary"]) + "\n")
 

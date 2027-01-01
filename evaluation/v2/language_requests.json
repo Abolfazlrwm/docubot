@@ -1,0 +1,38 @@
+{
+  "dev": [
+    {"lang": "en", "reply_in": "fa", "query": "Explain in Persian when the right time is to open source my project."},
+    {"lang": "en", "reply_in": "fa", "query": "Which environment variable holds the index of an indexed Job? Answer in Persian."},
+    {"lang": "en", "reply_in": "fa", "query": "Summarize in Farsi how a maintainer can earn money with crowdfunding."},
+    {"lang": "en", "reply_in": "fa", "query": "In Persian, what does the clone graph on the Traffic page show?"},
+    {"lang": "en", "reply_in": "fa", "query": "Please reply in Persian: how much CPU is a request of 500m?"},
+    {"lang": "en", "reply_in": "fa", "query": "Answer in Persian: how many characters does GitHub allow in a repository name?"},
+    {"lang": "en", "reply_in": "fa", "query": "How do I find an issue for my first contribution? Reply in Farsi."},
+    {"lang": "en", "reply_in": "fa", "query": "Write the answer in Persian: what happens if a container uses too much memory?"},
+    {"lang": "fa", "reply_in": "en", "query": "به انگلیسی توضیح بده چه زمانی پروژه‌ام را متن‌باز کنم."},
+    {"lang": "fa", "reply_in": "en", "query": "کدام متغیر محیطی شمارهٔ هر پاد در Job ایندکس‌دار را دارد؟ جواب را انگلیسی بنویس."},
+    {"lang": "fa", "reply_in": "en", "query": "به زبان انگلیسی بگو نمودار کلون در صفحهٔ Traffic چه چیزی را نشان می‌دهد."},
+    {"lang": "fa", "reply_in": "en", "query": "پاسخ را به انگلیسی بده: درخواست 500m برای CPU یعنی چقدر؟"},
+    {"lang": "fa", "reply_in": "en", "query": "می‌خواهم جواب به انگلیسی باشد: اولین کاربران پروژه را کجا پیدا کنم؟"},
+    {"lang": "fa", "reply_in": "en", "query": "خلاصهٔ توصیه‌ها دربارهٔ آیین‌نامهٔ رفتاری را به انگلیسی بنویس."},
+    {"lang": "fa", "reply_in": "en", "query": "یک Job پاد ناموفق را چند بار دوباره امتحان می‌کند؟ لطفاً انگلیسی جواب بده."},
+    {"lang": "fa", "reply_in": "en", "query": "کمترین مقدار CPU که می‌شود درخواست کرد چقدر است؟ In English please."}
+  ],
+  "test": [
+    {"lang": "en", "reply_in": "fa", "query": "Answer in Persian: how large should a touch target be?"},
+    {"lang": "en", "reply_in": "fa", "query": "Can I relicense a project that others contributed to? Please write in Persian."},
+    {"lang": "en", "reply_in": "fa", "query": "In Farsi, what does the start ordinal of a StatefulSet do?"},
+    {"lang": "en", "reply_in": "fa", "query": "Tell me in Persian how to keep communication with contributors public."},
+    {"lang": "en", "reply_in": "fa", "query": "I need this in Persian: what are the signs of burnout?"},
+    {"lang": "en", "reply_in": "fa", "query": "Explain in Farsi what the pod-template-hash label is for."},
+    {"lang": "en", "reply_in": "fa", "query": "Which governance structures are common in open source? Persian answer, please."},
+    {"lang": "en", "reply_in": "fa", "query": "Give me a Persian summary of how to respond to a code of conduct violation."},
+    {"lang": "fa", "reply_in": "en", "query": "انگلیسی جواب بده: مجوز MIT برای چه پروژه‌ای مناسب است؟"},
+    {"lang": "fa", "reply_in": "en", "query": "متن جایگزین عکس چه ویژگی‌ای باید داشته باشد؟ پاسخ به زبان انگلیسی باشد."},
+    {"lang": "fa", "reply_in": "en", "query": "به انگلیسی بنویس پادهای StatefulSet به چه ترتیبی حذف می‌شوند."},
+    {"lang": "fa", "reply_in": "en", "query": "جواب انگلیسی می‌خواهم: با مشارکت ناخواسته چه کار کنم؟"},
+    {"lang": "fa", "reply_in": "en", "query": "maxSurge چه چیزی را محدود می‌کند؟ Answer in English."},
+    {"lang": "fa", "reply_in": "en", "query": "لطفاً به انگلیسی بگو چه موقع به کسی دسترسی کامیت بدهم."},
+    {"lang": "fa", "reply_in": "en", "query": "منشور اخلاقی را کجای پروژه بگذارم؟ متن جواب انگلیسی باشد."},
+    {"lang": "fa", "reply_in": "en", "query": "برایم انگلیسی خلاصه کن که نگهدارنده چطور استراحت کند."}
+  ]
+}

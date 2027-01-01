@@ -1,7 +1,7 @@
 name: Answers
 
 # Asks an open language model the questions in evaluation/v2 through the real chat
-# service and scores the replies. Twelve machines need about 15 minutes for one split,
+# service and scores the replies. Twelve machines need about 40 minutes for one split,
 # so this only runs on request.
 
 on:
