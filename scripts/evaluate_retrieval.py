@@ -70,31 +70,37 @@ def page_ids(hits: list[RetrievedChunk]) -> list[str]:
     return [f"{hit.document_title}:{hit.page}" for hit in hits]
 
 
-def evaluate(
-    documents: dict[str, list[str]], questions: list[dict], k: int, *, rerank_candidates: int = 0
-) -> list[dict]:
+def index_documents(documents: dict[str, list[str]]):
+    """Store the pages as the ready documents of a new user."""
     from django.contrib.auth import get_user_model
 
-    from apps.chat.retrieval import retrieve
     from apps.documents.extraction import normalize_text
     from apps.documents.models import Chunk, Document
     from apps.documents.services import build_chunks
 
+    owner = get_user_model().objects.create_user("evaluation", email="eval@example.invalid")
+    for title, texts in documents.items():
+        document = Document.objects.create(
+            owner=owner,
+            title=title,
+            file=title,
+            original_filename=title,
+            size_bytes=sum(len(text.encode()) for text in texts),
+            status=Document.Status.READY,
+        )
+        pages = [(n, normalize_text(text)) for n, text in enumerate(texts, 1)]
+        Chunk.objects.bulk_create(build_chunks(document, pages))
+    return owner
+
+
+def evaluate(
+    documents: dict[str, list[str]], questions: list[dict], k: int, *, rerank_candidates: int = 0
+) -> list[dict]:
+    from apps.chat.retrieval import retrieve
+
     rows = []
     with transaction.atomic():
-        owner = get_user_model().objects.create_user("retrieval-eval", email="eval@example.invalid")
-        for title, texts in documents.items():
-            document = Document.objects.create(
-                owner=owner,
-                title=title,
-                file=title,
-                original_filename=title,
-                size_bytes=sum(len(text.encode()) for text in texts),
-                status=Document.Status.READY,
-            )
-            pages = [(n, normalize_text(text)) for n, text in enumerate(texts, 1)]
-            Chunk.objects.bulk_create(build_chunks(document, pages))
-
+        owner = index_documents(documents)
         for question in questions:
             query = question["query"]
             ranked, elapsed = {}, {}

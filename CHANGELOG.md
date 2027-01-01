@@ -6,6 +6,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Score chat answers to the English and Persian evaluation questions with an open
+  language model in CI, on request. Key facts decide what is correct, not another
+  model. See [how it works](evaluation/v2/README.md#answers).
+
 ### Fixed
 
 - Find the closest chunks in vector and hybrid search no matter what other users

@@ -159,6 +159,34 @@ built it five times. With the candidate list of 1.8.0, every build returned at m
 two of the five closest chunks for one to three questions. With the current list,
 four builds had no such question and one build had one.
 
+## Answers
+
+[answers.json](answers.json) lists the key facts of a correct answer to each of the
+208 answerable questions, with the wordings that count. Every fact is in the
+evidence, and the question gives none of them away. The labels were written before
+a model had answered the questions.
+
+[evaluate_answers.py](../../scripts/evaluate_answers.py) asks each question in a new
+conversation, through the same service as the API. No model judges the reply:
+
+- It is correct if it has every key fact, is in the language of the question and
+  does not open with the wrong "yes" or "no".
+- It cites the evidence if a citation leads to a page that answers the question.
+- If the pages have no answer, it has to say so.
+
+A reply that adds something false to the key facts still counts as correct.
+
+The [workflow](../../.github/workflows/answers.yml) runs Gemma 4 12B with llama.cpp
+on GitHub's machines. It runs only on request, because one split keeps twelve of them
+busy for 15 minutes. The script uses whatever model `LLM_PROVIDER` points at:
+
+```bash
+python -m scripts.evaluate_answers run dev 1/1 part.json
+python -m scripts.evaluate_answers merge dev dev-answers.json part.json
+```
+
+It indexes the articles for a temporary user and rolls the database back.
+
 ## Using the test split
 
 Tune on dev. When a change is finished, run the CI workflow with `held_out`
