@@ -10,7 +10,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 - Score chat answers to the English and Persian evaluation questions with an open
   language model in CI, on request. Key facts decide what is correct, not another
-  model. See [how it works](evaluation/v2/README.md#answers).
+  model. See [how it works](evaluation/v2/README.md#answers) and
+  [every reply](https://abolfazlrwm.github.io/docubot/#answers).
 
 ### Changed
 

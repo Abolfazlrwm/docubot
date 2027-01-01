@@ -25,6 +25,9 @@ htmlcov/
 .env.*
 !.env.example
 
+# Copied by the Pages workflow
+site/evaluation/
+
 # Local model caches
 fastembed_cache/
 model_cache/

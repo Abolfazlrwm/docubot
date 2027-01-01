@@ -15,11 +15,11 @@
   .wrap{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
   a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
   header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,15,20,.9);backdrop-filter:blur(8px);z-index:10}
-  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:12px}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding-block:14px;gap:12px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(1rem,2.5vw,1.15rem);color:var(--text)}
   .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
   .nav .links{display:flex;gap:18px;flex-wrap:wrap}
-  .hero{padding:clamp(48px,10vw,96px) 0 clamp(32px,6vw,56px)}
+  .hero{padding-block:clamp(38px,6vw,64px) clamp(32px,6vw,56px)}
   .hero h1{font-size:clamp(1.9rem,6vw,3.4rem);line-height:1.15;letter-spacing:-.02em}
   .hero h1 em{font-style:normal;color:var(--green)}
   .hero p.sub{color:var(--muted);max-width:640px;margin-top:16px;font-size:clamp(1rem,2.6vw,1.15rem)}
@@ -53,13 +53,13 @@
   :focus-visible{outline:3px solid #9ad9ff;outline-offset:4px}
   .eyebrow{color:#82e6bf;font-size:.79rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
   .eyebrow span{color:var(--muted);margin:0 5px}
-  .hero{background:radial-gradient(ellipse at 85% 26%,#13392f80,transparent 52%);padding-top:clamp(38px,6vw,64px)}
+  main{background:radial-gradient(ellipse 44rem 22rem at 78% 11rem,#13392f80,transparent)}
   .lab{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);border:1px solid #304153;border-radius:18px;overflow:hidden;background:var(--panel)}
   .inputs,.output{padding:clamp(16px,3vw,28px);min-width:0}
   .inputs>label,legend,.output h3{display:block;font-size:.9rem;font-weight:600;letter-spacing:.01em;margin-bottom:9px}
   .lab select{font:inherit;font-size:.93rem;color:var(--text);background:#0b111a;border:1px solid #485e73;border-radius:9px;padding:11px;width:100%}
   .lab fieldset{border:0;margin-top:19px;min-width:0}
-  .segments{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .segments{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
   .segments label{position:relative;cursor:pointer}
   .segments input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
   .segments span{display:block;border:1px solid #3e5164;border-radius:9px;text-align:center;line-height:44px;font-size:.9rem}
@@ -77,6 +77,14 @@
   .method{margin-top:18px;max-width:790px}
   .method summary{cursor:pointer;color:var(--accent);padding:6px 0}
   .method p{margin:12px 0}
+  .inputs fieldset:first-child{margin-top:0}
+  .inputs fieldset+label{margin-top:19px}
+  .pager{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:.9rem;color:var(--muted)}
+  .pager button{font:inherit;color:var(--text);background:none;border:1px solid #3e5164;border-radius:9px;padding:9px 14px;cursor:pointer}
+  .pager button:hover{border-color:var(--accent)}
+  #answer h3{font-size:1.05rem;color:var(--text);font-weight:600}
+  #answer .reply{white-space:pre-line;overflow-wrap:anywhere}
+  #answer blockquote{margin-top:16px;border-inline-start:3px solid #304153;padding-inline-start:14px;font-size:.92rem;color:#c3cfdc}
   @media(max-width:760px){
     .lab{grid-template-columns:minmax(0,1fr)}
     .output{border-inline-start:0;border-top:1px solid #304153;min-height:0}
@@ -97,7 +105,8 @@
     <span class="brand"><span class="dot"></span>docubot</span>
     <nav class="links">
       <a href="https://github.com/Abolfazlrwm/docubot">GitHub</a>
-      <a href="#walkthrough">Try it</a>
+      <a href="#answers">Answers</a>
+      <a href="#walkthrough">Search</a>
       <a href="#screens">Screens</a>
       <a href="#run">Run it</a>
     </nav>
@@ -110,7 +119,8 @@
     <h1>Ask your documents.<br><em>Check the source.</em></h1>
     <p class="sub">DocuBot searches PDF, DOCX, Markdown and plain text by keyword and meaning. Follow a numbered citation from a streaming answer back to the passage, including its page when available.</p>
     <div class="cta">
-      <a class="btn primary" href="#walkthrough">Compare search results ↓</a>
+      <a class="btn primary" href="#answers">Read its answers ↓</a>
+      <a class="btn ghost" href="#walkthrough">Compare search results ↓</a>
       <a class="btn ghost" href="https://github.com/Abolfazlrwm/docubot">View the code</a>
     </div>
     <div class="stats">
@@ -121,6 +131,53 @@
       <div><b>MIT</b><span>license</span></div>
     </div>
   </div>
+
+  <section id="answers" aria-labelledby="answers-title">
+    <div class="wrap">
+      <p class="eyebrow">Recorded in CI <span>·</span> English and Persian</p>
+      <h2 id="answers-title">What does the model answer?</h2>
+      <p class="lead">Gemma 4 12B answered 240 questions about 16 articles through the chat service. All of its replies are here, including the wrong ones. Key facts decide what is correct, <a href="https://github.com/Abolfazlrwm/docubot/blob/main/evaluation/v2/README.md#answers">not another model</a>.</p>
+      <div class="lab">
+        <form class="inputs" id="answer-filters">
+          <fieldset>
+            <legend>Questions</legend>
+            <div class="segments">
+              <label><input type="radio" name="split" value="test" checked><span>Held-out</span></label>
+              <label><input type="radio" name="split" value="dev"><span>Used for tuning</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Language</legend>
+            <div class="segments">
+              <label><input type="radio" name="language" value="all" checked><span>Both</span></label>
+              <label><input type="radio" name="language" value="en"><span>English</span></label>
+              <label><input type="radio" name="language" value="fa"><span>Persian</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Replies</legend>
+            <div class="segments">
+              <label><input type="radio" name="result" value="all" checked><span>All</span></label>
+              <label><input type="radio" name="result" value="correct"><span>Correct</span></label>
+              <label><input type="radio" name="result" value="wrong"><span>Wrong</span></label>
+            </div>
+          </fieldset>
+          <label for="answer-question">Question</label>
+          <select id="answer-question"></select>
+          <div class="pager">
+            <button type="button" value="previous">← Previous</button>
+            <output for="answer-question"></output>
+            <button type="button" value="next">Next →</button>
+          </div>
+          <div class="note"></div>
+        </form>
+        <div class="output" id="answer" aria-live="polite">
+          <noscript>JavaScript is off. The replies are in <a href="https://github.com/Abolfazlrwm/docubot/tree/main/evaluation/v2">evaluation/v2</a>.</noscript>
+        </div>
+      </div>
+      <p class="method">The articles come from the <a href="https://github.com/github/opensource.guide">Open Source Guides</a> and the <a href="https://github.com/kubernetes/website">Kubernetes documentation</a>, both under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    </div>
+  </section>
 
   <section id="walkthrough" aria-labelledby="walkthrough-title">
     <div class="wrap">
@@ -214,6 +271,7 @@ docker compose exec web python manage.py migrate
   </div>
 </footer>
 
+<script type="module" src="./answers.js"></script>
 <script type="module" src="./search-example.js"></script>
 </body>
 </html>

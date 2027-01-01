@@ -65,7 +65,10 @@ Answers workflow on dev. Read the replies that changed in the `answers` artifact
 only the table. When the change is final, run it once on test. Commit both artifacts as
 `evaluation/v2/dev-answers.json` and `evaluation/v2/test-answers.json` and copy the two
 tables into the [evaluation README](evaluation/v2/README.md#answer-results). Pytest
-scores the recorded replies again and compares the tables.
+scores the recorded replies again and compares the tables. The project page shows both
+files. To see it locally, copy them and the two question files as the
+[Pages workflow](.github/workflows/pages.yml) does and run
+`python -m http.server -d site`.
 
 ### Updating Python dependencies
 

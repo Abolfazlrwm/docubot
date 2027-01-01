@@ -195,7 +195,9 @@ It indexes the articles for a temporary user and rolls the database back.
 ### Answer results
 
 Gemma 4 12B answered both splits with the default settings. Every reply is in
-[dev-answers.json](dev-answers.json) and [test-answers.json](test-answers.json).
+[dev-answers.json](dev-answers.json) and [test-answers.json](test-answers.json). The
+[project page](https://abolfazlrwm.github.io/docubot/#answers) shows them next to the
+sources.
 
 The [held-out questions](https://github.com/Abolfazlrwm/docubot/actions/runs/53092765410):
 
