@@ -20,6 +20,10 @@ class LLMTransientError(LLMError):
     """Temporary failure (timeout, connection, 429, 5xx); retry may succeed."""
 
 
+class LLMIncompleteError(LLMTransientError):
+    """The model sent no answer, or stopped in the middle of one."""
+
+
 class LLMPermanentError(LLMError):
     """The provider rejected the request (auth, bad request); do not retry."""
 
@@ -84,9 +88,9 @@ def _stream_error(provider: str, error: object, *, default_transient: bool) -> L
 def _whole_answer(text: object, *, cut_off: bool) -> str:
     """Hold a JSON reply to the rules of a stream: part of an answer is not an answer."""
     if cut_off:
-        raise LLMTransientError("The model stopped before completing the answer.")
+        raise LLMIncompleteError("The model stopped before completing the answer.")
     if not isinstance(text, str) or not text.strip():
-        raise LLMTransientError("The model returned an empty answer.")
+        raise LLMIncompleteError("The model returned an empty answer.")
     return text
 
 
@@ -220,7 +224,7 @@ class _HttpLLMProvider(LLMProvider):
                         has_text = True
                     yield delta
                 if not has_text:
-                    raise LLMTransientError("The model returned an empty answer.")
+                    raise LLMIncompleteError("The model returned an empty answer.")
         except httpx.TimeoutException as exc:
             raise LLMTransientError(f"{self.provider_name} timed out mid-stream.") from exc
         except httpx.HTTPError as exc:
@@ -325,7 +329,7 @@ class OpenAICompatibleLLMProvider(_HttpLLMProvider):
                 raise LLMTransientError("The model sent an invalid choice.")
             choice = choices[0]
             if choice.get("finish_reason") in self._cut_off:
-                raise LLMTransientError("The model stopped before completing the answer.")
+                raise LLMIncompleteError("The model stopped before completing the answer.")
             delta = choice.get("delta") or {}
             if not isinstance(delta, dict):
                 raise LLMTransientError("The model sent an invalid delta.")
@@ -405,7 +409,7 @@ class AnthropicLLMProvider(_HttpLLMProvider):
                 if not isinstance(delta, dict):
                     raise LLMTransientError("The model sent an invalid delta.")
                 if delta.get("stop_reason") in self._cut_off:
-                    raise LLMTransientError("The model stopped before completing the answer.")
+                    raise LLMIncompleteError("The model stopped before completing the answer.")
                 if delta.get("type") == "text_delta" and delta.get("text"):
                     yield delta["text"]
                 usage = event.get("usage")
