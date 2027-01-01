@@ -3,7 +3,7 @@ name: Deploy demo site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/pages.yml]
+    paths: [site/**, evaluation/v2/*.json, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Add the recorded answers
+        run: |
+          mkdir site/evaluation
+          cp evaluation/v2/{dev,test}{,-answers}.json site/evaluation/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

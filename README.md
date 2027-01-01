@@ -7,6 +7,7 @@ such as `[1]` points to a passage and its source page.
 [![CI](https://github.com/Abolfazlrwm/docubot/actions/workflows/ci.yml/badge.svg)](https://github.com/Abolfazlrwm/docubot/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/Abolfazlrwm/docubot/graph/badge.svg)](https://codecov.io/gh/Abolfazlrwm/docubot)
 
+[Read its answers](https://abolfazlrwm.github.io/docubot/#answers) ·
 [Try the ranking walkthrough](https://abolfazlrwm.github.io/docubot/#walkthrough) ·
 [API reference](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) ·
 [Changelog](CHANGELOG.md)
@@ -67,7 +68,8 @@ second model judges it. For the held-out questions:
 
 The model now gets ten passages instead of five and a clearer prompt, both chosen on the
 dev questions. For the two wrong answers, search did not find the passage. Three others
-are less clear than they should be. See [what changed and how it is
+are less clear than they should be. [Read all 240 replies](https://abolfazlrwm.github.io/docubot/#answers)
+next to their sources, or see [what changed and how they are
 scored](evaluation/v2/README.md#answers).
 
 ## Quickstart
