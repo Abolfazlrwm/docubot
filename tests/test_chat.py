@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+import httpx
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -9,6 +10,7 @@ from django.utils import timezone
 from rest_framework import status
 
 from apps.chat.models import Conversation, Message
+from apps.common.ai.llm import OpenAICompatibleLLMProvider
 from tests.factories import make_ready_document
 
 User = get_user_model()
@@ -360,6 +362,35 @@ class TestMessageCreate:
 
         assert response.status_code == status.HTTP_502_BAD_GATEWAY
         assert "rejected" in response.data["detail"].lower()
+
+    @pytest.mark.parametrize(
+        "choice",
+        [
+            {"message": {"content": None}},
+            {"message": {"content": "Apples are"}, "finish_reason": "length"},
+        ],
+    )
+    def test_incomplete_reply_is_not_saved(self, choice, auth_api, user, monkeypatch):
+        conv = Conversation.objects.create(owner=user)
+        make_ready_document(user, "Doc", ["content about apples"])
+        reply = httpx.Response(200, json={"choices": [choice]})
+        provider = OpenAICompatibleLLMProvider(
+            base_url="https://llm.example/v1",
+            api_key="k",
+            model="g-test",
+            timeout=5,
+            max_tokens=16,
+            transport=httpx.MockTransport(lambda request: reply),
+        )
+        monkeypatch.setattr("apps.chat.services.get_llm_provider", lambda: provider)
+
+        response = auth_api.post(
+            conversation_messages_url(conv.pk), {"content": "What about apples?"}
+        )
+
+        assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+        assert response["Retry-After"]
+        assert not conv.messages.exists()
 
     def test_no_context_returns_no_context_answer(self, auth_api, user):
         conv = Conversation.objects.create(owner=user)
