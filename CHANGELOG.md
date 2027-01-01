@@ -12,6 +12,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   language model in CI, on request. Key facts decide what is correct, not another
   model. See [how it works](evaluation/v2/README.md#answers).
 
+### Changed
+
+- Give the model ten passages in chat instead of five (`CHAT_TOP_K`). Ten held the
+  answer to 97 of the 104 dev questions, five to 92. A prompt gets about 650 tokens
+  longer, and `sources` can have ten entries. Reranked chat still uses the best five.
+
 ### Fixed
 
 - Find the closest chunks in vector and hybrid search no matter what other users
@@ -20,6 +26,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   chunks (`EXACT_SEARCH_CHUNKS`) now compare all of them. Larger ones still use the
   index, with a longer candidate list. See the
   [measurements](evaluation/v2/README.md#many-users-in-one-table).
+- Reply in the language of the question when the passages are in another one. English
+  questions about Persian documents sometimes got a Persian answer.
+- Say in Persian that nothing was found when the question is in Persian.
 - Resolve citations that name several sources at once, such as `[1, 3]`. They were
   missing from `citations`.
 - Answer 503 when the language model sends no answer, or only part of one, to
@@ -31,6 +40,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Migration `documents.0009` changes a storage setting of the chunks table. It takes
   no time and leaves existing rows alone. They get the faster layout when their
   document is read again.
+- Set `CHAT_TOP_K` if you changed `RETRIEVAL_TOP_K` for chat. Chat now reads that one
+  only when it reranks.
 - Remove `HNSW_EF_SEARCH=40` from an `.env` that was copied from an older
   `.env.example`. It now applies to every pgvector version.
 

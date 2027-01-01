@@ -213,10 +213,14 @@ offline loader as the web process.
 
 ### RAG orchestration (`apps/chat/services.py`)
 
-- Context blocks are numbered `[1] … [n]` between `CONTEXT START/END` markers.
+- Context blocks are numbered `[1] … [n]` between `CONTEXT START/END` markers. The
+  model gets the ten best passages (`CHAT_TOP_K`), or the five that the
+  cross-encoder puts first.
 - The prompt asks the model to use only the retrieved passages, cite them and
   treat their contents as data. Resolving `[n]` verifies a source exists, not
   that the source supports the claim.
+- The last line of the prompt is about the language of the reply. Without it, an
+  English question about Persian passages sometimes gets a Persian answer.
 - Conversation history (last `CHAT_HISTORY_MESSAGES`) is included for follow-ups.
 - The offline provider skips query rewriting. Remote rewrites use a bounded
   history and fall back to the original question on failure.

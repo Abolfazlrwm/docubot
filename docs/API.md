@@ -231,8 +231,10 @@ JSON turn request: `{ "content": "...", "mode": "hybrid", "document_ids": [1, 2]
 }
 ```
 
-`citations` lists only the sources the answer actually referenced via markers such as
+`sources` holds the passages the model got, ten by default (`CHAT_TOP_K`).
+`citations` lists only the ones the answer actually referenced via markers such as
 `[1]` or `[1, 3]`, in first-mention order, each carrying the source `page` when known.
+The answer is in the language of the question, unless it asks for another one.
 For follow-ups, a configured remote model can rewrite the question for
 retrieval. A saved turn keeps the original question. Retrieval uses that
 question unchanged in fake mode, when `QUERY_REWRITE_ENABLED=0`, or if
