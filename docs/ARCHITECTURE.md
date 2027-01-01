@@ -240,8 +240,9 @@ event: error     data: {"detail": "..."}      # LLM failure; nothing persisted
 
 An OpenAI-compatible stream must end with `[DONE]`; Anthropic sends
 `message_stop`. An early EOF, malformed JSON, empty answer or token limit
-produces `error`, not `done`, and neither message is saved. If the downstream
-client disconnects, the text already streamed is saved as a partial answer.
+produces `error`, not `done`, and neither message is saved. The JSON endpoint
+answers 503 to an empty or cut-off reply. If the downstream client disconnects,
+the text already streamed is saved as a partial answer.
 Without context, the service skips generation and sends only `done`.
 
 ## AI provider abstractions (`apps/common/ai/`)

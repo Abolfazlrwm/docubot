@@ -245,9 +245,11 @@ by the sources it actually cited, with page numbers. `?as=json` returns
 messages endpoint.
 
 **Errors from AI providers.** If the embedding service or the LLM is
-temporarily unavailable the API answers **503** with `Retry-After`; if the
-provider rejects the request it answers **502**. Nothing is persisted in
-either case. Embedding-provider details are never echoed to the client.
+temporarily unavailable, or the LLM sends an empty or cut-off answer, the API
+answers **503** with `Retry-After`. If the provider rejects the request it
+answers **502**. Nothing is persisted in either case. Embedding-provider details
+are never echoed to the client. Raise `LLM_MAX_TOKENS` if long answers are cut
+off.
 
 ### Streaming (Server-Sent Events)
 

@@ -81,6 +81,15 @@ def _stream_error(provider: str, error: object, *, default_transient: bool) -> L
     return LLMTransientError(message) if transient else LLMPermanentError(message)
 
 
+def _whole_answer(text: object, *, cut_off: bool) -> str:
+    """Hold a JSON reply to the rules of a stream: part of an answer is not an answer."""
+    if cut_off:
+        raise LLMTransientError("The model stopped before completing the answer.")
+    if not isinstance(text, str) or not text.strip():
+        raise LLMTransientError("The model returned an empty answer.")
+    return text
+
+
 class LLMProvider(ABC):
     """Common interface for chat-completion style backends."""
 
@@ -257,6 +266,7 @@ class OpenAICompatibleLLMProvider(_HttpLLMProvider):
 
     provider_name = "openai-compatible"
     _path = "/chat/completions"
+    _cut_off = ("length", "content_filter")
 
     def _build_client(self, base_url, api_key, timeout, transport):
         return httpx.Client(
@@ -281,14 +291,15 @@ class OpenAICompatibleLLMProvider(_HttpLLMProvider):
                 f"{self.provider_name} returned a non-JSON response body."
             ) from exc
         try:
-            text = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            text = choice["message"]["content"]
         except (KeyError, IndexError, TypeError):
             raise LLMPermanentError(
                 f"{self.provider_name} returned an unexpected response shape."
             ) from None
         usage = data.get("usage") or {}
         return LLMResult(
-            text=text,
+            text=_whole_answer(text, cut_off=choice.get("finish_reason") in self._cut_off),
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
             model=data.get("model") or self._model,
@@ -313,7 +324,7 @@ class OpenAICompatibleLLMProvider(_HttpLLMProvider):
             if not isinstance(choices, list) or not isinstance(choices[0], dict):
                 raise LLMTransientError("The model sent an invalid choice.")
             choice = choices[0]
-            if choice.get("finish_reason") in ("length", "content_filter"):
+            if choice.get("finish_reason") in self._cut_off:
                 raise LLMTransientError("The model stopped before completing the answer.")
             delta = choice.get("delta") or {}
             if not isinstance(delta, dict):
@@ -328,6 +339,7 @@ class AnthropicLLMProvider(_HttpLLMProvider):
 
     provider_name = "anthropic"
     _path = "/v1/messages"
+    _cut_off = ("max_tokens", "model_context_window_exceeded")
 
     def _build_client(self, base_url, api_key, timeout, transport):
         return httpx.Client(
@@ -365,7 +377,7 @@ class AnthropicLLMProvider(_HttpLLMProvider):
             if isinstance(block, dict) and block.get("type") == "text"
         )
         return LLMResult(
-            text=text,
+            text=_whole_answer(text, cut_off=data.get("stop_reason") in self._cut_off),
             prompt_tokens=usage.get("input_tokens"),
             completion_tokens=usage.get("output_tokens"),
             model=data.get("model") or self._model,
@@ -392,7 +404,7 @@ class AnthropicLLMProvider(_HttpLLMProvider):
                 delta = event.get("delta") or {}
                 if not isinstance(delta, dict):
                     raise LLMTransientError("The model sent an invalid delta.")
-                if delta.get("stop_reason") in ("max_tokens", "model_context_window_exceeded"):
+                if delta.get("stop_reason") in self._cut_off:
                     raise LLMTransientError("The model stopped before completing the answer.")
                 if delta.get("type") == "text_delta" and delta.get("text"):
                     yield delta["text"]

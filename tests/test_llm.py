@@ -134,6 +134,50 @@ def test_anthropic_provider_malformed_body_is_permanent():
         provider.generate("sys", [{"role": "user", "content": "hello"}])
 
 
+@pytest.mark.parametrize(
+    "choice",
+    [
+        {"message": {"content": None}},
+        {"message": {"content": "\n"}},
+        {"message": {"content": "Paris is"}, "finish_reason": "length"},
+        {"message": {"content": "Paris is"}, "finish_reason": "content_filter"},
+    ],
+)
+def test_openai_reply_without_a_complete_answer_is_transient(choice):
+    provider = OpenAICompatibleLLMProvider(
+        base_url="https://api.openai.com/v1",
+        api_key="test-key",
+        model="gpt-4o-mini",
+        timeout=5,
+        max_tokens=100,
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, json={"choices": [choice]})
+        ),
+    )
+    with pytest.raises(LLMTransientError, match="answer"):
+        provider.generate("sys", [{"role": "user", "content": "hello"}])
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"content": [], "stop_reason": "end_turn"},
+        {"content": [{"type": "text", "text": "Paris is"}], "stop_reason": "max_tokens"},
+    ],
+)
+def test_anthropic_reply_without_a_complete_answer_is_transient(reply):
+    provider = AnthropicLLMProvider(
+        base_url="https://api.anthropic.com",
+        api_key="test-key",
+        model="claude-3-haiku",
+        timeout=5,
+        max_tokens=100,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json=reply)),
+    )
+    with pytest.raises(LLMTransientError, match="answer"):
+        provider.generate("sys", [{"role": "user", "content": "hello"}])
+
+
 def test_openai_provider_rate_limit_is_transient():
     provider = OpenAICompatibleLLMProvider(
         base_url="https://api.openai.com/v1",

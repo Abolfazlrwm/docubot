@@ -20,6 +20,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   chunks (`EXACT_SEARCH_CHUNKS`) now compare all of them. Larger ones still use the
   index, with a longer candidate list. See the
   [measurements](evaluation/v2/README.md#many-users-in-one-table).
+- Answer 503 when the language model sends no answer, or only part of one, to
+  `POST /conversations/{id}/messages/`. A missing answer ended in a 500, and a
+  blank or cut-off one was saved as complete. Streams already reported an error.
 
 ### Upgrade
 
