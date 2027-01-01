@@ -6,6 +6,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] — 2027-01-02
+
+The answers of the chat are now measured with a real language model, not only the
+search behind them. Ten passages and a clearer prompt raised the correct answers to
+104 held-out questions from 94 to 102.
+
+Stored documents stay as they are. Follow the
+[upgrade steps](docs/ARCHITECTURE.md#upgrade-from-180).
+
 ### Added
 
 - Score chat answers to the English and Persian evaluation questions with an open
@@ -40,6 +49,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Upgrade
 
+- Follow the tested commands for a production Compose installation of
+  [1.8.0](docs/ARCHITECTURE.md#upgrade-from-180),
+  [1.7.0](docs/ARCHITECTURE.md#upgrade-from-170) or
+  [1.6.0](docs/ARCHITECTURE.md#upgrade-from-160).
 - Migration `documents.0009` changes a storage setting of the chunks table. It takes
   no time and leaves existing rows alone. They get the faster layout when their
   document is read again.
