@@ -35,7 +35,10 @@ function escapeHtml(text) {
 /* Minimal markdown: **bold**, `code`, line breaks — safe (escaped) by design. */
 function renderAnswer(text) {
   const escaped = escapeHtml(text);
-  const withCitations = escaped.replace(/\[(\d{1,3})\]/g, '<span class="citation">[$1]</span>');
+  const withCitations = escaped.replace(
+    /\[([\d۰-۹]{1,3}(?:\s*[,،;]\s*[\d۰-۹]{1,3})*)\]/g,
+    '<span class="citation">[$1]</span>',
+  );
   return withCitations
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");

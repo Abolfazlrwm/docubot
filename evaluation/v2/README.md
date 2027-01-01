@@ -176,9 +176,13 @@ conversation, through the same service as the API. No model judges the reply:
 
 A reply that adds something false to the key facts still counts as correct.
 
+[language_requests.json](language_requests.json) has 16 more questions per split that
+ask for a reply in the other language, such as "Answer in Persian: how large should a
+touch target be?" Only the language of these replies counts.
+
 The [workflow](../../.github/workflows/answers.yml) runs Gemma 4 12B with llama.cpp
 on GitHub's machines. It runs only on request, because one split keeps twelve of them
-busy for 15 minutes. The script uses whatever model `LLM_PROVIDER` points at:
+busy for 40 minutes. The script uses whatever model `LLM_PROVIDER` points at:
 
 ```bash
 python -m scripts.evaluate_answers run dev 1/1 part.json
