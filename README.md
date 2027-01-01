@@ -59,7 +59,7 @@ In CI, an open model (Gemma 4 12B) answers the same questions through the chat s
 An answer is correct if it has every key fact and is in the language of the question. No
 second model judges it. For the held-out questions:
 
-| | [1.8.0](https://github.com/Abolfazlrwm/docubot/actions/runs/53060577299) | [Now](https://github.com/Abolfazlrwm/docubot/actions/runs/53092765410) |
+| | [1.8.0](https://github.com/Abolfazlrwm/docubot/actions/runs/53060577299) | [1.9.0](https://github.com/Abolfazlrwm/docubot/actions/runs/53092765410) |
 | --- | ---: | ---: |
 | Correct | 94 of 104 | 102 of 104 |
 | Correct and cites the right page | 87 of 104 | 101 of 104 |
@@ -130,7 +130,8 @@ and [Swagger UI](http://localhost:8000/api/docs/).
 
 ## Production
 
-Upgrade with the steps for [1.7.0](docs/ARCHITECTURE.md#upgrade-from-170) or
+Upgrade with the steps for [1.8.0](docs/ARCHITECTURE.md#upgrade-from-180),
+[1.7.0](docs/ARCHITECTURE.md#upgrade-from-170) or
 [1.6.0](docs/ARCHITECTURE.md#upgrade-from-160). **Do not replace a 1.6.0 web
 container first.** It holds the only copy of its uploads. For a new installation,
 read the [deployment notes](docs/ARCHITECTURE.md#production-compose),
