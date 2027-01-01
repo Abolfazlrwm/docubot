@@ -1,3 +1,4 @@
+import hashlib
 import json
 from collections import Counter
 
@@ -16,6 +17,7 @@ from scripts.evaluate_answers import (
     table,
 )
 from scripts.evaluate_retrieval import index_documents
+from scripts.evaluate_retrieval_v2 import DATA
 from tests.test_retrieval_evaluation_v2 import load, page_text
 
 LABELS = load("answers")
@@ -133,6 +135,35 @@ def test_summary_separates_answerable_from_unanswerable_questions():
     assert summary["own_language"] == 5
     assert summary["other_language"] == {"requests": 2, "followed": 1}
     assert "| Correct | 2 of 3 | 2 of 3 | 0 of 0 |" in table(scores)
+
+
+@pytest.mark.parametrize("split", ["dev", "test"])
+def test_recorded_scores_belong_to_the_current_labels_and_answers(split):
+    report = load(f"{split}-answers")
+    for name, field in ((split, "corpus_sha256"), ("answers", "labels_sha256")):
+        raw = (DATA / f"{name}.json").read_bytes()
+        assert report[field] == hashlib.sha256(raw).hexdigest()
+
+    pages = {question["id"]: list(question["evidence"]) for question in load(split)["questions"]}
+    assert {row["id"]: row["pages"] for row in report["answers"]} == pages
+    for row, request in zip(report["requests"], load("language_requests")[split], strict=True):
+        assert row == {**request, "answer": row["answer"]}
+    assert summarize(report["answers"], LABELS, report["requests"]) == report["summary"]
+    for row in report["answers"]:
+        assert row["correct"] is is_correct(row, LABELS.get(row["id"])), row["id"]
+
+
+@pytest.mark.parametrize("split", ["dev", "test"])
+def test_readme_quotes_the_recorded_answers(split):
+    readme = (DATA / "README.md").read_text(encoding="utf-8")
+    assert table(load(f"{split}-answers")["summary"]) in readme
+
+
+def test_main_readme_quotes_the_held_out_answers():
+    readme = (DATA.parents[1] / "README.md").read_text(encoding="utf-8")
+    counts = load("test-answers")["summary"]["all"]["answerable"]
+    for name in ("correct", "correct_and_cited"):
+        assert f"| {counts[name]} of {counts['questions']} |" in readme
 
 
 @pytest.mark.django_db

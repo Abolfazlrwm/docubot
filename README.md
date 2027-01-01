@@ -52,6 +52,24 @@ One annotator labelled the questions and nobody else has reviewed them. See the
 set and the original [32 questions](evaluation/corpus.json) about short
 fictional pages for regressions.
 
+## Answer evaluation
+
+In CI, an open model (Gemma 4 12B) answers the same questions through the chat service.
+An answer is correct if it has every key fact and is in the language of the question. No
+second model judges it. For the held-out questions:
+
+| | [1.8.0](https://github.com/Abolfazlrwm/docubot/actions/runs/53060577299) | [Now](https://github.com/Abolfazlrwm/docubot/actions/runs/53092765410) |
+| --- | ---: | ---: |
+| Correct | 94 of 104 | 102 of 104 |
+| Correct and cites the right page | 87 of 104 | 101 of 104 |
+| Says so if the pages have no answer | 15 of 16 | 16 of 16 |
+| In the language of the question | 118 of 120 | 120 of 120 |
+
+The model now gets ten passages instead of five and a clearer prompt, both chosen on the
+dev questions. For the two wrong answers, search did not find the passage. Three others
+are less clear than they should be. See [what changed and how it is
+scored](evaluation/v2/README.md#answers).
+
 ## Quickstart
 
 ```bash

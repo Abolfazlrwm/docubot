@@ -58,6 +58,15 @@ language may lose MRR, and recall must stay the same. See the
 `CHAT_RERANK_CANDIDATES` hits, as chat does. It reports that order but does not
 gate it, because close scores can swap between runners.
 
+### Reviewing changes to the answers
+
+After a change to the prompt, or to the passages that chat gives the model, run the
+Answers workflow on dev. Read the replies that changed in the `answers` artifact, not
+only the table. When the change is final, run it once on test. Commit both artifacts as
+`evaluation/v2/dev-answers.json` and `evaluation/v2/test-answers.json` and copy the two
+tables into the [evaluation README](evaluation/v2/README.md#answer-results). Pytest
+scores the recorded replies again and compares the tables.
+
 ### Updating Python dependencies
 
 Edit the direct requirements in `requirements.txt`. The Dependency lock workflow
