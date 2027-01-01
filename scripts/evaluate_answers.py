@@ -56,6 +56,8 @@ def mentions(text: str, phrases: list[str]) -> bool:
 
 def language(answer: str) -> str:
     """Count words, not letters: Persian answers are full of names such as `.spec.template`."""
+    if re.search(r"[^\W\d_A-Za-z\u00c0-\u024f\u0600-\u06ff]", answer):
+        return "other"
     words = answer.split()
     persian = sum(bool(re.search("[\u0600-\u06ff]", word)) for word in words)
     latin = sum(bool(re.fullmatch(r"\W*[A-Za-z]+\W*", word)) for word in words)

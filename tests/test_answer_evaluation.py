@@ -64,6 +64,7 @@ def test_the_number_of_a_source_is_not_a_fact():
         ("Set `.spec.podManagementPolicy` [1].", "en"),
         ("فیلد `.spec.podManagementPolicy` در StatefulSet [1].", "fa"),
         ("The guide calls this page «ترافیک» [2].", "en"),
+        ("دキュメントには、CPUリソースの精度 [2].", "other"),
     ],
 )
 def test_names_do_not_decide_the_language(answer, expected):
