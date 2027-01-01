@@ -22,9 +22,9 @@ SYSTEM_PROMPT = """You are a helpful assistant answering questions about the use
 
 Rules:
 1. Answer ONLY from the provided context. Do not use outside knowledge.
-2. If the context does not answer the question, say so in the language of the
-   question, without a citation. If it answers a part, give that part and say what
-   is missing.
+2. If the context does not answer the question, say in the language of the question
+   that the documents do not contain the answer, without a citation. If it answers a
+   part, give that part and say what is missing.
 3. Cite sources as [1], [2], ... matching the numbered context blocks you used.
    Every claim taken from a source must carry its marker; reuse a marker when
    you return to the same source.

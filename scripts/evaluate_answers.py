@@ -28,7 +28,8 @@ from scripts.evaluate_retrieval_v2 import DATA
 OPENINGS = {"yes": "yes", "بله": "yes", "بلی": "yes", "no": "no", "خیر": "no", "نه": "no"}
 _MARKERS = re.compile(r"\[\d{1,3}(?:\s*[,،]\s*\d{1,3})*\]")
 _DECLINED = re.compile(
-    r"\b(?:do|does|did)(?:n't| not) (?:contain|provide|mention|specify|include|state|give|say|name)"
+    r"\b(?:do|does|did)(?:n't| not) (?:answer|contain|provide|mention|specify|include|state|give)"
+    r"|\b(?:do|does|did)(?:n't| not) (?:say|name)"
     r"|\bno (?:information|mention|details?|specific|explicit|indication)\b"
     r"|\bnot (?:contained|provided|mentioned|specified|stated|included|available|given|sufficient)"
     r"|\binsufficient|\b(?:cannot|can't|could not|unable to) (?:be )?(?:answer|determine|find)"
