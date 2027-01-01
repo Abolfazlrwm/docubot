@@ -13,6 +13,7 @@ from apps.common.ai import llm
 from apps.common.ai.llm import (
     AnthropicLLMProvider,
     FakeLLMProvider,
+    LLMIncompleteError,
     LLMPermanentError,
     LLMResult,
     LLMTransientError,
@@ -143,7 +144,7 @@ def test_anthropic_provider_malformed_body_is_permanent():
         {"message": {"content": "Paris is"}, "finish_reason": "content_filter"},
     ],
 )
-def test_openai_reply_without_a_complete_answer_is_transient(choice):
+def test_openai_reply_without_a_complete_answer(choice):
     provider = OpenAICompatibleLLMProvider(
         base_url="https://api.openai.com/v1",
         api_key="test-key",
@@ -154,7 +155,7 @@ def test_openai_reply_without_a_complete_answer_is_transient(choice):
             lambda request: httpx.Response(200, json={"choices": [choice]})
         ),
     )
-    with pytest.raises(LLMTransientError, match="answer"):
+    with pytest.raises(LLMIncompleteError):
         provider.generate("sys", [{"role": "user", "content": "hello"}])
 
 
@@ -165,7 +166,7 @@ def test_openai_reply_without_a_complete_answer_is_transient(choice):
         {"content": [{"type": "text", "text": "Paris is"}], "stop_reason": "max_tokens"},
     ],
 )
-def test_anthropic_reply_without_a_complete_answer_is_transient(reply):
+def test_anthropic_reply_without_a_complete_answer(reply):
     provider = AnthropicLLMProvider(
         base_url="https://api.anthropic.com",
         api_key="test-key",
@@ -174,7 +175,7 @@ def test_anthropic_reply_without_a_complete_answer_is_transient(reply):
         max_tokens=100,
         transport=httpx.MockTransport(lambda request: httpx.Response(200, json=reply)),
     )
-    with pytest.raises(LLMTransientError, match="answer"):
+    with pytest.raises(LLMIncompleteError):
         provider.generate("sys", [{"role": "user", "content": "hello"}])
 
 

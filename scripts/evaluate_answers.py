@@ -58,9 +58,9 @@ def mentions(text: str, phrases: list[str]) -> bool:
 
 def language(answer: str) -> str:
     """Count words, not letters: Persian answers are full of names such as `.spec.template`."""
-    if re.search(r"[^\W\d_A-Za-z\u00c0-\u024f\u0600-\u06ff]", answer):
-        return "other"
     words = answer.split()
+    if not words or re.search(r"[^\W\d_A-Za-z\u00c0-\u024f\u0600-\u06ff]", answer):
+        return "other"
     persian = sum(bool(re.search("[\u0600-\u06ff]", word)) for word in words)
     latin = sum(bool(re.fullmatch(r"\W*[A-Za-z]+\W*", word)) for word in words)
     return "fa" if persian >= latin and persian else "en"
@@ -157,10 +157,14 @@ def table(summary: dict) -> str:
 
 def reply(owner, query: str):
     """Ask in a new conversation, so that no question depends on another one."""
-    from apps.chat.models import Conversation
+    from apps.chat.models import Conversation, Message
     from apps.chat.services import ask_question
+    from apps.common.ai.llm import LLMIncompleteError
 
-    return ask_question(owner, Conversation.objects.create(owner=owner), query)
+    try:
+        return ask_question(owner, Conversation.objects.create(owner=owner), query)
+    except LLMIncompleteError:
+        return Message()  # Empty, so it counts as a wrong answer.
 
 
 def ask(owner, question: dict, facts: list[list[str]]) -> dict:

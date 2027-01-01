@@ -174,7 +174,8 @@ conversation, through the same service as the API. No model judges the reply:
 - It cites the evidence if a citation leads to a page that answers the question.
 - If the pages have no answer, it has to say so.
 
-A reply that adds something false to the key facts still counts as correct.
+A reply that adds something false to the key facts still counts as correct. One that
+reaches the token limit before its end counts as wrong.
 
 [language_requests.json](language_requests.json) has 16 more questions per split that
 ask for a reply in the other language, such as "Answer in Persian: how large should a

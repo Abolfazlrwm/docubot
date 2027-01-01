@@ -3,6 +3,7 @@ from collections import Counter
 
 import pytest
 
+from apps.common.ai.llm import FakeLLMProvider, LLMIncompleteError
 from scripts.evaluate_answers import (
     ask,
     has_declined,
@@ -72,6 +73,7 @@ def test_the_number_of_a_source_is_not_a_fact():
         ("فیلد `.spec.podManagementPolicy` در StatefulSet [1].", "fa"),
         ("The guide calls this page «ترافیک» [2].", "en"),
         ("دキュメントには、CPUリソースの精度 [2].", "other"),
+        ("", "other"),
     ],
 )
 def test_names_do_not_decide_the_language(answer, expected):
@@ -141,6 +143,20 @@ def test_a_question_goes_through_the_chat_service():
     assert row["sources"] == row["cited"] == row["pages"] == ["guide:1"]
     assert row["facts_retrieved"]
     assert "Return the bicycle" in row["answer"]
+
+
+@pytest.mark.django_db
+def test_a_reply_that_reaches_the_token_limit_is_a_wrong_answer(monkeypatch):
+    class EndlessModel(FakeLLMProvider):
+        def generate(self, system, messages):
+            raise LLMIncompleteError("The model stopped before completing the answer.")
+
+    monkeypatch.setattr("apps.chat.services.get_llm_provider", EndlessModel)
+    owner = index_documents({"guide": ["Return the bicycle by noon."]})
+    question = {"id": "guide-01", "lang": "en", "query": "bicycle", "evidence": {"guide:1": ""}}
+    row = ask(owner, question, [["noon"]])
+    assert row["answer"] == ""
+    assert not is_correct(row, {"facts": [["noon"]]})
 
 
 def test_parts_join_in_the_order_of_the_questions(tmp_path):
