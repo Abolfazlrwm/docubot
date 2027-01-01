@@ -147,7 +147,10 @@ def table(summary: dict) -> str:
             "In the other language when asked to": (other["followed"], other["requests"]),
         }
 
-    columns = [counts(group) for group in ("all", *LANGUAGES)]
+    return markdown([counts(group) for group in ("all", *LANGUAGES)])
+
+
+def markdown(columns: list[dict[str, tuple[int, int]]]) -> str:
     lines = ["| | All | English | Persian |", "| --- | ---: | ---: | ---: |"]
     for name in columns[0]:
         cells = " | ".join("{} of {}".format(*column[name]) for column in columns)
@@ -155,24 +158,25 @@ def table(summary: dict) -> str:
     return "\n".join(lines)
 
 
-def reply(owner, query: str):
-    """Ask in a new conversation, so that no question depends on another one."""
+def reply(owner, query: str, conversation=None):
+    """Ask in a new conversation, unless the question continues one."""
     from apps.chat.models import Conversation, Message
     from apps.chat.services import ask_question
     from apps.common.ai.llm import LLMIncompleteError
 
+    conversation = conversation or Conversation.objects.create(owner=owner)
     try:
-        return ask_question(owner, Conversation.objects.create(owner=owner), query)
+        return ask_question(owner, conversation, query)
     except LLMIncompleteError:
         return Message()  # Empty, so it counts as a wrong answer.
 
 
-def ask(owner, question: dict, facts: list[list[str]]) -> dict:
+def ask(owner, question: dict, facts: list[list[str]], conversation=None) -> dict:
     from apps.chat.services import extract_citations
     from apps.documents.models import Chunk
 
     started = time.monotonic()
-    message = reply(owner, question["query"])
+    message = reply(owner, question["query"], conversation)
     seconds = round(time.monotonic() - started, 1)
     pages = [f"{source['document_title']}:{source['page']}" for source in message.sources]
     # A message keeps only the start of each passage.
@@ -196,9 +200,23 @@ def ask(owner, question: dict, facts: list[list[str]]) -> dict:
     }
 
 
-def run(split: str, part: str, output: str) -> None:
+def setup() -> dict:
+    """What the answers depend on besides the code."""
     if settings.EMBEDDING_PROVIDER == "fake" or settings.LLM_PROVIDER == "fake":
         raise SystemExit("Answers need real embeddings and a real language model.")
+    return {
+        "model": settings.LLM_MODEL,
+        "machine": platform.machine(),
+        "chunk_size": settings.CHUNK_SIZE,
+        "reranked": settings.CHAT_RERANK_ENABLED,
+        "passages": (
+            settings.RETRIEVAL_TOP_K if settings.CHAT_RERANK_ENABLED else settings.CHAT_TOP_K
+        ),
+    }
+
+
+def run(split: str, part: str, output: str) -> None:
+    details = setup()
     corpus = json.loads((DATA / f"{split}.json").read_bytes())
     labels = json.loads((DATA / "answers.json").read_bytes())
     requests = json.loads((DATA / "language_requests.json").read_bytes())[split]
@@ -221,15 +239,6 @@ def run(split: str, part: str, output: str) -> None:
             for request in requests[number - 1 :: parts]
         ]
         transaction.set_rollback(True)
-    details = {
-        "model": settings.LLM_MODEL,
-        "machine": platform.machine(),
-        "chunk_size": settings.CHUNK_SIZE,
-        "reranked": settings.CHAT_RERANK_ENABLED,
-        "passages": (
-            settings.RETRIEVAL_TOP_K if settings.CHAT_RERANK_ENABLED else settings.CHAT_TOP_K
-        ),
-    }
     report = {**details, "requests": translated, "answers": rows}
     Path(output).write_text(json.dumps(report), encoding="utf-8")
 
@@ -240,33 +249,45 @@ def merge(split: str, output: str, *names: str) -> None:
     parts = [json.loads(Path(name).read_bytes()) for name in names]
     answers = {row["id"]: row for part in parts for row in part.pop("answers")}
     replies = {row["query"]: row for part in parts for row in part.pop("requests")}
-    if any(part != parts[0] for part in parts):
-        raise SystemExit("The parts were made with different settings.")
     labels = json.loads(raw_labels)
     rows = [answers[question["id"]] for question in json.loads(raw)["questions"]]
     for row in rows:
         row["correct"] = is_correct(row, labels.get(row["id"]))
     requests = json.loads((DATA / "language_requests.json").read_bytes())[split]
     translated = [replies[request["query"]] for request in requests]
+    summary = summarize(rows, labels, translated)
+    details = {
+        "corpus_sha256": hashlib.sha256(raw).hexdigest(),
+        "labels_sha256": hashlib.sha256(raw_labels).hexdigest(),
+        **shared_setup(parts),
+        "median_seconds": median(row["seconds"] for row in rows),
+        "summary": summary,
+    }
+    write_report(output, details, requests=translated, answers=rows)
+    sys.stdout.write(table(summary) + "\n")
+
+
+def shared_setup(parts: list[dict]) -> dict:
+    """What is left of the parts without their answers has to be the same."""
+    if any(part != parts[0] for part in parts):
+        raise SystemExit("The parts were made with different settings.")
+    return parts[0]
+
+
+def write_report(output: str, details: dict, **lists: list[dict]) -> None:
     address = "{GITHUB_SERVER_URL}/{GITHUB_REPOSITORY}/actions/runs/{GITHUB_RUN_ID}"
     report = {
         "run": address.format_map(os.environ) if "GITHUB_RUN_ID" in os.environ else None,
         "commit": os.environ.get("GITHUB_SHA"),
-        "corpus_sha256": hashlib.sha256(raw).hexdigest(),
-        "labels_sha256": hashlib.sha256(raw_labels).hexdigest(),
-        **parts[0],
-        "median_seconds": median(row["seconds"] for row in rows),
-        "summary": summarize(rows, labels, translated),
-        "requests": [],
-        "answers": [],
+        **details,
+        **{name: [] for name in lists},
     }
     text = json.dumps(report, indent=2)
     # One line per question keeps the diffs readable.
-    for name, items in (("requests", translated), ("answers", rows)):
+    for name, items in lists.items():
         lines = ",\n".join("    " + json.dumps(item, ensure_ascii=False) for item in items)
         text = text.replace(f'"{name}": []', f'"{name}": [\n{lines}\n  ]')
     Path(output).write_text(text + "\n", encoding="utf-8")
-    sys.stdout.write(table(report["summary"]) + "\n")
 
 
 if __name__ == "__main__":

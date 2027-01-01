@@ -192,6 +192,25 @@ python -m scripts.evaluate_answers merge dev dev-answers.json part.json
 
 It indexes the articles for a temporary user and rolls the database back.
 
+### Follow-up questions
+
+[follow_ups.json](follow_ups.json) continues conversations about the same articles.
+Each of its 64 entries per split names the questions that came before (`after`) and the
+one it repeats in fewer words (`asks`). "And if I set it to zero?" only makes sense after
+a question about parallel Pods. Of the 64,
+
+- 48 need the conversation to be understood. About a third switch the language, and 9 or
+  10 come after two turns instead of one.
+- 8 also need it, but the articles have no answer.
+- 8 start a new subject with a complete question. There the conversation can only get in
+  the way.
+
+Asked alone, every question behind them gets a correct reply, so an error here comes
+from the conversation. The earlier turns hold the replies recorded in
+[dev-answers.json](dev-answers.json) and [test-answers.json](test-answers.json).
+[evaluate_follow_ups.py](../../scripts/evaluate_follow_ups.py) scores the new reply like
+any other. `fact` marks follow-ups that ask for only one key fact of a longer question.
+
 ### Answer results
 
 Gemma 4 12B answered both splits with the default settings. Every reply is in

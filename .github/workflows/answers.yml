@@ -12,6 +12,10 @@ on:
         type: choice
         options: [dev, test]
         default: dev
+      follow_ups:
+        description: Ask follow-ups in a conversation instead of first questions
+        type: boolean
+        default: false
       rerank:
         description: Rerank the passages with the cross-encoder
         type: boolean
@@ -22,6 +26,8 @@ permissions:
 
 env:
   DJANGO_SECRET_KEY: ci-only-secret-key-for-tests-0123456789abcdef
+  SCRIPT: ${{ inputs.follow_ups && 'scripts.evaluate_follow_ups' || 'scripts.evaluate_answers' }}
+  REPORT: ${{ inputs.split }}-${{ inputs.follow_ups && 'follow-ups' || 'answers' }}.json
 
 jobs:
   ask:
@@ -109,7 +115,7 @@ jobs:
       - name: Ask the questions
         run: |
           python manage.py migrate --noinput
-          python -m scripts.evaluate_answers run ${{ inputs.split }} ${{ matrix.part }}/12 part-${{ matrix.part }}.json
+          python -m "$SCRIPT" run ${{ inputs.split }} ${{ matrix.part }}/12 part-${{ matrix.part }}.json
 
       - uses: actions/upload-artifact@v7
         with:
@@ -145,10 +151,10 @@ jobs:
       - name: Join the parts and score them
         run: |
           set -o pipefail
-          python -m scripts.evaluate_answers merge ${{ inputs.split }} \
-            ${{ inputs.split }}-answers.json part-*.json | tee "$GITHUB_STEP_SUMMARY"
+          python -m "$SCRIPT" merge ${{ inputs.split }} "$REPORT" part-*.json \
+            | tee "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         with:
           name: answers
-          path: "*-answers.json"
+          path: ${{ env.REPORT }}
