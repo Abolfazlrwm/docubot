@@ -14,9 +14,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Give the model ten passages in chat instead of five (`CHAT_TOP_K`). Ten held the
-  answer to 97 of the 104 dev questions, five to 92. A prompt gets about 650 tokens
-  longer, and `sources` can have ten entries. Reranked chat still uses the best five.
+- Give the model ten passages in chat instead of five (`CHAT_TOP_K`), and a clearer
+  prompt. With a 12B model, correct answers to the
+  [held-out questions](evaluation/v2/README.md#answer-results) rose from 94 to 102 of
+  104. A prompt gets about 700 tokens longer, and `sources` can have ten entries.
+  Reranked chat still uses the best five.
 
 ### Fixed
 

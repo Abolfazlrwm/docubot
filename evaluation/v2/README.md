@@ -192,6 +192,73 @@ python -m scripts.evaluate_answers merge dev dev-answers.json part.json
 
 It indexes the articles for a temporary user and rolls the database back.
 
+### Answer results
+
+Gemma 4 12B answered both splits with the default settings. Every reply is in
+[dev-answers.json](dev-answers.json) and [test-answers.json](test-answers.json).
+
+The [held-out questions](https://github.com/Abolfazlrwm/docubot/actions/runs/53092765410):
+
+| | All | English | Persian |
+| --- | ---: | ---: | ---: |
+| Correct | 102 of 104 | 51 of 52 | 51 of 52 |
+| Correct and cites the evidence | 101 of 104 | 50 of 52 | 51 of 52 |
+| The passages had every key fact | 101 of 104 | 50 of 52 | 51 of 52 |
+| Citations that lead to the evidence | 152 of 162 | 75 of 81 | 77 of 81 |
+| No answer in the pages, and it says so | 16 of 16 | 8 of 8 | 8 of 8 |
+| In the language of the question | 120 of 120 | 60 of 60 | 60 of 60 |
+| In the other language when asked to | 15 of 16 | 8 of 8 | 7 of 8 |
+
+The [dev questions](https://github.com/Abolfazlrwm/docubot/actions/runs/53088200313):
+
+| | All | English | Persian |
+| --- | ---: | ---: | ---: |
+| Correct | 97 of 104 | 49 of 52 | 48 of 52 |
+| Correct and cites the evidence | 97 of 104 | 49 of 52 | 48 of 52 |
+| The passages had every key fact | 97 of 104 | 49 of 52 | 48 of 52 |
+| Citations that lead to the evidence | 156 of 170 | 74 of 85 | 82 of 85 |
+| No answer in the pages, and it says so | 16 of 16 | 8 of 8 | 8 of 8 |
+| In the language of the question | 120 of 120 | 60 of 60 | 60 of 60 |
+| In the other language when asked to | 15 of 16 | 7 of 8 | 8 of 8 |
+
+On both splits, every question whose key facts were among the passages has a correct
+answer. The errors that are left come from search. Three held-out replies are weaker
+than the count suggests: `rollouts-04` and `rollouts-08` give the key fact but add that
+the documents do not say so directly, and `maintain-05` gives the right advice only in
+general terms.
+
+### Changes to the answers
+
+| Change | Split | Correct | And cites the evidence | Facts in the passages | Says there is no answer | Own language |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Release 1.8.0 | [dev](https://github.com/Abolfazlrwm/docubot/actions/runs/53060556366) | 85 | 75 | 92 | 16 | 112 |
+| | [test](https://github.com/Abolfazlrwm/docubot/actions/runs/53060577299) | 94 | 87 | 95 | 15 | 118 |
+| Ten passages, clearer prompt | [dev](https://github.com/Abolfazlrwm/docubot/actions/runs/53088200313) | 97 | 97 | 97 | 16 | 120 |
+| | [test](https://github.com/Abolfazlrwm/docubot/actions/runs/53092765410) | 102 | 101 | 101 | 16 | 120 |
+| The same with reranking | [dev](https://github.com/Abolfazlrwm/docubot/actions/runs/53088219729) | 96 | 96 | 97 | 16 | 119 |
+| | [test](https://github.com/Abolfazlrwm/docubot/actions/runs/53099784754) | 100 | 99 | 101 | 15 | 120 |
+
+The last two columns count 16 and 120 questions, the others 104. On test, eight
+replies became correct with the new prompt and none became wrong. In the reranked test
+run, `stateful-09` and `conduct-14` are right, but in words that the rules do not know.
+
+The first dev run showed what to change:
+
+- Five passages held the key facts for 92 questions, ten hold them for 97. Ten make a
+  prompt about 700 tokens longer. The cross-encoder needs only five.
+- Of the 31 English questions with a Persian passage, eight got a Persian reply. The
+  prompt now ends with a rule about the language. Before the question, such a rule
+  failed for [21 of the 33](https://github.com/Abolfazlrwm/docubot/actions/runs/53058503700) with three or more Persian passages.
+- Ten correct replies came without a citation. The model had written `[1, 3]`, and the
+  API only understood `[1]`.
+
+The first version of that rule made the model ignore Persian questions that ask for an
+English reply. The evaluation could not notice, so the language requests were added.
+Of [six more wordings](https://github.com/Abolfazlrwm/docubot/actions/runs/53083862191), the current one did best: all 18 questions
+that had gone wrong before got the right language, and 16 of 17 requests were followed.
+
+All of this was worked out on dev with one model. Another one may need different words.
+
 ## Using the test split
 
 Tune on dev. When a change is finished, run the CI workflow with `held_out`
@@ -218,8 +285,9 @@ Both splits come from the same two publishers and share themes such as licences
 and codes of conduct. The test articles are unseen, but they are not a new
 domain, and the questions are not user traffic. All of them are full questions
 or descriptions. Only the [first corpus](../corpus.json) has exact-code lookups.
-The evaluation starts with clean page text. It does not cover latency or
-generated answers, and extraction only through the check of Persian PDFs above.
+The evaluation starts with clean page text. It does not cover latency, and
+extraction only through the check of Persian PDFs above. One model wrote all the
+answers, and their scores say nothing about false additions to the key facts.
 
 ## Sources and license
 

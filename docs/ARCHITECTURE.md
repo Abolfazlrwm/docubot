@@ -194,6 +194,11 @@ grows with the number and length of the candidates. Each web process needs about
 models were faster but ranked the dev questions clearly worse. See the
 [held-out results](../evaluation/v2/README.md#results) for what it gains.
 
+A 12B model did not
+[answer more questions](../evaluation/v2/README.md#changes-to-the-answers) with five
+reranked passages than with ten in hybrid order. The prompt is about 550 tokens shorter,
+though, which matters if the tokens cost more than the seconds.
+
 Requests never download the encoder. Put it in the `model_cache` volume before
 enabling the setting:
 
@@ -220,7 +225,9 @@ offline loader as the web process.
   treat their contents as data. Resolving `[n]` verifies a source exists, not
   that the source supports the claim.
 - The last line of the prompt is about the language of the reply. Without it, an
-  English question about Persian passages sometimes gets a Persian answer.
+  English question about Persian passages sometimes gets a Persian answer. See
+  [what was tried](../evaluation/v2/README.md#changes-to-the-answers) before
+  changing the wording or the number of passages.
 - Conversation history (last `CHAT_HISTORY_MESSAGES`) is included for follow-ups.
 - The offline provider skips query rewriting. Remote rewrites use a bounded
   history and fall back to the original question on failure.
