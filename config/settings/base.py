@@ -252,6 +252,9 @@ RETRIEVAL_MAX_TOP_K = int(os.environ.get("RETRIEVAL_MAX_TOP_K", "20"))
 RETRIEVAL_MIN_SCORE = float(os.environ.get("RETRIEVAL_MIN_SCORE", "0.3"))
 QUERY_MAX_LENGTH = int(os.environ.get("QUERY_MAX_LENGTH", "2000"))
 
+# Passages the model gets in chat. Ten contain the answer more often than five, and the
+# model ignores the rest. With the cross-encoder, the best RETRIEVAL_TOP_K are enough.
+CHAT_TOP_K = int(os.environ.get("CHAT_TOP_K", "10"))
 # Search and chat can be configured independently.
 SEARCH_MODE = os.environ.get("SEARCH_MODE") or "hybrid"
 RETRIEVAL_MODE = os.environ.get("RETRIEVAL_MODE") or "hybrid"

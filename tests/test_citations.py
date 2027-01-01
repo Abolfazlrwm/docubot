@@ -37,6 +37,20 @@ class TestExtractCitations:
         sources = [{"document_title": "A"}]
         assert extract_citations("Hallucinated [4], zero [0], negative [-1].", sources) == []
 
+    @pytest.mark.parametrize(
+        ("answer", "numbers"),
+        [
+            ("Both guides say so [1, 3].", [1, 3]),
+            ("هر دو راهنما می‌گویند [۳، ۲].", [3, 2]),
+            ("Seen in [2] and [1,2].", [2, 1]),
+            ("One of them does not exist [3, 9].", [3]),
+            ("Neither items[1:2] nor [1.5] is a marker.", []),
+        ],
+    )
+    def test_resolves_every_number_in_a_marker(self, answer, numbers):
+        sources = [{"document_title": title} for title in "ABC"]
+        assert [cited["number"] for cited in extract_citations(answer, sources)] == numbers
+
     def test_no_markers_yields_empty(self):
         assert extract_citations("No citations in this answer.", [{"document_title": "A"}]) == []
         assert extract_citations("[1] but nothing else", []) == []

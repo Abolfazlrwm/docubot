@@ -195,8 +195,10 @@ def run(split: str, part: str, output: str) -> None:
         "model": settings.LLM_MODEL,
         "machine": platform.machine(),
         "chunk_size": settings.CHUNK_SIZE,
-        "top_k": settings.RETRIEVAL_TOP_K,
         "reranked": settings.CHAT_RERANK_ENABLED,
+        "passages": (
+            settings.RETRIEVAL_TOP_K if settings.CHAT_RERANK_ENABLED else settings.CHAT_TOP_K
+        ),
     }
     Path(output).write_text(json.dumps({**details, "answers": rows}), encoding="utf-8")
 

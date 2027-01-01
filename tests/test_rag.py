@@ -5,7 +5,13 @@ import pytest
 from django.db import connection
 
 from apps.chat.models import Conversation, Message
-from apps.chat.services import NO_CONTEXT_ANSWER, SYSTEM_PROMPT, ask_question, stream_answer
+from apps.chat.services import (
+    NO_CONTEXT_ANSWER,
+    NO_CONTEXT_ANSWER_FA,
+    SYSTEM_PROMPT,
+    ask_question,
+    stream_answer,
+)
 from apps.common.ai.llm import FakeLLMProvider, LLMPermanentError, LLMTransientError
 from tests.factories import make_ready_document
 
@@ -32,6 +38,10 @@ class TestAskQuestionNoContext:
         assert assistant.content == NO_CONTEXT_ANSWER
         assert assistant.sources == []
         assert assistant.model == ""
+
+    def test_persian_question_gets_a_persian_answer(self, user, conversation):
+        assistant = ask_question(user, conversation, "مهلت امانت چند روز است؟")
+        assert assistant.content == NO_CONTEXT_ANSWER_FA
 
     def test_creates_user_and_assistant_messages(self, user, conversation):
         ask_question(user, conversation, "different question")
@@ -73,6 +83,11 @@ class TestAskQuestionWithContext:
         assert assistant.prompt_tokens > 0
         assert assistant.completion_tokens > 0
 
+    def test_model_gets_more_passages_than_a_search_returns(self, user, conversation, settings):
+        make_ready_document(user, "Doc", [f"apples and pears {number}" for number in range(12)])
+        assistant = ask_question(user, conversation, "apples")
+        assert len(assistant.sources) == settings.CHAT_TOP_K > settings.RETRIEVAL_TOP_K
+
 
 class TestAskQuestionHistory:
     def test_includes_recent_history(self, user, conversation, provider):
@@ -89,7 +104,9 @@ class TestAskQuestionHistory:
         assert len(provider.calls) == 1
         messages = provider.calls[0]["messages"]
         assert messages[:-1] == history
-        assert messages[-1]["content"].endswith("Question: Third question about apples?")
+        question, language_rule = messages[-1]["content"].split("\n\n")[-2:]
+        assert question == "Question: Third question about apples?"
+        assert "language of this question" in language_rule
 
     def test_respects_chat_history_messages_setting(self, user, conversation, provider, settings):
         settings.CHAT_HISTORY_MESSAGES = 2
