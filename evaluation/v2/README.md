@@ -280,6 +280,79 @@ that had gone wrong before got the right language, and 16 of 17 requests were fo
 
 All of this was worked out on dev with one model. Another one may need different words.
 
+### Follow-up results
+
+Every reply is in [dev-follow-ups.json](dev-follow-ups.json) and
+[test-follow-ups.json](test-follow-ups.json). The
+[held-out follow-ups](https://github.com/Abolfazlrwm/docubot/actions/runs/53258599285):
+
+| | All | English | Persian |
+| --- | ---: | ---: | ---: |
+| Correct | 42 of 48 | 22 of 24 | 20 of 24 |
+| Correct and cites the evidence | 41 of 48 | 22 of 24 | 19 of 24 |
+| The passages had every key fact | 43 of 48 | 23 of 24 | 20 of 24 |
+| No answer in the pages, and it says so | 7 of 8 | 4 of 4 | 3 of 4 |
+| New subject, correct | 8 of 8 | 4 of 4 | 4 of 4 |
+| In the language of the question | 63 of 64 | 31 of 32 | 32 of 32 |
+
+The [dev follow-ups](https://github.com/Abolfazlrwm/docubot/actions/runs/53255550925):
+
+| | All | English | Persian |
+| --- | ---: | ---: | ---: |
+| Correct | 44 of 48 | 24 of 24 | 20 of 24 |
+| Correct and cites the evidence | 44 of 48 | 24 of 24 | 20 of 24 |
+| The passages had every key fact | 45 of 48 | 24 of 24 | 21 of 24 |
+| No answer in the pages, and it says so | 8 of 8 | 4 of 4 | 4 of 4 |
+| New subject, correct | 8 of 8 | 4 of 4 | 4 of 4 |
+| In the language of the question | 64 of 64 | 32 of 32 | 32 of 32 |
+
+On test, four of the six errors come from search. `conduct-12` is right but in the wrong
+language, and `rollouts-08` says what happens but not which controller does it. Two more
+replies differ from the count. `conduct-14` does say that the documents give no time
+limit, in words that the rules do not know. `leadership-02` counts as correct, but it
+adds that the documents do not fully explain the difference.
+
+### Changes to the follow-ups
+
+| Version | Split | Correct | Facts in the passages | Says there is no answer | New subject | Own language |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Release 1.9.0 | [dev](https://github.com/Abolfazlrwm/docubot/actions/runs/53214609590) | 34 | 36 | 8 | 8 | 62 |
+| | [test](https://github.com/Abolfazlrwm/docubot/actions/runs/53258397938) | 38 | 39 | 8 | 8 | 61 |
+| Three searches, clearer rewrite | [dev](https://github.com/Abolfazlrwm/docubot/actions/runs/53255550925) | 44 | 45 | 8 | 8 | 64 |
+| | [test](https://github.com/Abolfazlrwm/docubot/actions/runs/53258599285) | 42 | 43 | 7 | 8 | 63 |
+| The same with reranking | [dev](https://github.com/Abolfazlrwm/docubot/actions/runs/53255572127) | 44 | 45 | 7 | 8 | 63 |
+| | [test](https://github.com/Abolfazlrwm/docubot/actions/runs/53258624140) | 44 | 43 | 8 | 8 | 64 |
+
+The first two numbers count 48 questions, the next two 8 each and the last one all 64.
+On test, five follow-ups became correct and one became wrong, because the passage for
+`legal-11` is no longer among the ten. The gain is smaller than on dev, where the
+searches were chosen. English stays at 22 of 24, and Persian rises from 16 to 20.
+
+Release 1.9.0 let the model rewrite a follow-up and searched only for the result. The
+dev runs showed three problems:
+
+- The model left 21 of the 56 questions that need the conversation as they were. For
+  [nine of them](https://github.com/Abolfazlrwm/docubot/actions/runs/53207849450) it had
+  gone on with the conversation and answered, for up to four minutes, and the reply was
+  thrown away. It now gets the conversation as one text and leaves two as they were.
+- Even these rewritten questions find the facts for only 40 of 48 follow-ups. The table
+  below shows [what other searches add](https://github.com/Abolfazlrwm/docubot/actions/runs/53214015915).
+- After Persian turns, two English questions got Persian replies. The rule about the
+  language now names the earlier questions as well. Of the 17 follow-ups that switch the
+  language, it answers 16 correctly, against 15 and 14 with
+  [two other wordings](https://github.com/Abolfazlrwm/docubot/actions/runs/53214830805).
+
+| Searches | Facts among ten passages | In one long document |
+| --- | ---: | ---: |
+| The question as typed | 33 | 33 |
+| The rewritten question | 40 | 40 |
+| Both, and the rewritten one in the document that the last answer cited | 45 | 40 |
+| Both, and the rewritten one near the passages that the last answer cited | 45 | 45 |
+| The typed one, and with the earlier questions near those passages | 43 | 43 |
+
+In the last column, all eight articles are one document. Chat uses the fourth row, and the
+last one if the rewrite fails or is turned off.
+
 ## Using the test split
 
 Tune on dev. When a change is finished, run the CI workflow with `held_out`
@@ -304,8 +377,9 @@ wrong. Correct it in its own commit and rerun every mode.
 
 Both splits come from the same two publishers and share themes such as licences
 and codes of conduct. The test articles are unseen, but they are not a new
-domain, and the questions are not user traffic. All of them are full questions
-or descriptions. Only the [first corpus](../corpus.json) has exact-code lookups.
+domain, and the questions are not user traffic. Apart from the follow-ups, all of
+them are full questions or descriptions. Only the [first corpus](../corpus.json) has
+exact-code lookups.
 The evaluation starts with clean page text. It does not cover latency, and
 extraction only through the check of Persian PDFs above. One model wrote all the
 answers, and their scores say nothing about false additions to the key facts.

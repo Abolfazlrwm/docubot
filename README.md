@@ -68,9 +68,18 @@ second model judges it. For the held-out questions:
 
 The model now gets ten passages instead of five and a clearer prompt, both chosen on the
 dev questions. For the two wrong answers, search did not find the passage. Three others
-are less clear than they should be. [Read all 240 replies](https://abolfazlrwm.github.io/docubot/#answers)
-next to their sources, or see [what changed and how they are
-scored](evaluation/v2/README.md#answers).
+are less clear than they should be.
+
+A follow-up such as "And if I set it to zero?" only makes sense after the question
+before it. Chat answers
+[42 of 48](https://github.com/Abolfazlrwm/docubot/actions/runs/53258599285)
+held-out follow-ups correctly, or
+[44](https://github.com/Abolfazlrwm/docubot/actions/runs/53258624140)
+with reranking. In release 1.9.0 it was
+[38](https://github.com/Abolfazlrwm/docubot/actions/runs/53258397938).
+
+[Read every reply](https://abolfazlrwm.github.io/docubot/#answers) next to its
+sources, or see [what changed and how they are scored](evaluation/v2/README.md#answers).
 
 ## Quickstart
 

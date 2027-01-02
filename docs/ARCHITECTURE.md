@@ -252,7 +252,8 @@ middle of a conversation, chat merges three searches by rank:
 The model gets the conversation as one text. Sent as chat messages, a 12B model often
 went on with the conversation and answered the question. Without a rewritten question
 (offline provider, `QUERY_REWRITE_ENABLED=0`, an error) the second search is left out
-and the earlier questions are added to the typed one for the third.
+and the earlier questions are added to the typed one for the third. See
+[what each search adds](../evaluation/v2/README.md#changes-to-the-follow-ups).
 
 ### Streaming (`/conversations/{id}/messages/stream/`)
 
