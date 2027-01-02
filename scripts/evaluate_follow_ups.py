@@ -124,6 +124,8 @@ def run(split: str, part: str, output: str) -> None:
             with rewrites_recorded() as rewrites:
                 row = ask(owner, question, labels.get(name, {}).get("facts", []), conversation)
             row |= {
+                "after": follow_up["after"],
+                "asks": follow_up["asks"],
                 "new_subject": "query" not in follow_up,
                 "query": question["query"],
                 "rewritten": rewrites[0],
