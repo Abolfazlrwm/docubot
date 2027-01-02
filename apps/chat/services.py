@@ -1,13 +1,15 @@
+import functools
+import itertools
 import json
 import logging
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 from django.conf import settings
 from django.db import transaction
 
 from apps.chat.models import Conversation, Message
-from apps.chat.ranking import HYBRID_MODE, RetrievedChunk
+from apps.chat.ranking import HYBRID_MODE, RetrievedChunk, fuse_rankings
 from apps.chat.reranking import RerankingError, rerank
 from apps.chat.retrieval import retrieve
 from apps.chat.rewrite import rewrite_question
@@ -65,19 +67,68 @@ def _chat_passages(
     document_ids: list[int] | None,
     mode: str | None,
 ) -> list[RetrievedChunk]:
-    query = rewrite_question(conversation, question)
     mode = mode or settings.RETRIEVAL_MODE
-    limit = settings.CHAT_TOP_K
-    if not settings.CHAT_RERANK_ENABLED or mode != HYBRID_MODE:
-        return retrieve(user, query, top_k=limit, document_ids=document_ids, mode=mode)
+    reranks = settings.CHAT_RERANK_ENABLED and mode == HYBRID_MODE
+    limit = count = settings.CHAT_TOP_K
+    if reranks:
+        count = max(settings.CHAT_RERANK_CANDIDATES, settings.RETRIEVAL_TOP_K)
+    search = functools.partial(retrieve, user, top_k=count, document_ids=document_ids, mode=mode)
 
-    candidates = max(settings.CHAT_RERANK_CANDIDATES, settings.RETRIEVAL_TOP_K)
-    hits = retrieve(user, query, top_k=candidates, document_ids=document_ids, mode=mode)
+    query, hits = question, search(question)
+    history = conversation.recent_messages(settings.QUERY_REWRITE_MAX_HISTORY)
+    if history:
+        near = _last_cited(conversation, document_ids)
+        query, rankings = _search_in_context(search, history, question, near)
+        hits = _merge([hits, *rankings], count)
+    if not reranks:
+        return hits
     try:
         return rerank(query, hits)[: settings.RETRIEVAL_TOP_K]
     except RerankingError as exc:
         logger.warning("%s; keeping hybrid order", exc)
         return hits[:limit]
+
+
+def _search_in_context(
+    search: Callable[..., list[RetrievedChunk]],
+    history: list[dict],
+    question: str,
+    near: list[tuple[int, int]],
+) -> tuple[str, list[list[RetrievedChunk]]]:
+    """Search for what the question means in the conversation.
+
+    Most follow-ups are about what the last answer cited, so one search stays near those
+    passages. Without a model that rewrites the question, the earlier ones supply its subject.
+    """
+    rewritten = rewrite_question(history, question)
+    earlier = [turn["content"] for turn in reversed(history) if turn["role"] == "user"]
+    query = rewritten or " ".join([question, *earlier])
+    rankings = [search(query, near=near)]
+    if rewritten and near:
+        rankings.append(search(rewritten))
+    return query, rankings
+
+
+def _merge(rankings: list[list[RetrievedChunk]], count: int) -> list[RetrievedChunk]:
+    """Order the hits by all searches. Each keeps the score of the first one that found it."""
+    first: dict[int, RetrievedChunk] = {}
+    for hit in itertools.chain.from_iterable(rankings):
+        first.setdefault(hit.chunk_id, hit)
+    fused = fuse_rankings(rankings, top_k=count, k=settings.HYBRID_RRF_K)
+    return [first[hit.chunk_id] for hit in fused]
+
+
+def _last_cited(
+    conversation: Conversation, document_ids: list[int] | None
+) -> list[tuple[int, int]]:
+    """Where the last answer found its facts, among the documents that may be searched."""
+    answer = conversation.messages.filter(role=Message.Role.ASSISTANT).last()
+    cited = extract_citations(answer.content, answer.sources) if answer else []
+    return [
+        (source["document_id"], source["chunk_index"])
+        for source in cited
+        if not document_ids or source["document_id"] in document_ids
+    ]
 
 
 def ask_question(
@@ -170,10 +221,13 @@ def _prompt_messages(
     conversation: Conversation, question: str, results: list[RetrievedChunk]
 ) -> list[dict]:
     history = conversation.recent_messages(settings.CHAT_HISTORY_MESSAGES)
-    return [*history, {"role": "user", "content": _build_user_prompt(question, results)}]
+    prompt = _build_user_prompt(question, results, follow_up=bool(history))
+    return [*history, {"role": "user", "content": prompt}]
 
 
-def _build_user_prompt(question: str, results: list[RetrievedChunk]) -> str:
+def _build_user_prompt(
+    question: str, results: list[RetrievedChunk], *, follow_up: bool = False
+) -> str:
     blocks = []
     for index, result in enumerate(results, start=1):
         location = (
@@ -184,11 +238,13 @@ def _build_user_prompt(question: str, results: list[RetrievedChunk]) -> str:
     # The language rule works only as the last line. Passages in another language make
     # the model forget the one in the system prompt, or one before the question. Without
     # the first sentence it ignores a question that asks for a reply in another language.
+    # After Persian turns it goes on in Persian, unless the rule mentions them as well.
+    foreign = "the context and the questions before it are" if follow_up else "the context is"
     return (
         f"=== CONTEXT START ===\n{context}\n=== CONTEXT END ===\n\n"
         f"Question: {question}\n\n"
         "If this question asks for a reply in a certain language, use that language. If not, "
-        "reply in the language of this question, even if the context is in another language."
+        f"reply in the language of this question, even if {foreign} in another language."
     )
 
 

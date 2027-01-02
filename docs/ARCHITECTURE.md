@@ -228,15 +228,31 @@ offline loader as the web process.
   English question about Persian passages sometimes gets a Persian answer. See
   [what was tried](../evaluation/v2/README.md#changes-to-the-answers) before
   changing the wording or the number of passages.
-- Conversation history (last `CHAT_HISTORY_MESSAGES`) is included for follow-ups.
-- The offline provider skips query rewriting. Remote rewrites use a bounded
-  history and fall back to the original question on failure.
+- Conversation history (last `CHAT_HISTORY_MESSAGES`) is included for
+  [follow-ups](#follow-up-questions-appschatrewritepy).
 - Only after generation does the service lock the conversation, append both
   messages and update the timestamp in one transaction. It assigns a title only
   if the row is still untitled and unchanged since the request started.
 - `sources` is a JSON **snapshot** (title, chunk index, score, 300-char
   snippet), deliberately not a FK: chunks are deleted and recreated on
   reprocessing, and chat history must survive that.
+
+### Follow-up questions (`apps/chat/rewrite.py`)
+
+"And if I set it to zero?" shares no word with the passage that answers it. In the
+middle of a conversation, chat merges three searches by rank:
+
+1. The question as typed. A new subject needs nothing else.
+2. The question as the language model rewrites it, from the last
+   `QUERY_REWRITE_MAX_HISTORY` messages.
+3. The rewritten question again, but only within 15 passages of one that the last
+   answer cited. Most follow-ups are about the same part of a document, so this also
+   finds the passage when the rewritten question misses the point.
+
+The model gets the conversation as one text. Sent as chat messages, a 12B model often
+went on with the conversation and answered the question. Without a rewritten question
+(offline provider, `QUERY_REWRITE_ENABLED=0`, an error) the second search is left out
+and the earlier questions are added to the typed one for the third.
 
 ### Streaming (`/conversations/{id}/messages/stream/`)
 

@@ -66,18 +66,17 @@ def test_prompt_saved_sources_and_citations_follow_the_reranked_order(
     settings.RETRIEVAL_MODE = "hybrid"
     conversation = Conversation.objects.create(owner=user)
     query = "Where should I return the bike?"
-    monkeypatch.setattr(services, "rewrite_question", lambda *_: query)
     retrieve = Mock(return_value=hits)
     monkeypatch.setattr(services, "retrieve", retrieve)
     if streaming:
-        events = list(services.stream_answer(user, conversation, "Where?", document_ids=[10, 20]))
+        events = list(services.stream_answer(user, conversation, query, document_ids=[10, 20]))
         assert events[0].startswith("event: sources")
         assert events[-1].startswith("event: done")
         initial = json.loads(events[0].split("data: ", 1)[1])
         payload = json.loads(events[-1].split("data: ", 1)[1])
         assert initial["sources"] == payload["sources"]
     else:
-        reply = services.ask_question(user, conversation, "Where?", document_ids=[10, 20])
+        reply = services.ask_question(user, conversation, query, document_ids=[10, 20])
         payload = MessageSerializer(reply).data
 
     retrieve.assert_called_once_with(
@@ -95,6 +94,20 @@ def test_prompt_saved_sources_and_citations_follow_the_reranked_order(
     assert [s["score"] for s in reply.sources] == [hits[1].score, hits[0].score]
     citation = payload["citations"][0]
     assert (citation["number"], citation["document_id"], citation["page"]) == (1, 20, 7)
+
+
+def test_a_follow_up_is_reranked_by_its_rewritten_question(
+    user, hits, encoder, settings, monkeypatch
+):
+    settings.CHAT_RERANK_ENABLED = True
+    conversation = Conversation.objects.create(owner=user)
+    conversation.messages.create(role=Message.Role.USER, content="Can I borrow a bike?")
+    query = "Where should I return the bike?"
+    monkeypatch.setattr(services, "rewrite_question", lambda *_: query)
+    monkeypatch.setattr(services, "retrieve", Mock(return_value=hits))
+    reply = services.ask_question(user, conversation, "Where should I return it?", mode="hybrid")
+    encoder.rerank.assert_called_once_with(query, [item.content for item in hits], batch_size=4)
+    assert [source["document_id"] for source in reply.sources] == [20, 10]
 
 
 @pytest.mark.parametrize(("candidates", "page"), [(2, 7), (0, 4)])

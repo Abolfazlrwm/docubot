@@ -1,36 +1,35 @@
 from django.conf import settings
 
-from apps.chat.models import Conversation
 from apps.common.ai.llm import LLMError, get_llm_provider
 
-REWRITE_SYSTEM_PROMPT = """You rewrite the user's latest question as one standalone search query.
+REWRITE_SYSTEM_PROMPT = (
+    "You turn the last question of a conversation into a question that can be searched for."
+)
+# One message for everything. A small model that gets the conversation as chat messages
+# tends to go on with it and answer the question.
+REWRITE_PROMPT = """Conversation:
+{conversation}
 
-Rules:
-1. Use the conversation history only to resolve pronouns and ellipsis
-   ("it", "that", "the second one"). Do not answer the question.
-2. Output ONLY the rewritten query: no explanations, no quotes, no preamble.
-3. Keep the user's language.
-4. If the question is already standalone, output it unchanged."""
+Last question: {question}
+
+Rewrite the last question so that someone who has not seen the conversation understands it. \
+Replace words such as "it", "that" or "the second one" with what they stand for, and add the \
+subject if it is missing. Keep the language of the last question. If it starts a new subject, \
+repeat it unchanged. Do not answer it. Write only the question."""
 
 
-def rewrite_question(conversation: Conversation, question: str) -> str:
+def rewrite_question(history: list[dict], question: str) -> str | None:
+    """The question in words that make sense without the history, or None without a model."""
     # The offline provider echoes the instruction rather than rewriting the question.
     if not settings.QUERY_REWRITE_ENABLED or settings.LLM_PROVIDER == "fake":
-        return question
-    history = conversation.recent_messages(settings.QUERY_REWRITE_MAX_HISTORY)
-    if not history:
-        return question
+        return None
+    conversation = "\n".join(f"{turn['role'].title()}: {turn['content']}" for turn in history)
+    prompt = REWRITE_PROMPT.format(conversation=conversation, question=question)
     try:
         result = get_llm_provider().generate(
-            system=REWRITE_SYSTEM_PROMPT,
-            messages=[
-                *history,
-                {"role": "user", "content": f"Question to rewrite: {question}"},
-            ],
+            system=REWRITE_SYSTEM_PROMPT, messages=[{"role": "user", "content": prompt}]
         )
     except LLMError:
-        return question
+        return None
     rewritten = result.text.strip()
-    if not rewritten or len(rewritten) > settings.REWRITE_MAX_CHARS:
-        return question
-    return rewritten
+    return rewritten if 0 < len(rewritten) <= settings.REWRITE_MAX_CHARS else None

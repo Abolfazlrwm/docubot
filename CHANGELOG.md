@@ -11,6 +11,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Score the replies to 128 [follow-up questions](evaluation/v2/README.md#follow-up-questions)
   in English and Persian in the same way, on request.
 
+### Changed
+
+- Search for a follow-up question as typed, as the model completes it, and near the
+  passages that the last answer cited. Before, only the completed question counted.
+  Without a model, the earlier questions complete it.
+
+### Fixed
+
+- Stop the model from answering a follow-up question when it should only complete it
+  for the search. On a CPU that took a 12B model up to four minutes, and the search
+  then used the question as typed.
+
 ## [1.9.0] — 2027-01-02
 
 The answers of the chat are now measured with a real language model, not only the
