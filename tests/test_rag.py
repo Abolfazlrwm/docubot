@@ -107,6 +107,7 @@ class TestAskQuestionHistory:
         question, language_rule = messages[-1]["content"].split("\n\n")[-2:]
         assert question == "Question: Third question about apples?"
         assert "language of this question" in language_rule
+        assert "the questions before it" in language_rule
 
     def test_respects_chat_history_messages_setting(self, user, conversation, provider, settings):
         settings.CHAT_HISTORY_MESSAGES = 2

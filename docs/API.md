@@ -235,10 +235,10 @@ JSON turn request: `{ "content": "...", "mode": "hybrid", "document_ids": [1, 2]
 `citations` lists only the ones the answer actually referenced via markers such as
 `[1]` or `[1, 3]`, in first-mention order, each carrying the source `page` when known.
 The answer is in the language of the question, unless it asks for another one.
-For follow-ups, a configured remote model can rewrite the question for
-retrieval. A saved turn keeps the original question. Retrieval uses that
-question unchanged in fake mode, when `QUERY_REWRITE_ENABLED=0`, or if
-rewriting fails.
+A follow-up such as "And for two?" also finds passages near the ones that the last
+answer cited, and a configured remote model completes it from the conversation before
+the search. In fake mode, with `QUERY_REWRITE_ENABLED=0` or if the model fails, the
+earlier questions complete it instead. A saved turn keeps the original question.
 
 **Export.** `GET /conversations/{id}/export/` returns a `text/markdown`
 attachment (`docubot-conversation-{id}.md`) in which every answer is followed
