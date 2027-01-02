@@ -219,6 +219,7 @@ JSON turn request: `{ "content": "...", "mode": "hybrid", "document_ids": [1, 2]
   "id": 42,
   "role": "assistant",
   "content": "Reset it from Settings → Security [1].",
+  "search_query": "How do I reset my password?",
   "sources": [{"document_id": 7, "document_title": "Handbook", "chunk_index": 3, "page": 12, "score": 0.8123, "snippet": "…"}],
   "citations": [{"number": 1, "document_id": 7, "document_title": "Handbook", "page": 12, "snippet": "…"}],
   "rating": "",
@@ -235,12 +236,13 @@ JSON turn request: `{ "content": "...", "mode": "hybrid", "document_ids": [1, 2]
 `citations` lists only the ones the answer actually referenced via markers such as
 `[1]` or `[1, 3]`, in first-mention order, each carrying the source `page` when known.
 The answer is in the language of the question, unless it asks for another one.
-A follow-up such as "And for two?" also finds passages near the ones that the last
-answer cited, and a configured remote model completes it from the conversation before
-the search. In fake mode, with `QUERY_REWRITE_ENABLED=0` or if the model fails, the
-earlier questions complete it instead. The order of its `sources` comes from all of
-these searches, so `score` can go up and down. A saved turn keeps the original
-question.
+`search_query` is the question that chat searched for. A configured remote model first
+completes a follow-up such as "And for two?" from the conversation. In fake mode, with
+`QUERY_REWRITE_ENABLED=0` or if the model fails, the earlier questions are added to it
+instead. Chat also searches for the typed question, and near the passages that the last
+answer cited. The order of `sources` comes from all of these searches, so `score` can go
+up and down. The saved question stays as typed. `search_query` is empty in the messages
+of the user and in answers from an older release.
 
 **Export.** `GET /conversations/{id}/export/` returns a `text/markdown`
 attachment (`docubot-conversation-{id}.md`) in which every answer is followed
@@ -261,10 +263,10 @@ off.
 `Content-Type: text/event-stream` and emits, in order:
 
 ```
-event: sources        data: {"sources": [{"document_id": 7, "page": 12, "snippet": "…"}]}   # once, first
+event: sources        data: {"search_query": "…", "sources": [{"document_id": 7, "page": 12, "snippet": "…"}]}   # once, first
 event: delta          data: {"text": "Reset"}                   # repeated
 event: delta          data: {"text": " it from…"}
-event: done           data: {"message_id": 42, "content": "…", "sources": [...], "citations": [...]}
+event: done           data: {"message_id": 42, "content": "…", "search_query": "…", "sources": [...], "citations": [...]}
 ```
 
 * `done` means the turn is persisted (user + assistant messages).

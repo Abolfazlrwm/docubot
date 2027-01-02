@@ -197,8 +197,11 @@ async function openConversation(conversation) {
   // order and fetch every page (it used to show only the first 20, reversed).
   const history = await apiAllPages(`/conversations/${conversation.id}/messages/?page_size=100`);
   if (state.activeConversation !== conversation.id) return; // user switched meanwhile
+  let question = "";
   for (const message of history) {
     appendMessage(message.role, message.content, {
+      question,
+      searchQuery: message.search_query,
       sources: message.sources,
       model: message.model,
       promptTokens: message.prompt_tokens,
@@ -207,6 +210,7 @@ async function openConversation(conversation) {
       messageId: message.id,
       rating: message.rating,
     });
+    if (message.role === "user") question = message.content;
   }
 }
 
@@ -215,11 +219,31 @@ function scrollMessages() {
   box.scrollTop = box.scrollHeight;
 }
 
-function appendMessage(role, content, { sources = [], model = "", promptTokens = null, completionTokens = null, streaming = false, messageId = null, rating = null } = {}) {
+// The passages behind an answer, after the question that found them if it is not the typed one.
+function buildMeta(sources, searchQuery, question) {
+  const meta = el("div", "bubble-meta");
+  if (searchQuery && searchQuery !== question) {
+    const note = el("span", "search-note", "Searched for: ");
+    note.appendChild(el("bdi", "", searchQuery));
+    meta.appendChild(note);
+  }
+  sources.forEach((source, index) => {
+    const chip = el("span", "source-chip");
+    chip.title = `score ${source.score ?? "—"} — ${source.snippet ?? ""}`;
+    chip.appendChild(el("span", "n", `[${index + 1}]`));
+    const label = source.page != null ? `${source.document_title} · p. ${source.page}` : source.document_title;
+    chip.appendChild(el("span", "t", label));
+    meta.appendChild(chip);
+  });
+  return meta;
+}
+
+function appendMessage(role, content, { question = "", searchQuery = "", sources = [], model = "", promptTokens = null, completionTokens = null, streaming = false, messageId = null, rating = null } = {}) {
   const empty = document.querySelector(".empty-state");
   if (empty) empty.remove();
 
   const bubble = el("div", `bubble ${role}`);
+  bubble.dir = "auto"; // Persian reads from the right
   if (role === "assistant") {
     bubble.innerHTML = renderAnswer(content);
   } else {
@@ -231,16 +255,8 @@ function appendMessage(role, content, { sources = [], model = "", promptTokens =
   wrap.style.display = "contents";
   wrap.appendChild(bubble);
 
-  if (role === "assistant" && (sources.length || model || completionTokens)) {
-    const meta = el("div", "bubble-meta");
-    sources.forEach((source, index) => {
-      const chip = el("span", "source-chip");
-      chip.title = `score ${source.score ?? "—"} — ${source.snippet ?? ""}`;
-      chip.appendChild(el("span", "n", `[${index + 1}]`));
-      const label = source.page != null ? `${source.document_title} · p. ${source.page}` : source.document_title;
-      chip.appendChild(el("span", "t", label));
-      meta.appendChild(chip);
-    });
+  if (role === "assistant" && (sources.length || model || completionTokens || searchQuery)) {
+    const meta = buildMeta(sources, searchQuery, question);
     if (messageId) meta.appendChild(buildFeedbackButtons(messageId, rating));
     if (model || promptTokens != null || completionTokens != null) {
       const parts = [model, promptTokens != null ? `${promptTokens}p` : null, completionTokens != null ? `${completionTokens}c` : null]
@@ -370,16 +386,7 @@ async function ask(question) {
 
       if (name === "sources" && !sourcesShown) {
         sourcesShown = true;
-        const meta = el("div", "bubble-meta");
-        payload.sources.forEach((source, i) => {
-          const chip = el("span", "source-chip");
-          chip.title = `score ${source.score} — ${source.snippet}`;
-          chip.appendChild(el("span", "n", `[${i + 1}]`));
-          const label = source.page != null ? `${source.document_title} · p. ${source.page}` : source.document_title;
-          chip.appendChild(el("span", "t", label));
-          meta.appendChild(chip);
-        });
-        bubble.after(meta);
+        bubble.after(buildMeta(payload.sources, payload.search_query, question));
       } else if (name === "delta") {
         streamed += payload.text;
         bubble.innerHTML = renderAnswer(streamed);
@@ -387,6 +394,7 @@ async function ask(question) {
       } else if (name === "done") {
         bubble.classList.remove("streaming");
         if (!streamed) bubble.innerHTML = renderAnswer(payload.content || "");
+        if (!sourcesShown) bubble.after(buildMeta([], payload.search_query, question));
         const note = el("span", "token-note");
         const parts = [payload.model, payload.prompt_tokens != null ? `${payload.prompt_tokens}p` : null, payload.completion_tokens != null ? `${payload.completion_tokens}c` : null].filter(Boolean).join(" · ");
         note.textContent = parts;

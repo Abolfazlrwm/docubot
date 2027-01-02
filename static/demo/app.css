@@ -325,6 +325,7 @@ input:focus { border-color: var(--accent); }
 .source-chip .n { color: var(--accent); font-weight: 800; }
 .source-chip .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+.search-note { flex-basis: 100%; font-size: 12px; color: var(--text-dim); }
 .token-note { font-size: 11.5px; color: var(--text-dim); }
 
 .feedback-row { display: inline-flex; gap: 2px; margin-left: 2px; }

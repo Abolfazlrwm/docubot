@@ -11,10 +11,8 @@ import hashlib
 import json
 import os
 import sys
-from contextlib import contextmanager
 from pathlib import Path
 from statistics import median
-from unittest import mock
 
 import django
 from django.db import transaction
@@ -87,21 +85,6 @@ def start_conversation(owner, turns: list, questions: dict, recorded: dict):
     return conversation
 
 
-@contextmanager
-def rewrites_recorded():
-    """Keep what the model makes of a question before the search."""
-    from apps.chat import services
-
-    original, rewrites = services.rewrite_question, []
-
-    def rewrite(*args):
-        rewrites.append(original(*args))
-        return rewrites[-1]
-
-    with mock.patch.object(services, "rewrite_question", rewrite):
-        yield rewrites
-
-
 def run(split: str, part: str, output: str) -> None:
     details = setup()
     corpus = load(split)
@@ -121,14 +104,13 @@ def run(split: str, part: str, output: str) -> None:
             name = name_of(follow_up)
             question = questions[follow_up["asks"]] | follow_up | {"id": name}
             conversation = start_conversation(owner, follow_up["after"], questions, recorded)
-            with rewrites_recorded() as rewrites:
-                row = ask(owner, question, labels.get(name, {}).get("facts", []), conversation)
+            row = ask(owner, question, labels.get(name, {}).get("facts", []), conversation)
             row |= {
                 "after": follow_up["after"],
                 "asks": follow_up["asks"],
                 "new_subject": "query" not in follow_up,
                 "query": question["query"],
-                "rewritten": rewrites[0],
+                "rewritten": conversation.messages.last().search_query,
             }
             rows.append(row)
             sys.stdout.write(f"{name} {row['seconds']} s\n")

@@ -66,7 +66,8 @@ def _chat_passages(
     *,
     document_ids: list[int] | None,
     mode: str | None,
-) -> list[RetrievedChunk]:
+) -> tuple[str, list[RetrievedChunk]]:
+    """The question that was searched for, and the passages for the model."""
     mode = mode or settings.RETRIEVAL_MODE
     reranks = settings.CHAT_RERANK_ENABLED and mode == HYBRID_MODE
     limit = count = settings.CHAT_TOP_K
@@ -81,12 +82,12 @@ def _chat_passages(
         query, rankings = _search_in_context(search, history, question, near)
         hits = _merge([hits, *rankings], count)
     if not reranks:
-        return hits
+        return query, hits
     try:
-        return rerank(query, hits)[: settings.RETRIEVAL_TOP_K]
+        return query, rerank(query, hits)[: settings.RETRIEVAL_TOP_K]
     except RerankingError as exc:
         logger.warning("%s; keeping hybrid order", exc)
-        return hits[:limit]
+        return query, hits[:limit]
 
 
 def _search_in_context(
@@ -139,15 +140,16 @@ def ask_question(
     document_ids: list[int] | None = None,
     mode: str | None = None,
 ) -> Message:
-    results = _chat_passages(user, conversation, question, document_ids=document_ids, mode=mode)
-
-    if not results:
-        return _save_turn(conversation, question, [], _nothing_found(question))
-
-    result = get_llm_provider().generate(
-        system=SYSTEM_PROMPT, messages=_prompt_messages(conversation, question, results)
+    query, results = _chat_passages(
+        user, conversation, question, document_ids=document_ids, mode=mode
     )
-    return _save_turn(conversation, question, [_source_snapshot(hit) for hit in results], result)
+    result = _nothing_found(question)
+    if results:
+        result = get_llm_provider().generate(
+            system=SYSTEM_PROMPT, messages=_prompt_messages(conversation, question, results)
+        )
+    sources = [_source_snapshot(hit) for hit in results]
+    return _save_turn(conversation, question, query, sources, result)
 
 
 def stream_answer(
@@ -159,17 +161,19 @@ def stream_answer(
     mode: str | None = None,
 ) -> Iterator[str]:
     # Retrieval failures still need an HTTP error, before the first SSE frame.
-    results = _chat_passages(user, conversation, question, document_ids=document_ids, mode=mode)
-    return _stream_turn(conversation, question, results)
+    query, results = _chat_passages(
+        user, conversation, question, document_ids=document_ids, mode=mode
+    )
+    return _stream_turn(conversation, question, query, results)
 
 
 def _stream_turn(
-    conversation: Conversation, question: str, results: list[RetrievedChunk]
+    conversation: Conversation, question: str, query: str, results: list[RetrievedChunk]
 ) -> Iterator[str]:
     sources = [_source_snapshot(hit) for hit in results]
     result = _nothing_found(question)
     if results:
-        yield _sse("sources", {"sources": sources})
+        yield _sse("sources", {"sources": sources, "search_query": query})
         meta = {"model": "", "prompt_tokens": None, "completion_tokens": None}
         collected: list[str] = []
         try:
@@ -187,11 +191,11 @@ def _stream_turn(
             # Only a downstream disconnect should preserve a partial answer.
             if collected:
                 partial = LLMResult(text="".join(collected), **meta)
-                _save_turn(conversation, question, sources, partial)
+                _save_turn(conversation, question, query, sources, partial)
             raise
         result = LLMResult(text="".join(collected), **meta)
 
-    assistant = _save_turn(conversation, question, sources, result)
+    assistant = _save_turn(conversation, question, query, sources, result)
     yield _sse(
         "done",
         {
@@ -201,6 +205,7 @@ def _stream_turn(
             "model": assistant.model,
             "prompt_tokens": assistant.prompt_tokens,
             "completion_tokens": assistant.completion_tokens,
+            "search_query": query,
             "sources": sources,
             "citations": extract_citations(assistant.content, sources),
         },
@@ -261,7 +266,11 @@ def _source_snapshot(result: RetrievedChunk) -> dict:
 
 @transaction.atomic
 def _save_turn(
-    conversation: Conversation, question: str, sources: list[dict], answer: LLMResult
+    conversation: Conversation,
+    question: str,
+    query: str,
+    sources: list[dict],
+    answer: LLMResult,
 ) -> Message:
     # Take the lock only after generation. A rename during the network call wins.
     current = Conversation.objects.select_for_update().get(pk=conversation.pk)
@@ -270,6 +279,7 @@ def _save_turn(
         conversation=current,
         role=Message.Role.ASSISTANT,
         content=answer.text,
+        search_query=query,
         sources=sources,
         model=answer.model,
         prompt_tokens=answer.prompt_tokens,

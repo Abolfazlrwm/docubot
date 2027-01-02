@@ -55,6 +55,9 @@ class Message(models.Model):
     role = models.CharField(max_length=16, choices=Role.choices)
     content = models.TextField()
     sources = models.JSONField(default=list, blank=True)
+    # The question that chat searched for. A follow-up is completed from the conversation.
+    # The database has the default too, so that an older release can still add messages.
+    search_query = models.TextField(blank=True, default="", db_default="")
     model = models.CharField(max_length=100, blank=True, default="")
     prompt_tokens = models.PositiveIntegerField(null=True, blank=True)
     completion_tokens = models.PositiveIntegerField(null=True, blank=True)
