@@ -84,6 +84,11 @@
   .pager button:hover{border-color:var(--accent)}
   #answer h3{font-size:1.05rem;color:var(--text);font-weight:600}
   #answer .reply{white-space:pre-line;overflow-wrap:anywhere}
+  #answer .turn{margin-bottom:10px;padding:9px 14px;border:1px solid #304153;border-radius:10px;font-size:.92rem;color:#c3cfdc}
+  #answer .turn summary{cursor:pointer}
+  #answer .turn .reply{margin-top:8px}
+  #answer .turn+h3{margin-top:18px}
+  #answer .search{margin-top:14px;font-size:.88rem;color:var(--muted)}
   #answer blockquote{margin-top:16px;border-inline-start:3px solid #304153;padding-inline-start:14px;font-size:.92rem;color:#c3cfdc}
   @media(max-width:760px){
     .lab{grid-template-columns:minmax(0,1fr)}
@@ -136,9 +141,16 @@
     <div class="wrap">
       <p class="eyebrow">Recorded in CI <span>·</span> English and Persian</p>
       <h2 id="answers-title">What does the model answer?</h2>
-      <p class="lead">Gemma 4 12B answered 240 questions about 16 articles through the chat service. All of its replies are here, including the wrong ones. Key facts decide what is correct, <a href="https://github.com/Abolfazlrwm/docubot/blob/main/evaluation/v2/README.md#answers">not another model</a>.</p>
+      <p class="lead">Gemma 4 12B answered 240 questions about 16 articles through the chat service, and 128 follow-ups such as “And if I set it to zero?”. All of its replies are here, including the wrong ones. Key facts decide what is correct, <a href="https://github.com/Abolfazlrwm/docubot/blob/main/evaluation/v2/README.md#answers">not another model</a>.</p>
       <div class="lab">
         <form class="inputs" id="answer-filters">
+          <fieldset>
+            <legend>Asked</legend>
+            <div class="segments">
+              <label><input type="radio" name="kind" value="answers" checked><span>Alone</span></label>
+              <label><input type="radio" name="kind" value="follow-ups"><span>In a conversation</span></label>
+            </div>
+          </fieldset>
           <fieldset>
             <legend>Questions</legend>
             <div class="segments">
