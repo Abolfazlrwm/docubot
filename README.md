@@ -139,7 +139,8 @@ and [Swagger UI](http://localhost:8000/api/docs/).
 
 ## Production
 
-Upgrade with the steps for [1.8.0](docs/ARCHITECTURE.md#upgrade-from-180),
+Upgrade with the steps for [1.9.0](docs/ARCHITECTURE.md#upgrade-from-190),
+[1.8.0](docs/ARCHITECTURE.md#upgrade-from-180),
 [1.7.0](docs/ARCHITECTURE.md#upgrade-from-170) or
 [1.6.0](docs/ARCHITECTURE.md#upgrade-from-160). **Do not replace a 1.6.0 web
 container first.** It holds the only copy of its uploads. For a new installation,
