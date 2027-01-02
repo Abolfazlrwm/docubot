@@ -3,9 +3,18 @@ from collections import Counter
 
 import pytest
 
-from scripts.evaluate_answers import language, mentions, plain
-from scripts.evaluate_follow_ups import labels_of, merge, name_of, start_conversation
+from scripts.evaluate_answers import is_correct, language, mentions, plain
+from scripts.evaluate_follow_ups import (
+    digest,
+    labels_of,
+    merge,
+    name_of,
+    score,
+    start_conversation,
+    table,
+)
 from scripts.evaluate_retrieval import index_documents
+from scripts.evaluate_retrieval_v2 import DATA
 from tests.test_retrieval_evaluation_v2 import load
 
 FOLLOW_UPS = load("follow_ups")
@@ -46,6 +55,35 @@ def test_follow_ups_do_not_contain_their_answer(split):
 def test_a_follow_up_can_ask_for_one_fact_of_a_longer_question():
     whole = load("answers")["jobs-10"]["facts"]
     assert labels_of("dev")["jobs-10 after jobs-09"] == {"facts": whole[:1]}
+
+
+def test_recorded_scores_belong_to_the_current_labels_and_answers(split):
+    report = load(f"{split}-follow-ups")
+    assert report["follow_ups_sha256"] == digest("follow_ups")
+    assert report["labels_sha256"] == digest("answers")
+    assert report["history_sha256"] == digest(f"{split}-answers")
+
+    questions = {question["id"]: question for question in load(split)["questions"]}
+    labels = labels_of(split)
+    for row, follow_up in zip(report["answers"], FOLLOW_UPS[split], strict=True):
+        question = questions[follow_up["asks"]] | follow_up
+        assert row["id"] == name_of(follow_up)
+        assert row["query"] == question["query"]
+        assert row["pages"] == list(question["evidence"])
+        assert row["correct"] is is_correct(row, labels.get(row["id"])), row["id"]
+    assert score(report["answers"], labels) == report["summary"]
+
+
+def test_readme_quotes_the_recorded_follow_ups(split):
+    readme = (DATA / "README.md").read_text(encoding="utf-8")
+    assert table(load(f"{split}-follow-ups")["summary"]) in readme
+
+
+def test_main_readme_quotes_the_held_out_follow_ups():
+    readme = (DATA.parents[1] / "README.md").read_text(encoding="utf-8")
+    report = load("test-follow-ups")
+    counts = report["summary"]["follow_ups"]["all"]["answerable"]
+    assert f"[{counts['correct']} of {counts['questions']}]({report['run']})" in readme
 
 
 @pytest.mark.django_db

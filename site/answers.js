@@ -4,7 +4,7 @@ const picker = filters.querySelector("select");
 const position = filters.querySelector("output");
 const score = filters.querySelector(".note");
 const view = document.querySelector("#answer");
-const splits = {};
+const reports = {};
 let pages = {};
 let shown = [];
 
@@ -24,10 +24,20 @@ async function read(name) {
   return response.json();
 }
 
-async function load(split) {
-  const [corpus, report] = await Promise.all([read(split), read(`${split}-answers`)]);
-  const replies = new Map(report.answers.map(reply => [reply.id, reply]));
-  const rows = corpus.questions.map(question => ({ ...question, ...replies.get(question.id) }));
+// A follow-up names the labelled question that it asks in fewer words, and the turns before it.
+async function load(split, kind) {
+  const names = new Set([split, `${split}-answers`, `${split}-${kind}`]);
+  const [corpus, answers, report = answers] = await Promise.all([...names].map(read));
+  const questions = new Map(corpus.questions.map(question => [question.id, question]));
+  const replies = new Map(answers.answers.map(reply => [reply.id, reply]));
+  const rows = report.answers.map(({ asks, after = [], ...row }) => ({
+    ...questions.get(asks ?? row.id),
+    ...row,
+    earlier: after.map(turn => {
+      const { asks: id, query } = turn.asks ? turn : { asks: turn };
+      return { ...questions.get(id), ...replies.get(id), ...(query && { query }) };
+    }),
+  }));
   const sources = {};
   for (const [title, { lang, pages: texts }] of Object.entries(corpus.documents)) {
     texts.forEach(({ source }, index) => {
@@ -66,6 +76,27 @@ function formatted({ answer, sources }) {
   });
 }
 
+// A reply is not always in the language of its question.
+function reply(row) {
+  const lang = /^[\u0600-\u06ff]/.test(row.answer) ? "fa" : row.lang;
+  const text = element("p", "", { ...written({ lang }), className: "reply" });
+  text.append(...formatted(row));
+  return text;
+}
+
+function turn(row) {
+  const item = element("details", "", { ...written(row), className: "turn" });
+  item.append(element("summary", row.query), reply(row));
+  return item;
+}
+
+function searched({ query, rewritten, lang }) {
+  if (!rewritten || rewritten === query) return [];
+  const line = element("p", "Also searched for: ", { className: "search" });
+  line.append(element("bdi", rewritten, { lang }));
+  return [line];
+}
+
 function display() {
   const row = shown[picker.selectedIndex];
   position.textContent = `${picker.selectedIndex + 1} of ${shown.length}`;
@@ -74,8 +105,6 @@ function display() {
     return;
   }
   picker.dir = written(row).dir;
-  const reply = element("p", "", { ...written(row), className: "reply" });
-  reply.append(...formatted(row));
   const note = element("div", "", { className: "note" });
   note.toggleAttribute("data-warning", !row.correct);
   note.append(element("strong", verdict(row)), row.unanswerable_reason ?? "");
@@ -85,27 +114,42 @@ function display() {
     quote.append(element("p", text), element("a", name, { href: source, dir: "ltr" }));
     return quote;
   });
-  view.replaceChildren(element("h3", row.query, written(row)), reply, note, ...evidence);
+  view.replaceChildren(
+    ...row.earlier.map(turn),
+    element("h3", row.query, written(row)),
+    reply(row),
+    ...searched(row),
+    note,
+    ...evidence,
+  );
+}
+
+function totals({ follow_ups: followUps, new_subjects: newSubjects, ...summary }, language) {
+  const { answerable, unanswerable } = (followUps ?? summary)[language];
+  const silent = `${unanswerable.questions} more have no answer in these articles, `
+    + `and ${unanswerable.declined} replies say so.`;
+  if (!followUps) return [`${answerable.correct} of ${answerable.questions} answers are correct`, silent];
+  const fresh = newSubjects[language].answerable;
+  return [
+    `${answerable.correct} of ${answerable.questions} follow-ups are correct`,
+    `${silent} ${fresh.questions} start a new subject, and ${fresh.correct} of those are correct.`,
+  ];
 }
 
 async function filter() {
-  const split = new FormData(filters).get("split");
-  splits[split] ??= load(split);
-  const data = await splits[split];
+  const wanted = new FormData(filters);
+  const [split, kind] = [wanted.get("split"), wanted.get("kind")];
+  const data = await (reports[`${split}-${kind}`] ??= load(split, kind));
   const chosen = Object.fromEntries(new FormData(filters));
-  if (chosen.split !== split) return;
+  if (chosen.split !== split || chosen.kind !== kind) return;
 
   pages = data.pages;
   shown = data.rows.filter(row =>
     (chosen.language === "all" || row.lang === chosen.language)
     && (chosen.result === "all" || row.correct === (chosen.result === "correct")));
   picker.replaceChildren(...shown.map(row => element("option", row.query, written(row))));
-  const { answerable, unanswerable } = data.summary[chosen.language];
-  score.replaceChildren(
-    element("strong", `${answerable.correct} of ${answerable.questions} answers are correct`),
-    `${unanswerable.questions} more questions have no answer in these articles, `
-      + `and ${unanswerable.declined} replies say so.`,
-  );
+  const [result, rest] = totals(data.summary, chosen.language);
+  score.replaceChildren(element("strong", result), rest);
   display();
 }
 
