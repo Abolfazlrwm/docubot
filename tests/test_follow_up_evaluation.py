@@ -1,0 +1,98 @@
+import json
+from collections import Counter
+
+import pytest
+
+from scripts.evaluate_answers import language, mentions, plain
+from scripts.evaluate_follow_ups import labels_of, merge, name_of, start_conversation
+from scripts.evaluate_retrieval import index_documents
+from tests.test_retrieval_evaluation_v2 import load
+
+FOLLOW_UPS = load("follow_ups")
+
+
+@pytest.fixture(params=["dev", "test"])
+def split(request):
+    return request.param
+
+
+def test_both_languages_have_the_same_mix_of_follow_ups(split):
+    questions = {question["id"]: question for question in load(split)["questions"]}
+    mix = Counter()
+    for follow_up in FOLLOW_UPS[split]:
+        question = questions[follow_up["asks"]]
+        assert language(follow_up.get("query", question["query"])) == question["lang"]
+        mix[question["lang"], "query" in follow_up, bool(question["evidence"])] += 1
+    for lang in ("en", "fa"):
+        assert mix[lang, True, True] == 24
+        assert mix[lang, True, False] == mix[lang, False, True] == 4
+
+
+def test_the_same_question_alone_is_answered_correctly(split):
+    recorded = {row["id"]: row for row in load(f"{split}-answers")["answers"]}
+    for follow_up in FOLLOW_UPS[split]:
+        assert recorded[follow_up["asks"]]["correct"], name_of(follow_up)
+
+
+def test_follow_ups_do_not_contain_their_answer(split):
+    labels = labels_of(split)
+    assert len({name_of(follow_up) for follow_up in FOLLOW_UPS[split]}) == 64
+    for follow_up in FOLLOW_UPS[split]:
+        label = labels.get(name_of(follow_up), {"facts": []})
+        for phrases in label["facts"]:
+            assert not mentions(plain(follow_up.get("query", "")), phrases), name_of(follow_up)
+
+
+def test_a_follow_up_can_ask_for_one_fact_of_a_longer_question():
+    whole = load("answers")["jobs-10"]["facts"]
+    assert labels_of("dev")["jobs-10 after jobs-09"] == {"facts": whole[:1]}
+
+
+@pytest.mark.django_db
+def test_earlier_turns_hold_the_recorded_replies_and_their_sources():
+    owner = index_documents({"guide": ["Return the bicycle by noon.", "Helmets are free."]})
+    questions = {"guide-01": {"query": "When is the bicycle due?"}}
+    recorded = {
+        "guide-01": {"answer": "By noon [1].", "sources": ["guide:1"]},
+        "guide-02": {"answer": "Nothing [2].", "sources": ["guide:1", "guide:2"]},
+    }
+    turns = ["guide-01", {"asks": "guide-02", "query": "And what does a helmet cost?"}]
+    conversation = start_conversation(owner, turns, questions, recorded)
+    assert [message["content"] for message in conversation.recent_messages(9)] == [
+        "When is the bicycle due?",
+        "By noon [1].",
+        "And what does a helmet cost?",
+        "Nothing [2].",
+    ]
+    sources = conversation.messages.last().sources
+    assert [(item["document_title"], item["page"]) for item in sources] == [
+        ("guide", 1),
+        ("guide", 2),
+    ]
+
+
+def test_parts_join_in_the_order_of_the_file(tmp_path):
+    rows = [
+        {
+            "id": name_of(follow_up),
+            "lang": "en",
+            "pages": [],
+            "new_subject": "query" not in follow_up,
+            "facts_retrieved": False,
+            "answer": "The documents do not contain the answer.",
+            "cited": [],
+            "seconds": 1,
+        }
+        for follow_up in FOLLOW_UPS["dev"]
+    ]
+    names = [str(tmp_path / f"part-{number}.json") for number in (1, 2)]
+    for start, name in enumerate(names):
+        with open(name, "w", encoding="utf-8") as part:
+            json.dump({"model": "small", "answers": rows[start::2]}, part)
+    output = tmp_path / "report.json"
+    merge("dev", str(output), *reversed(names))
+    report = json.loads(output.read_bytes())
+    assert [row["id"] for row in report["answers"]] == [row["id"] for row in rows]
+    declined = report["summary"]["follow_ups"]["en"]["unanswerable"]
+    assert declined == {"questions": 56, "declined": 56}
+    assert report["model"] == "small"

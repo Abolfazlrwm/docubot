@@ -6,6 +6,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Score the replies to 128 [follow-up questions](evaluation/v2/README.md#follow-up-questions)
+  in English and Persian in the same way, on request.
+
 ## [1.9.0] — 2027-01-02
 
 The answers of the chat are now measured with a real language model, not only the
