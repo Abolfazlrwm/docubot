@@ -6,6 +6,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] — 2027-01-02
+
+Questions such as "And if I set it to zero?" only make sense after the one before
+them. Chat now finds their passages more often, and the evaluation covers them.
+
+The API, the settings and the database stay as they are. Follow the
+[upgrade steps](docs/ARCHITECTURE.md#upgrade-from-190).
+
 ### Added
 
 - Continue the evaluated conversations with 128
@@ -19,7 +27,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - Search for a follow-up question as typed, as the model completes it, and near the
   passages that the last answer cited. Before, only the completed question counted.
   Without a model, the earlier questions complete it. With a 12B model, correct answers
-  to 48 held-out follow-ups rise from 38 to 42.
+  to 48 [held-out follow-ups](evaluation/v2/README.md#follow-up-results) rose from 38
+  to 42.
 
 ### Fixed
 
@@ -28,6 +37,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   then used the question as typed.
 - Mention the earlier questions in the language rule of the prompt. After Persian turns,
   some English questions got a Persian reply.
+
+### Upgrade
+
+- Follow the tested commands for a production Compose installation of
+  [1.9.0](docs/ARCHITECTURE.md#upgrade-from-190),
+  [1.8.0](docs/ARCHITECTURE.md#upgrade-from-180),
+  [1.7.0](docs/ARCHITECTURE.md#upgrade-from-170) or
+  [1.6.0](docs/ARCHITECTURE.md#upgrade-from-160).
 
 ## [1.9.0] — 2027-01-02
 
