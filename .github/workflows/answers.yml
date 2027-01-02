@@ -12,6 +12,11 @@ on:
         type: choice
         options: [dev, test]
         default: dev
+      model:
+        description: Model that answers
+        type: choice
+        options: [gemma-4-12b-it-qat-q4_0, Qwen3.5-9B-Q4_K_M]
+        default: gemma-4-12b-it-qat-q4_0
       follow_ups:
         description: Ask follow-ups in a conversation instead of first questions
         type: boolean
@@ -66,7 +71,7 @@ jobs:
       LLM_PROVIDER: openai
       LLM_BASE_URL: http://127.0.0.1:8080/v1
       LLM_API_KEY: unused
-      LLM_MODEL: gemma-4-12b-it-qat-q4_0
+      LLM_MODEL: ${{ inputs.model }}
       LLM_TIMEOUT_SECONDS: "900"
       CHAT_RERANK_ENABLED: ${{ inputs.rerank && '1' || '0' }}
       RERANKER_CACHE_DIR: ${{ github.workspace }}/../reranker
@@ -83,16 +88,26 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --require-hashes -r requirements.lock
 
-      - name: Start llama.cpp with Gemma 4 12B
+      - name: Start llama.cpp with the model
         run: |
+          case "$LLM_MODEL" in
+            gemma-4-12b-it-qat-q4_0)
+              repository=google/gemma-4-12B-it-qat-q4_0-gguf
+              revision=29d097773436b69ff9feafd636ab4cf873786537
+              checksum=93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b ;;
+            Qwen3.5-9B-Q4_K_M)
+              repository=unsloth/Qwen3.5-9B-GGUF
+              revision=3885219b6810b007914f3a7950a8d1b469d598a5
+              checksum=03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8 ;;
+          esac
           cd "$RUNNER_TEMP"
           curl -fsSL --retry 5 -o server.tar.gz \
             https://github.com/ggml-org/llama.cpp/releases/download/b13868/llama-b13868-bin-ubuntu-arm64.tar.gz
           curl -fsSL --retry 5 -o model.gguf \
-            https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf
-          sha256sum --check <<'EOF'
+            "https://huggingface.co/$repository/resolve/$revision/$LLM_MODEL.gguf"
+          sha256sum --check <<EOF
           02ef57bf66ff9faf98a94a45c3eaa1d6cdf4cea7cc959fe3f3b1c374cd67ca08  server.tar.gz
-          93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b  model.gguf
+          $checksum  model.gguf
           EOF
           tar xzf server.tar.gz
           nohup ./llama-b13868/llama-server -m model.gguf --alias "$LLM_MODEL" \
