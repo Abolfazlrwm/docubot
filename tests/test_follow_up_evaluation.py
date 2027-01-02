@@ -9,6 +9,7 @@ from scripts.evaluate_follow_ups import (
     labels_of,
     merge,
     name_of,
+    run,
     score,
     start_conversation,
     table,
@@ -107,6 +108,18 @@ def test_earlier_turns_hold_the_recorded_replies_and_their_sources():
         ("guide", 1),
         ("guide", 2),
     ]
+
+
+@pytest.mark.django_db
+def test_a_run_records_the_reply_and_what_was_searched_for(tmp_path, monkeypatch):
+    monkeypatch.setattr("scripts.evaluate_follow_ups.setup", dict)
+    output = tmp_path / "part.json"
+    run("dev", "1/64", str(output))
+    [row] = json.loads(output.read_bytes())["answers"]
+    assert row["id"] == name_of(FOLLOW_UPS["dev"][0])
+    assert row["answer"] and row["sources"]
+    # The offline model completes nothing, so the earlier question is added.
+    assert row["rewritten"].startswith(row["query"] + " Which ready-made behavior policy")
 
 
 def test_parts_join_in_the_order_of_the_file(tmp_path):

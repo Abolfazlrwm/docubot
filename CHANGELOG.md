@@ -6,6 +6,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Return `search_query` with every answer: the question that chat searched for. For a
+  follow-up it is the one completed from the conversation. The demo shows it above the
+  sources. Migration `chat.0003` adds the column in no time, and 1.10.0 can still write
+  to the table afterwards.
+
 ## [1.10.0] — 2027-01-02
 
 Questions such as "And if I set it to zero?" only make sense after the one before

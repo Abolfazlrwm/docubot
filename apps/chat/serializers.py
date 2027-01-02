@@ -89,6 +89,7 @@ class MessageSerializer(serializers.ModelSerializer):
             "id",
             "role",
             "content",
+            "search_query",
             "sources",
             "citations",
             "rating",
