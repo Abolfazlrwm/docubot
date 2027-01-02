@@ -13,6 +13,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   sources. Migration `chat.0003` adds the column in no time, and 1.10.0 can still write
   to the table afterwards.
 
+### Fixed
+
+- Write Persian questions and answers from the right in the demo. Citations and full
+  stops were on the wrong side.
+
 ## [1.10.0] — 2027-01-02
 
 Questions such as "And if I set it to zero?" only make sense after the one before

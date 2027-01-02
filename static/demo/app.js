@@ -243,6 +243,7 @@ function appendMessage(role, content, { question = "", searchQuery = "", sources
   if (empty) empty.remove();
 
   const bubble = el("div", `bubble ${role}`);
+  bubble.dir = "auto"; // Persian reads from the right
   if (role === "assistant") {
     bubble.innerHTML = renderAnswer(content);
   } else {
