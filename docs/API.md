@@ -238,7 +238,9 @@ The answer is in the language of the question, unless it asks for another one.
 A follow-up such as "And for two?" also finds passages near the ones that the last
 answer cited, and a configured remote model completes it from the conversation before
 the search. In fake mode, with `QUERY_REWRITE_ENABLED=0` or if the model fails, the
-earlier questions complete it instead. A saved turn keeps the original question.
+earlier questions complete it instead. The order of its `sources` comes from all of
+these searches, so `score` can go up and down. A saved turn keeps the original
+question.
 
 **Export.** `GET /conversations/{id}/export/` returns a `text/markdown`
 attachment (`docubot-conversation-{id}.md`) in which every answer is followed
